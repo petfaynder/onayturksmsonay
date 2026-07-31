@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { getSystemSetting } from "@/lib/settings";
 import { sendTelegramMessage, sendBalanceNotification } from "@/lib/telegram";
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
       if (userId) {
         await prisma.user.update({ where: { id: userId }, data: { telegramChatId: chatId } }).catch(() => null);
         await sendTelegramMessage(botToken, chatId,
-          "<b>OnayTR hesabiniz Telegram ile basariyla baglandi!</b>\n\nBundan sonra SMS kodlariniz burada gorunecek.\n\n<b>Komutlar:</b>\n/balance - Bakiyenizi goruntuleyin\n/help - Yardim");
+          "<b>SMSAL hesabiniz Telegram ile basariyla baglandi!</b>\n\nBundan sonra SMS kodlariniz burada gorunecek.\n\n<b>Komutlar:</b>\n/balance - Bakiyenizi goruntuleyin\n/help - Yardim");
       } else {
         await sendTelegramMessage(botToken, chatId,
           "<b>Hos geldiniz!</b>\n\nHesabinizi baglamak icin profil sayfanizdan Telegram baglantisina tiklayin.");
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       }
     } else if (text === "/help") {
       await sendTelegramMessage(botToken, chatId,
-        "<b>OnayTR Bot Komutlari:</b>\n\n/balance - Bakiyenizi goruntule\n/help - Bu yardim mesajini goster");
+        "<b>SMSAL Bot Komutlari:</b>\n\n/balance - Bakiyenizi goruntule\n/help - Bu yardim mesajini goster");
     }
 
     return NextResponse.json({ ok: true });

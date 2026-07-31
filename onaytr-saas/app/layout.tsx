@@ -1,4 +1,4 @@
-export const dynamic = "force-dynamic";
+﻿export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
 import "./globals.css";
@@ -16,8 +16,8 @@ import prisma from "@/lib/db";
 import MaintenanceScreen from "@/components/MaintenanceScreen";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const siteName = await getSystemSetting("SITE_NAME", "OnayTR");
-  const title = await getSystemSetting("SEO_META_TITLE", "OnayTR - Numara Onay Sistemi");
+  const siteName = await getSystemSetting("SITE_NAME", "SMSAL");
+  const title = await getSystemSetting("SEO_META_TITLE", "SMSAL - Numara Onay Sistemi");
   const description = await getSystemSetting("SEO_META_DESCRIPTION", "Hızlı, Güvenilir ve Uygun Fiyatlı Numara Onay Servisi");
   const keywords = await getSystemSetting("SEO_META_KEYWORDS", "sms onay, numara onay, mobil onay, fake numara");
   const robots = await getSystemSetting("SEO_ROBOTS", "index, follow");

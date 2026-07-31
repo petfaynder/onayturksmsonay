@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from 'react';
 import { useLanguage } from '@/components/LanguageProvider';
@@ -21,8 +21,8 @@ export default function ProxySatinAlPage() {
     {
       q: language === 'tr' ? "SMS onay botlarında neden proxy kullanmalıyım?" : "Why should I use proxies in SMS confirmation bots?",
       a: language === 'tr'
-        ? "WhatsApp, Telegram veya Google gibi büyük platformlar, aynı IP adresi üzerinden arka arkaya gelen hesap açma isteklerini hızlıca tespit edip engeller. OnayTR mobil ve konut (residential) proxy servisleri ile her istekte farklı bir hücresel veya ev IP adresi kullanarak bu engelleri kolayca aşabilir ve botlarınızın banlanma riskini sıfıra indirebilirsiniz."
-        : "Large platforms like WhatsApp, Telegram, or Google quickly detect and ban accounts created sequentially from the same IP. By utilizing OnayTR mobile/residential proxies, you rotate your IP address for every request, reducing account flags and bans to zero."
+        ? "WhatsApp, Telegram veya Google gibi büyük platformlar, aynı IP adresi üzerinden arka arkaya gelen hesap açma isteklerini hızlıca tespit edip engeller. SMSAL mobil ve konut (residential) proxy servisleri ile her istekte farklı bir hücresel veya ev IP adresi kullanarak bu engelleri kolayca aşabilir ve botlarınızın banlanma riskini sıfıra indirebilirsiniz."
+        : "Large platforms like WhatsApp, Telegram, or Google quickly detect and ban accounts created sequentially from the same IP. By utilizing SMSAL mobile/residential proxies, you rotate your IP address for every request, reducing account flags and bans to zero."
     },
     {
       q: language === 'tr' ? "Proxyler hangi protokolleri destekliyor?" : "Which protocols do the proxies support?",

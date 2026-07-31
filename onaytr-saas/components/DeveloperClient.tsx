@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import { useToast } from "@/components/ToastProvider";
@@ -151,7 +151,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
     setBaseUrl(`${window.location.protocol}//${window.location.host}`);
   }, []);
 
-  const getBaseUrl = () => baseUrl || 'https://onaytr.com';
+  const getBaseUrl = () => baseUrl || 'https://smsal.com';
 
   const currentTokenPlaceholder = apiToken || "YOUR_API_TOKEN";
 

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import prisma from "@/lib/db";
 import * as OTPAuth from "otpauth";
@@ -27,7 +27,7 @@ export async function GET() {
   // Generate a new secret for setup
   const secret = new OTPAuth.Secret();
   const totp = new OTPAuth.TOTP({
-    issuer: "OnayTR",
+    issuer: "SMSAL",
     label: user.email,
     algorithm: "SHA1",
     digits: 6,
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   const { token } = await req.json();
 
   const totp = new OTPAuth.TOTP({
-    issuer: "OnayTR",
+    issuer: "SMSAL",
     label: user.email,
     algorithm: "SHA1",
     digits: 6,
@@ -77,7 +77,7 @@ export async function DELETE(req: NextRequest) {
   const { token } = await req.json();
   if (user.twoFAEnabled && user.twoFASecret) {
     const totp = new OTPAuth.TOTP({
-      issuer: "OnayTR",
+      issuer: "SMSAL",
       label: user.email,
       algorithm: "SHA1",
       digits: 6,

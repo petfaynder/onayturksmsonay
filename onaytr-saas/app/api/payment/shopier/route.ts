@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { auth } from '@/auth';
 import { Shopier } from 'shopier-api';
@@ -53,21 +53,21 @@ export async function POST(req: Request) {
       buyer_id_nr: dbUser.id,
       platform_order_id: order_id,
       product_name: 'Bakiye Yukleme',
-      buyer_name: 'OnayTR',
+      buyer_name: 'SMSAL',
       buyer_surname: 'User',
       buyer_email: dbUser.email,
       buyer_phone: '05555555555'
     });
 
     shopier.setOrderBilling({
-      billing_address: 'OnayTR Digital Services',
+      billing_address: 'SMSAL Digital Services',
       billing_city: 'Istanbul',
       billing_country: 'Türkiye',
       billing_postcode: '34000'
     });
 
     shopier.setOrderShipping({
-      shipping_address: 'OnayTR Digital Services',
+      shipping_address: 'SMSAL Digital Services',
       shipping_city: 'Istanbul',
       shipping_country: 'Türkiye',
       shipping_postcode: '34000'

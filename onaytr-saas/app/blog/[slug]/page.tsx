@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+﻿import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Calendar, Clock, ArrowLeft, Send, Link2, BookOpen, User, ChevronRight, HelpCircle, ShieldAlert, CheckCircle } from "lucide-react";
@@ -108,7 +108,7 @@ export default async function BlogPostDetailPage(props: {
             </span>
             <span className="flex items-center gap-2 ml-auto text-slate-400">
               <User className="w-4.5 h-4.5" />
-              <span>OnayTR Editor</span>
+              <span>SMSAL Editor</span>
             </span>
           </div>
         </div>
@@ -165,7 +165,7 @@ export default async function BlogPostDetailPage(props: {
               
               <div className="space-y-3">
                 <span className="inline-flex items-center gap-1 bg-pink-500/20 text-pink-400 border border-pink-500/30 text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                  OnayTR Özel
+                  SMSAL Özel
                 </span>
                 <h4 className="text-xl font-black display-font leading-snug">
                   SMS Onay Kodunu Hemen Al!

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import prisma from "@/lib/db";
 
@@ -85,7 +85,7 @@ export async function GET(req: NextRequest) {
   }
 
   const bom = "\uFEFF"; // UTF-8 BOM for Excel
-  const filename = `onaytr-${type}-${new Date().toISOString().split("T")[0]}.csv`;
+  const filename = `smsal-${type}-${new Date().toISOString().split("T")[0]}.csv`;
 
   return new NextResponse(bom + csvContent, {
     headers: {

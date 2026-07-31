@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import prisma from "@/lib/db";
 import { generateReferralCode } from "@/lib/referral";
@@ -43,7 +43,7 @@ export async function GET() {
     }
 
     const totalEarnings = user.referralEarnings.reduce((s, e) => s + e.amount, 0);
-    const siteUrl = process.env.NEXTAUTH_URL ?? "https://onaytr.com";
+    const siteUrl = process.env.NEXTAUTH_URL ?? "https://smsal.com";
 
     return NextResponse.json({
       referralCode: user.referralCode,

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
@@ -173,10 +173,10 @@ export default function ServicesPage() {
           </h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium max-w-xl text-base">
             {language === 'tr' 
-              ? 'OnayTR üzerinden sunulan tüm aktif uygulamaları, ülke stoklarını ve başlangıç fiyatlarını anlık olarak inceleyebilirsiniz.' 
+              ? 'SMSAL üzerinden sunulan tüm aktif uygulamaları, ülke stoklarını ve başlangıç fiyatlarını anlık olarak inceleyebilirsiniz.' 
               : language === 'az'
-              ? 'OnayTR üzərindən təqdim olunan bütün aktiv tətbiqləri, ölkə stoklarını və başlanğıc qiymətlərini anlıq olaraq nəzərdən keçirə bilərsiniz.'
-              : 'View all active apps, country stock availability, and starting prices provided by OnayTR in real time.'}
+              ? 'SMSAL üzərindən təqdim olunan bütün aktiv tətbiqləri, ölkə stoklarını və başlanğıc qiymətlərini anlıq olaraq nəzərdən keçirə bilərsiniz.'
+              : 'View all active apps, country stock availability, and starting prices provided by SMSAL in real time.'}
           </p>
         </div>
 

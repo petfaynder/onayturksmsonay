@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from 'react';
 import { useLanguage } from '@/components/LanguageProvider';
@@ -81,7 +81,7 @@ const CODE_TEMPLATES = {
     const dataStr = params.length > 0 
       ? ` \\\n  -d '${JSON.stringify(params.reduce((acc, curr) => ({ ...acc, [curr.name]: curr.name === "service" ? "whatsapp" : "usa" }), {}))}'`
       : "";
-    return `curl -X ${method} "https://api.onaytr.com${path}" \\
+    return `curl -X ${method} "https://api.smsal.com${path}" \\
   -H "Authorization: Bearer ONAY_TR_XXXXXX" \\
   -H "Content-Type: application/json"${dataStr}`;
   },
@@ -98,7 +98,7 @@ headers = {"Authorization": f"Bearer {api_key}"}
 ${dataStr}
 
 response = requests.${methodCall}(
-    "https://api.onaytr.com${path}"${reqArgs},
+    "https://api.smsal.com${path}"${reqArgs},
     headers=headers
 )
 
@@ -115,7 +115,7 @@ const apiKey = 'ONAY_TR_XXXXXX';
 const headers = { 'Authorization': \`Bearer \${apiKey}\` };
 ${dataStr}
 
-axios.${method.toLowerCase()}('https://api.onaytr.com${path}'${params.length > 0 ? (method === 'GET' ? ', { params: payload, headers }' : `${reqArgs}, { headers }`) : ', { headers }'})
+axios.${method.toLowerCase()}('https://api.smsal.com${path}'${params.length > 0 ? (method === 'GET' ? ', { params: payload, headers }' : `${reqArgs}, { headers }`) : ', { headers }'})
   .then(response => console.log(response.data))
   .catch(error => console.error(error));`;
   },
@@ -126,7 +126,7 @@ axios.${method.toLowerCase()}('https://api.onaytr.com${path}'${params.length > 0
     return `<?php
 $apiKey = "ONAY_TR_XXXXXX";${dataStr}
 
-$ch = curl_init("https://api.onaytr.com${path}");
+$ch = curl_init("https://api.smsal.com${path}");
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 ${method === "POST" ? `curl_setopt($ch, CURLOPT_POST, true);\ncurl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));\n` : ""}curl_setopt($ch, CURLOPT_HTTPHEADER, array(
     "Authorization: Bearer " . $apiKey,
@@ -179,10 +179,10 @@ export default function ApiDocsPage() {
           </h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium max-w-xl text-base">
             {language === 'tr'
-              ? 'OnayTR servislerini kendi yazılımlarınıza dakikalar içinde entegre edin. Hızlı, güvenilir ve JSON tabanlı güçlü REST API.'
+              ? 'SMSAL servislerini kendi yazılımlarınıza dakikalar içinde entegre edin. Hızlı, güvenilir ve JSON tabanlı güçlü REST API.'
               : language === 'az'
-              ? 'OnayTR xidmətlərini öz proqram təminatınıza dəqiqələr içində inteqrasiya edin. Sürətli, etibarlı və JSON əsaslı güclü REST API.'
-              : 'Integrate OnayTR services into your software within minutes. High-speed, reliable, and JSON-based robust REST API.'}
+              ? 'SMSAL xidmətlərini öz proqram təminatınıza dəqiqələr içində inteqrasiya edin. Sürətli, etibarlı və JSON əsaslı güclü REST API.'
+              : 'Integrate SMSAL services into your software within minutes. High-speed, reliable, and JSON-based robust REST API.'}
           </p>
         </div>
 
@@ -262,7 +262,7 @@ export default function ApiDocsPage() {
                 <span className={`px-3 py-1 rounded-md font-black text-xs uppercase tracking-wider ${selectedEndpoint.method === 'POST' ? 'bg-blue-150 text-blue-800 dark:bg-blue-900/40 dark:text-blue-350' : 'bg-green-150 text-green-800 dark:bg-green-900/40 dark:text-green-350'}`}>
                   {selectedEndpoint.method}
                 </span>
-                <span className="font-mono text-base font-black text-slate-800 dark:text-white">https://api.onaytr.com{selectedEndpoint.path}</span>
+                <span className="font-mono text-base font-black text-slate-800 dark:text-white">https://api.smsal.com{selectedEndpoint.path}</span>
               </div>
 
               <p className="text-slate-600 dark:text-slate-350 text-sm leading-relaxed mb-8">

@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { auth } from '@/auth';
 import crypto from 'crypto';
@@ -53,8 +53,8 @@ export async function POST(req: Request) {
     // User details
     const user_ip = req.headers.get('x-forwarded-for') || '127.0.0.1';
     const email = dbUser.email;
-    const user_name = 'OnayTR User';
-    const user_address = 'OnayTR Digital Services';
+    const user_name = 'SMSAL User';
+    const user_address = 'SMSAL Digital Services';
     const user_phone = '05555555555';
 
     // Basket

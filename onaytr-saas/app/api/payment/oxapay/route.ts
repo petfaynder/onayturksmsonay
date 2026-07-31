@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { auth } from '@/auth';
 import { getSystemSetting } from '@/lib/settings';
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
       underPaidCover: 2.5,
       callbackUrl: `${process.env.NEXTAUTH_URL}/api/payment/oxapay/callback`,
       returnUrl: `${process.env.NEXTAUTH_URL}/balance?status=success`,
-      description: "OnayTR Bakiye Yükleme",
+      description: "SMSAL Bakiye Yükleme",
       orderId: orderId,
       email: dbUser.email
     };

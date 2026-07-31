@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useLanguage } from '@/components/LanguageProvider';
 import { CreditCard, HelpCircle, CheckCircle2 } from 'lucide-react';
@@ -8,20 +8,20 @@ export default function RefundPage() {
 
   const contentTr = {
     title: "İade Politikası & Mesafeli Satış",
-    subtitle: "OnayTR bakiye yükleme, işlem iptalleri ve iade şartları koşulları.",
+    subtitle: "SMSAL bakiye yükleme, işlem iptalleri ve iade şartları koşulları.",
     updated: "Son Güncelleme: 12 Temmuz 2026",
     sections: [
       {
         title: "1. Bakiye Yükleme Koşulları",
-        body: "OnayTR platformu üzerinden sanal numaralar satın alabilmek ve numara kiralayabilmek amacıyla hesabınıza PayTR, Shopier veya Oxapay güvencesiyle kredi kartı, banka kartı, havale/EFT veya kripto para ile bakiye yüklemesi yapabilirsiniz. Yüklenen tutarlar sistemimiz tarafından anında doğrulanır ve otomatik olarak OnayTR üye hesabınıza bakiye olarak tanımlanır. Kullanıcı, mevcut bakiye miktarını istediği an üye panelinden ve API sorgusu üzerinden görüntüleyebilir."
+        body: "SMSAL platformu üzerinden sanal numaralar satın alabilmek ve numara kiralayabilmek amacıyla hesabınıza PayTR, Shopier veya Oxapay güvencesiyle kredi kartı, banka kartı, havale/EFT veya kripto para ile bakiye yüklemesi yapabilirsiniz. Yüklenen tutarlar sistemimiz tarafından anında doğrulanır ve otomatik olarak SMSAL üye hesabınıza bakiye olarak tanımlanır. Kullanıcı, mevcut bakiye miktarını istediği an üye panelinden ve API sorgusu üzerinden görüntüleyebilir."
       },
       {
         title: "2. %100 SMS Kod Gelmeme İade Garantisi",
-        body: "Satın aldığınız tek kullanımlık sanal numaralara 10-20 dakika içinde (veya kiralık numaralarda kiralama süresi başlamadan önce) doğrulamak istediğiniz platform tarafından SMS ulaştırılmazsa, sistem işlemi otomatik veya manuel olarak iptal eder. İptal edilen tüm siparişlerin bedeli, hiçbir kesinti veya komisyon uygulanmaksızın anında ve tam olarak OnayTR hesap bakiyenize iade edilir. Kullanıcı SMS kodu alamadığı hiçbir numara için ücret ödemez ve herhangi bir finansal kayba uğramaz."
+        body: "Satın aldığınız tek kullanımlık sanal numaralara 10-20 dakika içinde (veya kiralık numaralarda kiralama süresi başlamadan önce) doğrulamak istediğiniz platform tarafından SMS ulaştırılmazsa, sistem işlemi otomatik veya manuel olarak iptal eder. İptal edilen tüm siparişlerin bedeli, hiçbir kesinti veya komisyon uygulanmaksızın anında ve tam olarak SMSAL hesap bakiyenize iade edilir. Kullanıcı SMS kodu alamadığı hiçbir numara için ücret ödemez ve herhangi bir finansal kayba uğramaz."
       },
       {
         title: "3. Nakit İade Koşulları ve Kısıtlamalar",
-        body: "Sanal SMS doğrulama hizmetlerinin dijital ve anlık niteliği gereği, OnayTR hesabına yüklenen ve kısmen veya tamamen kullanılan bakiyelerin banka kartına veya banka hesabına nakdi (para olarak) geri ödenmesi mümkün değildir. Yüklenen tüm bakiyeler yalnızca OnayTR sistemi içinde sunulan tek kullanımlık numara alma, numara kiralama veya diğer servisleri satın almak amacıyla kullanılabilir. Yüklenen bakiyeler başka üyelere transfer edilemez veya devredilemez."
+        body: "Sanal SMS doğrulama hizmetlerinin dijital ve anlık niteliği gereği, SMSAL hesabına yüklenen ve kısmen veya tamamen kullanılan bakiyelerin banka kartına veya banka hesabına nakdi (para olarak) geri ödenmesi mümkün değildir. Yüklenen tüm bakiyeler yalnızca SMSAL sistemi içinde sunulan tek kullanımlık numara alma, numara kiralama veya diğer servisleri satın almak amacıyla kullanılabilir. Yüklenen bakiyeler başka üyelere transfer edilemez veya devredilemez."
       },
       {
         title: "4. Cayma Hakkı İstisnası",
@@ -29,27 +29,27 @@ export default function RefundPage() {
       },
       {
         title: "5. Kötüye Kullanım ve Güvenlik Bloke Kuralları",
-        body: "Kullanıcıların sunucu açıklarından faydalanarak manipülatif işlemler gerçekleştirmesi, hatalı veya spam API istekleriyle sistemi sabote etmesi, çalıntı kartlar veya yasa dışı ödeme yöntemleri kullanması durumunda, OnayTR kullanıcının hesabını askıya alma ve mevcut bakiyesini süresiz bloke etme hakkını saklı tutar. Ayrıca bu tür şüpheli finansal işlemler yasal mercilere (MASAK, Cumhuriyet Başsavcılıkları vb.) bildirilir."
+        body: "Kullanıcıların sunucu açıklarından faydalanarak manipülatif işlemler gerçekleştirmesi, hatalı veya spam API istekleriyle sistemi sabote etmesi, çalıntı kartlar veya yasa dışı ödeme yöntemleri kullanması durumunda, SMSAL kullanıcının hesabını askıya alma ve mevcut bakiyesini süresiz bloke etme hakkını saklı tutar. Ayrıca bu tür şüpheli finansal işlemler yasal mercilere (MASAK, Cumhuriyet Başsavcılıkları vb.) bildirilir."
       }
     ]
   };
 
   const contentEn = {
     title: "Refund & Distance Sales Policy",
-    subtitle: "OnayTR balance deposits, transaction cancellations, and refund regulations.",
+    subtitle: "SMSAL balance deposits, transaction cancellations, and refund regulations.",
     updated: "Last Updated: July 12, 2026",
     sections: [
       {
         title: "1. Balance Deposit Terms",
-        body: "To purchase virtual numbers or rent numbers on the OnayTR platform, you can deposit balance using credit card, debit card, bank transfer, or cryptocurrency secured by PayTR, Shopier, or Oxapay. Deposited amounts are instantly verified and automatically credited to your OnayTR account. The User can view their current balance amount on the user dashboard or via API query at any time."
+        body: "To purchase virtual numbers or rent numbers on the SMSAL platform, you can deposit balance using credit card, debit card, bank transfer, or cryptocurrency secured by PayTR, Shopier, or Oxapay. Deposited amounts are instantly verified and automatically credited to your SMSAL account. The User can view their current balance amount on the user dashboard or via API query at any time."
       },
       {
         title: "2. 100% SMS Refund Guarantee",
-        body: "If no verification SMS is received on a single-use virtual number within 10-20 minutes (or on a rented number before the rental starts) from the target platform, the system cancels the transaction automatically or manually. The full cost of all cancelled transactions is instantly returned to the User's OnayTR balance without any fees or commissions. The User is not charged for any number that does not receive an SMS code and incurs no financial loss."
+        body: "If no verification SMS is received on a single-use virtual number within 10-20 minutes (or on a rented number before the rental starts) from the target platform, the system cancels the transaction automatically or manually. The full cost of all cancelled transactions is instantly returned to the User's SMSAL balance without any fees or commissions. The User is not charged for any number that does not receive an SMS code and incurs no financial loss."
       },
       {
         title: "3. Cash Refund Policy and Restrictions",
-        body: "Due to the digital and instant nature of virtual SMS confirmation services, balances deposited to an OnayTR account and partially or fully consumed cannot be refunded as cash to a bank card or bank account. All deposited balances can only be used to purchase services (one-time numbers, number rentals) within the OnayTR system. Deposited balances are non-transferable to other users."
+        body: "Due to the digital and instant nature of virtual SMS confirmation services, balances deposited to an SMSAL account and partially or fully consumed cannot be refunded as cash to a bank card or bank account. All deposited balances can only be used to purchase services (one-time numbers, number rentals) within the SMSAL system. Deposited balances are non-transferable to other users."
       },
       {
         title: "4. Right of Withdrawal Exception",
@@ -57,27 +57,27 @@ export default function RefundPage() {
       },
       {
         title: "5. Abuse and Security Block Rules",
-        body: "In case of manipulative transactions exploiting server vulnerabilities, system sabotage through faulty or spam API requests, or use of stolen cards and illegal payment methods, OnayTR reserves the right to suspend the User's account and freeze their remaining balance indefinitely. Such suspicious financial activities will be reported to legal and financial authorities."
+        body: "In case of manipulative transactions exploiting server vulnerabilities, system sabotage through faulty or spam API requests, or use of stolen cards and illegal payment methods, SMSAL reserves the right to suspend the User's account and freeze their remaining balance indefinitely. Such suspicious financial activities will be reported to legal and financial authorities."
       }
     ]
   };
 
   const contentAz = {
     title: "Geri Qaytarma Şərtləri",
-    subtitle: "OnayTR balans artırma, əməliyyatların ləğvi və geri qaytarma qaydaları.",
+    subtitle: "SMSAL balans artırma, əməliyyatların ləğvi və geri qaytarma qaydaları.",
     updated: "Son Yenilənmə: 12 İyul 2026",
     sections: [
       {
         title: "1. Balans Artırma Şərtləri",
-        body: "OnayTR platforması vasitəsilə virtual nömrələr almaq və ya icarəyə götürmək üçün PayTR, Shopier və ya Oxapay zəmanəti ilə kredit kartı, debet kartı, bank köçürməsi və ya kriptovalyuta ilə balansınızı artıra bilərsiniz. Yüklənən məbləğlər dərhal təsdiqlənir və avtomatik olaraq OnayTR hesabınıza balans kimi yazılır. İstifadəçi cari balansını istədiyi an istifadəçi panelindən və ya API sorğusu vasitəsilə görə bilər."
+        body: "SMSAL platforması vasitəsilə virtual nömrələr almaq və ya icarəyə götürmək üçün PayTR, Shopier və ya Oxapay zəmanəti ilə kredit kartı, debet kartı, bank köçürməsi və ya kriptovalyuta ilə balansınızı artıra bilərsiniz. Yüklənən məbləğlər dərhal təsdiqlənir və avtomatik olaraq SMSAL hesabınıza balans kimi yazılır. İstifadəçi cari balansını istədiyi an istifadəçi panelindən və ya API sorğusu vasitəsilə görə bilər."
       },
       {
         title: "2. 100% SMS Geri Qaytarma Zəmanəti",
-        body: "Satın aldığınız birdəfəlik virtual nömrəyə 10-20 dəqiqə ərzində (və ya kirayə nömrələrdə icarə müddəti başlamazdan əvvəl) hədəf platformadan SMS gəlmədikdə, sistem əməliyyatı avtomatik və ya mexaniki olaraq ləğv edir. Ləğv edilmiş əməliyyatların məbləği heç bir komissiya olmadan anında və tam olaraq OnayTR balansınıza geri qaytarılır. SMS kodu gəlməyən nömrəyə görə ödəniş tutulmur və heç bir maliyyə itkisi baş vermir."
+        body: "Satın aldığınız birdəfəlik virtual nömrəyə 10-20 dəqiqə ərzində (və ya kirayə nömrələrdə icarə müddəti başlamazdan əvvəl) hədəf platformadan SMS gəlmədikdə, sistem əməliyyatı avtomatik və ya mexaniki olaraq ləğv edir. Ləğv edilmiş əməliyyatların məbləği heç bir komissiya olmadan anında və tam olaraq SMSAL balansınıza geri qaytarılır. SMS kodu gəlməyən nömrəyə görə ödəniş tutulmur və heç bir maliyyə itkisi baş vermir."
       },
       {
         title: "3. Nəğd Geri Qaytarma Siyasəti və Məhdudiyyətlər",
-        body: "Virtual SMS təsdiq xidmətlərinin rəqəmsal və dərhal icra edilən xüsusiyyəti gərəyi, OnayTR hesabına yüklənən və qismən və ya tamamilə istifadə olunan balansın bank kartına və ya bank hesabına nəğd pul şəklində geri qaytarılması mümkün deyil. Yüklənən bütün balanslar yalnız OnayTR daxilində nömrə almaq və ya kirayələmək üçün istifadə edilə bilər. Balans digər istifadəçilərə köçürülə və ya verilə bilməz."
+        body: "Virtual SMS təsdiq xidmətlərinin rəqəmsal və dərhal icra edilən xüsusiyyəti gərəyi, SMSAL hesabına yüklənən və qismən və ya tamamilə istifadə olunan balansın bank kartına və ya bank hesabına nəğd pul şəklində geri qaytarılması mümkün deyil. Yüklənən bütün balanslar yalnız SMSAL daxilində nömrə almaq və ya kirayələmək üçün istifadə edilə bilər. Balans digər istifadəçilərə köçürülə və ya verilə bilməz."
       },
       {
         title: "4. İmtina Hüququ İstisnası",
@@ -85,7 +85,7 @@ export default function RefundPage() {
       },
       {
         title: "5. Kötüye İstifadə və Təhlükəsizlik Blok Qaydaları",
-        body: "İstifadəçilər tərəfindən sistem boşluqlarından istifadə edərək manipulyativ əməliyyatlar aparıldıqda, səhv və ya spam API sorğuları ilə sistemin fəaliyyətinə mane olduqda, oğurlanmış kartlar və ya qanunsuz ödəniş üsullarından istifadə edildikdə, OnayTR istifadəçinin hesabını dayandırmaq və balansını müddətsiz bloklamaq hüququnu özündə saxlayır. Belə şübhəli maliyyə əməliyyatları səlahiyyətli dövlət orqanlarına bildiriləcəkdir."
+        body: "İstifadəçilər tərəfindən sistem boşluqlarından istifadə edərək manipulyativ əməliyyatlar aparıldıqda, səhv və ya spam API sorğuları ilə sistemin fəaliyyətinə mane olduqda, oğurlanmış kartlar və ya qanunsuz ödəniş üsullarından istifadə edildikdə, SMSAL istifadəçinin hesabını dayandırmaq və balansını müddətsiz bloklamaq hüququnu özündə saxlayır. Belə şübhəli maliyyə əməliyyatları səlahiyyətli dövlət orqanlarına bildiriləcəkdir."
       }
     ]
   };

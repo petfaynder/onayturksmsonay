@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { use, useState, useEffect, useMemo } from 'react';
 import { notFound, useRouter } from 'next/navigation';
@@ -331,7 +331,7 @@ export default function ServiceSeoPage({ params }: PageProps) {
               <div className="h-10 w-10 bg-[#4648d4]/10 text-[#4648d4] rounded-xl flex items-center justify-center font-bold">1</div>
               <h4 className="text-sm font-black text-slate-800 dark:text-white display-font">{language === 'tr' ? 'Hesap Açın' : 'Register'}</h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold leading-relaxed">
-                {language === 'tr' ? 'OnayTR sistemine ücretsiz kayıt olun ve e-posta adresinizi doğrulayın.' : 'Register for a free account and verify your email.'}
+                {language === 'tr' ? 'SMSAL sistemine ücretsiz kayıt olun ve e-posta adresinizi doğrulayın.' : 'Register for a free account and verify your email.'}
               </p>
             </div>
 
@@ -373,11 +373,11 @@ export default function ServiceSeoPage({ params }: PageProps) {
               <Cpu className="h-6 w-6" />
             </div>
             <h3 className="text-lg font-black text-slate-800 dark:text-white display-font">
-              {language === 'tr' ? 'Neden OnayTR Sanal Numaraları?' : 'Why Choose OnayTR SIMs?'}
+              {language === 'tr' ? 'Neden SMSAL Sanal Numaraları?' : 'Why Choose SMSAL SIMs?'}
             </h3>
             <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold leading-relaxed">
               {language === 'tr'
-                ? `OnayTR olarak sanal numara havuzumuzda ucuz sanal VoIP numaraları barındırmıyoruz. Tüm servis hatlarımız global anlaşmalı operatörlerimizin gerçek fiziksel SIM kartlarından sağlanmaktadır. Bu sayede ${serviceName} gibi yüksek güvenlikli uygulamalarda hesabınız bloke edilmez.`
+                ? `SMSAL olarak sanal numara havuzumuzda ucuz sanal VoIP numaraları barındırmıyoruz. Tüm servis hatlarımız global anlaşmalı operatörlerimizin gerçek fiziksel SIM kartlarından sağlanmaktadır. Bu sayede ${serviceName} gibi yüksek güvenlikli uygulamalarda hesabınız bloke edilmez.`
                 : `We do not provide cheap VoIP lines. All numbers are real physical SIM cards routed from cellular providers, which ensures that your newly created ${serviceName} accounts won\'t get suspended immediately.`}
             </p>
           </div>
@@ -447,8 +447,8 @@ export default function ServiceSeoPage({ params }: PageProps) {
               </h3>
               <p>
                 {language === 'tr' 
-                  ? `İnternet dünyasında gizliliği korumak ve güvenli bir şekilde hesap açmak her geçen gün daha da önem kazanıyor. OnayTR olarak ${serviceName} platformuna kayıt olurken kişisel telefon numaranızı paylaşmak istemediğiniz durumlar için en kaliteli ve ucuz sanal numara çözümlerini sunuyoruz.`
-                  : `Protecting your digital privacy has never been more critical. OnayTR offers the highest success-rate virtual numbers for ${serviceName} registration when you prefer not to share your personal mobile number.`}
+                  ? `İnternet dünyasında gizliliği korumak ve güvenli bir şekilde hesap açmak her geçen gün daha da önem kazanıyor. SMSAL olarak ${serviceName} platformuna kayıt olurken kişisel telefon numaranızı paylaşmak istemediğiniz durumlar için en kaliteli ve ucuz sanal numara çözümlerini sunuyoruz.`
+                  : `Protecting your digital privacy has never been more critical. SMSAL offers the highest success-rate virtual numbers for ${serviceName} registration when you prefer not to share your personal mobile number.`}
               </p>
               <p>
                 {language === 'tr'
@@ -468,8 +468,8 @@ export default function ServiceSeoPage({ params }: PageProps) {
               </p>
               <p>
                 {language === 'tr'
-                  ? "OnayTR platformundan satın alınan tüm sanal numaralar, VoIP olmayan, fiziksel şebeke operatörlerine bağlı SIM kart hatlarıdır. Bu sayede hesap açılışlarında veya doğrulama sırasında herhangi bir engellemeyle karşılaşmazsınız."
-                  : "All numbers routed through OnayTR are physical cellular SIM cards, not virtual VoIP lines. This guarantees seamless activation without account suspension issues."}
+                  ? "SMSAL platformundan satın alınan tüm sanal numaralar, VoIP olmayan, fiziksel şebeke operatörlerine bağlı SIM kart hatlarıdır. Bu sayede hesap açılışlarında veya doğrulama sırasında herhangi bir engellemeyle karşılaşmazsınız."
+                  : "All numbers routed through SMSAL are physical cellular SIM cards, not virtual VoIP lines. This guarantees seamless activation without account suspension issues."}
               </p>
             </div>
           </div>

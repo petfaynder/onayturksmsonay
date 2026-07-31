@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+﻿import { cookies } from "next/headers";
 import Link from "next/link";
 import { Calendar, Clock, ChevronLeft, ChevronRight, BookOpen, Search, ArrowUpRight, ShieldCheck, Sparkles, Zap, TrendingUp } from "lucide-react";
 import { getPosts, getCategories } from "@/lib/wordpress";
@@ -100,7 +100,7 @@ export default async function BlogPage(props: {
           <div className="lg:col-span-8 space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 dark:bg-indigo-400/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 dark:border-indigo-400/20 text-xs font-black uppercase tracking-wider animate-pulse">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>ONAYTR KNOWLEDGE HUB</span>
+              <span>SMSAL KNOWLEDGE HUB</span>
             </div>
             
             <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tight text-slate-900 dark:text-white display-font leading-[1.05] drop-shadow-sm">

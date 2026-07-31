@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from 'react';
 import { HelpCircle, ChevronDown, ChevronUp, LifeBuoy, ArrowRight } from 'lucide-react';
@@ -16,7 +16,7 @@ export default function HelpPage() {
     },
     {
       q: "SMS kodu gelmezse ne olur? İade alabilir miyim?",
-      a: "Evet! OnayTR olarak %100 iade garantisi sunuyoruz. Satın aldığınız numaraya 10 dakika içerisinde SMS gelmezse sistem otomatik olarak işlemi iptal eder ve ödediğiniz tutarı bakiyenize iade eder. Hiçbir kaybınız olmaz."
+      a: "Evet! SMSAL olarak %100 iade garantisi sunuyoruz. Satın aldığınız numaraya 10 dakika içerisinde SMS gelmezse sistem otomatik olarak işlemi iptal eder ve ödediğiniz tutarı bakiyenize iade eder. Hiçbir kaybınız olmaz."
     },
     {
       q: "Kiralık numara (Rent) özelliğinin farkı nedir?",
@@ -45,7 +45,7 @@ export default function HelpPage() {
         },
         {
           q: "SMS kodu gəlməsə nə olar? Geri ödəniş ala bilərəmmi?",
-          a: "Bəli! OnayTR olaraq 100% geri ödəniş zəmanəti təklif edirik. Satın aldığınız nömrəyə 10 dəqiqə ərzində SMS gəlməsə, sistem avtomatik olaraq əməliyyatı ləğv edir və ödədiyiniz məbləği balansınıza qaytarır. Heç bir itkiniz olmur."
+          a: "Bəli! SMSAL olaraq 100% geri ödəniş zəmanəti təklif edirik. Satın aldığınız nömrəyə 10 dəqiqə ərzində SMS gəlməsə, sistem avtomatik olaraq əməliyyatı ləğv edir və ödədiyiniz məbləği balansınıza qaytarır. Heç bir itkiniz olmur."
         },
         {
           q: "Kirayə nömrə (Rent) xüsusiyyətinin fərqi nədir?",
@@ -72,7 +72,7 @@ export default function HelpPage() {
         },
         {
           q: "What if the SMS code does not arrive? Can I get a refund?",
-          a: "Yes! We offer a 100% refund guarantee at OnayTR. If no SMS arrives to your purchased number within 10 minutes, the system automatically cancels the transaction and refunds the paid amount to your balance instantly. You take no risk."
+          a: "Yes! We offer a 100% refund guarantee at SMSAL. If no SMS arrives to your purchased number within 10 minutes, the system automatically cancels the transaction and refunds the paid amount to your balance instantly. You take no risk."
         },
         {
           q: "What is the difference of the rented number (Rent) feature?",
@@ -115,7 +115,7 @@ export default function HelpPage() {
           {language === 'tr' ? 'Sıkça Sorulan Sorular' : language === 'az' ? 'Tez-tez Verilən Suallar' : 'Frequently Asked Questions'}
         </h1>
         <p className="text-slate-500 dark:text-slate-400 font-medium max-w-md">
-          {language === 'tr' ? 'OnayTR kullanımı ve kuralları hakkında bilmek istediğiniz her şey.' : language === 'az' ? 'OnayTR istifadəsi və qaydaları haqqında bilmək istədiyiniz hər şey.' : 'Everything you want to know about using OnayTR and its rules.'}
+          {language === 'tr' ? 'SMSAL kullanımı ve kuralları hakkında bilmek istediğiniz her şey.' : language === 'az' ? 'SMSAL istifadəsi və qaydaları haqqında bilmək istədiyiniz hər şey.' : 'Everything you want to know about using SMSAL and its rules.'}
         </p>
       </div>
 

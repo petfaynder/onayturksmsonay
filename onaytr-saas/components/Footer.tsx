@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -24,7 +24,7 @@ export default function Footer() {
         <div className="space-y-6">
           <Link className="text-3xl font-black text-white flex items-center gap-3" href="/">
             <div className="w-9 h-9 bg-[#4648d4] rounded-lg flex items-center justify-center text-white text-xl">O</div>
-            OnayTR
+            SMSAL
           </Link>
           <p className="text-white/50 text-[14.5px] leading-relaxed font-sans">{t('lp_footer_desc')}</p>
           <div className="flex gap-4">

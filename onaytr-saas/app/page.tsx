@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
@@ -55,7 +55,7 @@ payload = {
 }
 
 response = requests.post(
-    "https://api.onaytr.com/v2/order",
+    "https://api.smsal.com/v2/order",
     json=payload,
     headers={"Authorization": api_key}
 )
@@ -69,7 +69,7 @@ const payload = {
   country: '1'
 };
 
-axios.post('https://api.onaytr.com/v2/order', payload, {
+axios.post('https://api.smsal.com/v2/order', payload, {
   headers: { 'Authorization': apiKey }
 })
 .then(response => console.log(response.data))
@@ -81,7 +81,7 @@ $payload = array(
     "country" => "1"
 );
 
-$ch = curl_init("https://api.onaytr.com/v2/order");
+$ch = curl_init("https://api.smsal.com/v2/order");
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_POST, true);
 curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
@@ -93,7 +93,7 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, array(
 $response = curl_exec($ch);
 echo $response;
 ?>`,
-  curl: `curl -X POST "https://api.onaytr.com/v2/order" \\
+  curl: `curl -X POST "https://api.smsal.com/v2/order" \\
   -H "Authorization: ONAY_TR_XXXXXX" \\
   -H "Content-Type: application/json" \\
   -d '{"service": "whatsapp", "country": "1"}'`

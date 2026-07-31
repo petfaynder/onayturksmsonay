@@ -1,4 +1,4 @@
-import NextAuth from 'next-auth';
+﻿import NextAuth from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
 import prisma from '@/lib/db';
@@ -85,7 +85,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async (req) => {
             }
 
             const totp = new OTPAuth.TOTP({
-              issuer: 'OnayTR',
+              issuer: 'SMSAL',
               label: user.email,
               algorithm: 'SHA1',
               digits: 6,

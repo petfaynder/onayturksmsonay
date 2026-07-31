@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from 'react';
 import { useLanguage } from '@/components/LanguageProvider';
@@ -65,10 +65,10 @@ export default function ContactPage() {
           </h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium text-base">
             {language === 'tr'
-              ? 'OnayTR hizmetleri, ön satış sorularınız veya kurumsal iş birlikleri için aşağıdaki formu doldurarak bizimle iletişime geçebilirsiniz.'
+              ? 'SMSAL hizmetleri, ön satış sorularınız veya kurumsal iş birlikleri için aşağıdaki formu doldurarak bizimle iletişime geçebilirsiniz.'
               : language === 'az'
-              ? 'OnayTR xidmətləri, satış öncəsi suallarınız və ya korporativ əməkdaşlıqlar üçün aşağıdakı formanı dolduraraq bizimlə əlaqə saxlaya bilərsiniz.'
-              : 'You can contact us regarding OnayTR services, pre-sale questions, or corporate partnerships by filling out the form below.'}
+              ? 'SMSAL xidmətləri, satış öncəsi suallarınız və ya korporativ əməkdaşlıqlar üçün aşağıdakı formanı dolduraraq bizimlə əlaqə saxlaya bilərsiniz.'
+              : 'You can contact us regarding SMSAL services, pre-sale questions, or corporate partnerships by filling out the form below.'}
           </p>
         </div>
 
@@ -86,8 +86,8 @@ export default function ContactPage() {
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">
                   {language === 'tr' ? 'E-Posta Adresi' : language === 'az' ? 'E-Poçt Ünvanı' : 'Email Address'}
                 </span>
-                <a href="mailto:support@onaytr.com" className="font-bold text-slate-850 dark:text-slate-200 hover:text-[#4648d4] transition-colors text-sm">
-                  support@onaytr.com
+                <a href="mailto:support@smsal.com" className="font-bold text-slate-850 dark:text-slate-200 hover:text-[#4648d4] transition-colors text-sm">
+                  support@smsal.com
                 </a>
               </div>
             </div>
@@ -116,8 +116,8 @@ export default function ContactPage() {
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">
                   {language === 'tr' ? 'Telegram Destek' : language === 'az' ? 'Telegram Dəstək' : 'Telegram Support'}
                 </span>
-                <a href="https://t.me/onaytr_support" target="_blank" rel="noopener noreferrer" className="font-bold text-slate-850 dark:text-slate-200 hover:text-[#4648d4] transition-colors text-sm">
-                  @onaytr_support
+                <a href="https://t.me/smsal_support" target="_blank" rel="noopener noreferrer" className="font-bold text-slate-850 dark:text-slate-200 hover:text-[#4648d4] transition-colors text-sm">
+                  @smsal_support
                 </a>
               </div>
             </div>
