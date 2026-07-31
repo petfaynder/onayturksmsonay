@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Wrench, ShieldAlert, Mail, MessageSquare } from 'lucide-react';
 

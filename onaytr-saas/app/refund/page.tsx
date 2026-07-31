@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useLanguage } from '@/components/LanguageProvider';
 import { CreditCard, HelpCircle, CheckCircle2 } from 'lucide-react';

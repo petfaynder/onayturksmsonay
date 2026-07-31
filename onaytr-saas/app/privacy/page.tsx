@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useLanguage } from '@/components/LanguageProvider';
 import { Shield, Lock, Eye, FileText, CheckCircle2 } from 'lucide-react';

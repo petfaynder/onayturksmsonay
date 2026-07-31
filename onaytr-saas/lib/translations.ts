@@ -1,4 +1,4 @@
-﻿export type Language = "tr" | "en" | "az";
+export type Language = "tr" | "en" | "az";
 
 export const translations = {
   tr: {

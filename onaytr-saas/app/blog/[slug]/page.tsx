@@ -1,4 +1,4 @@
-﻿import { cookies } from "next/headers";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Calendar, Clock, ArrowLeft, Send, Link2, BookOpen, User, ChevronRight, HelpCircle, ShieldAlert, CheckCircle } from "lucide-react";

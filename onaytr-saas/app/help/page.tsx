@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from 'react';
 import { HelpCircle, ChevronDown, ChevronUp, LifeBuoy, ArrowRight } from 'lucide-react';

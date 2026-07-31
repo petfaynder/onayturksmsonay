@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useLanguage } from '@/components/LanguageProvider';
 import { FileText, ShieldAlert, Award } from 'lucide-react';

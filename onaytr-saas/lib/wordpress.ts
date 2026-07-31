@@ -1,4 +1,4 @@
-﻿import { getSystemSetting } from "@/lib/settings";
+import { getSystemSetting } from "@/lib/settings";
 
 export interface WordPressPost {
   id: number;

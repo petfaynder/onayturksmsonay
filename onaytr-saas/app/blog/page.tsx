@@ -1,4 +1,4 @@
-﻿import { cookies } from "next/headers";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Calendar, Clock, ChevronLeft, ChevronRight, BookOpen, Search, ArrowUpRight, ShieldCheck, Sparkles, Zap, TrendingUp } from "lucide-react";
 import { getPosts, getCategories } from "@/lib/wordpress";

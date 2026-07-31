@@ -1,4 +1,4 @@
-﻿// Telegram bot utility - sends messages to users
+// Telegram bot utility - sends messages to users
 const TELEGRAM_API = "https://api.telegram.org/bot";
 
 export async function sendTelegramMessage(botToken: string, chatId: string, message: string): Promise<boolean> {

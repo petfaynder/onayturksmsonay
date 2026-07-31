@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useLanguage } from '@/components/LanguageProvider';
 import { ShieldCheck, Cpu, Database, CheckCircle, Award, Users } from 'lucide-react';
