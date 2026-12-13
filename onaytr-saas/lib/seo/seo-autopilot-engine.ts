@@ -1304,7 +1304,7 @@ export async function runGeoVisibilityProbes(): Promise<{
 }
 
 async function countCollectionServices(rules: { keywords?: string[]; codes?: string[] }): Promise<number> {
-  const kws = (rules.keywords || []).filter((k) => k.length >= 2);
+  const kws = (rules.keywords || []).filter((k) => k.length >= 4);
   const codes = (rules.codes || []).filter((c) => c.length >= 2);
   if (kws.length === 0 && codes.length === 0) return 0;
   return prisma.service
@@ -1383,21 +1383,30 @@ export async function ensureProgrammaticCollectionCreated(maxToCreate = 1): Prom
       title: "ChatGPT, Claude & Yapay Zeka Telefon Doğrulama Servisleri",
       focusKeyword: "yapay zeka sms onay",
       badgeText: "AI Platformları • Global Hat",
-      filterRulesJson: { codes: ["openai", "claude", "google", "microsoft"], keywords: ["openai", "chatgpt", "claude", "ai"] },
+      filterRulesJson: {
+        codes: ["openai", "claude", "claudeai", "google", "microsoft", "perplexity", "deepseek"],
+        keywords: ["openai", "chatgpt", "claude", "gemini", "perplexity", "deepseek"],
+      },
     },
     {
       slug: "mesajlasma-uygulamalari-sanal-numara",
       title: "WhatsApp, Telegram & Mesajlaşma Sanal Numara Paketleri",
       focusKeyword: "mesajlaşma sanal numara alma",
       badgeText: "WhatsApp & Telegram • 150+ Ülke",
-      filterRulesJson: { codes: ["whatsapp", "telegram", "discord", "viber", "signal"], keywords: ["whatsapp", "telegram", "discord"] },
+      filterRulesJson: {
+        codes: ["whatsapp", "telegram", "discord", "viber", "signal", "wechat", "line"],
+        keywords: ["whatsapp", "telegram", "discord", "viber", "signal"],
+      },
     },
     {
       slug: "e-ticaret-ve-pazaryeri-sms-dogrulama",
       title: "Global E-Ticaret & Pazaryeri Hesap Doğrulama Numaraları",
       focusKeyword: "e-ticaret sanal numara doğrulama",
       badgeText: "Global Pazaryeri • İşletme",
-      filterRulesJson: { codes: ["amazon", "ebay", "paypal", "apple", "alibaba"], keywords: ["amazon", "ebay", "shop"] },
+      filterRulesJson: {
+        codes: ["amazon", "ebay", "paypal", "apple", "alibaba", "aliexpress", "etsy", "shopify"],
+        keywords: ["amazon", "ebay", "paypal", "alibaba", "aliexpress", "shopify"],
+      },
     },
   ];
 

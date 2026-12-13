@@ -8,6 +8,7 @@ import AdminServiceDetailClient from '@/components/AdminServiceDetailClient';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { SYSTEM_TO_HEROSMS_COUNTRY, SYSTEM_TO_HEROSMS_SERVICE } from '@/lib/utils/mappings';
+import { formatServiceDisplayName } from '@/lib/seo-utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -217,7 +218,7 @@ export default async function AdminServiceDetailPage({
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div>
-          <h1 className="text-3xl font-black text-slate-800 display-font">{service.name} Detayları & İstatistikleri</h1>
+          <h1 className="text-3xl font-black text-slate-800 display-font">{formatServiceDisplayName(service.name, service.providerCode)} Detayları &amp; İstatistikleri</h1>
           <p className="text-slate-500 mt-1">
             Kod: <span className="font-mono">{service.providerCode}</span> • Çoklu Sağlayıcı Modu
           </p>

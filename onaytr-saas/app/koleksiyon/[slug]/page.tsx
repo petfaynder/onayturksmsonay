@@ -43,10 +43,10 @@ export default async function SeoCollectionDetailPage({ params }: PageProps) {
   if (!col || !col.isActive) notFound();
 
   const rules = (col.filterRulesJson || {}) as { codes?: string[]; keywords?: string[] };
-  const codes = (rules.codes || []).filter((c) => c.length >= 2);
-  const kws = (rules.keywords || []).filter((k) => k.length >= 2);
+  const codes = (rules.codes || []).map((c) => c.toLowerCase()).filter((c) => c.length >= 2);
+  const kws = (rules.keywords || []).filter((k) => k.length >= 4);
 
-  const [services, brandName, baseUrl] = await Promise.all([
+  const [rawServices, brandName, baseUrl] = await Promise.all([
     prisma.service
       .findMany({
         where: {
@@ -61,12 +61,22 @@ export default async function SeoCollectionDetailPage({ params }: PageProps) {
             : {}),
         },
         orderBy: { sortOrder: "asc" },
-        take: 24,
+        take: 48,
       })
       .catch(() => []),
     getBrandName(),
     getSiteBaseUrl(),
   ]);
+
+  const codeSet = new Set(codes);
+  const services = [...rawServices]
+    .sort((a, b) => {
+      const aExact = codeSet.has(a.providerCode.toLowerCase()) ? 0 : 1;
+      const bExact = codeSet.has(b.providerCode.toLowerCase()) ? 0 : 1;
+      if (aExact !== bExact) return aExact - bExact;
+      return a.sortOrder - b.sortOrder;
+    })
+    .slice(0, 24);
 
   const faqs = Array.isArray(col.faqJson)
     ? (col.faqJson as Array<{ q: string; a: string }>).filter((f) => f?.q && f?.a)
