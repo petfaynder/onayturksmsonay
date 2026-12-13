@@ -120,7 +120,7 @@ export default function BulkServiceActions() {
           <button
             type="submit"
             disabled={isLoading}
-            className="p-2 bg-teal-550 hover:bg-teal-600 text-white rounded-xl shadow-sm transition-colors"
+            className="p-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-sm transition-colors"
             title="Uygula"
           >
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
@@ -165,7 +165,7 @@ export default function BulkServiceActions() {
           <button
             type="submit"
             disabled={isLoading}
-            className="p-2 bg-indigo-550 hover:bg-indigo-600 text-white rounded-xl shadow-sm transition-colors"
+            className="p-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition-colors"
             title="Uygula"
           >
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}

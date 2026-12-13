@@ -44,8 +44,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Shopier ayarları yapılandırılmamış.' }, { status: 500 });
     }
 
-    // Generate Order ID
-    const order_id = `SHOP_${Date.now()}_${dbUser.id.substring(0,8)}`;
+    // Generate Order ID (full user UUID so callback matches exact user)
+    const order_id = `SHOP_${Date.now()}_${dbUser.id}`;
 
     const shopier = new Shopier(config.SHOPIER_API_KEY, config.SHOPIER_API_SECRET);
 

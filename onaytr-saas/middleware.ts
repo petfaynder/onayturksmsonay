@@ -125,11 +125,33 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  return NextResponse.next({
+  const response = NextResponse.next({
     request: {
       headers: requestHeaders,
     }
   });
+
+  // Track AI search / assistant referrer attribution (ChatGPT, Perplexity, Claude, Gemini, Copilot)
+  if (!pathname.startsWith('/api/')) {
+    const utmSource = (request.nextUrl.searchParams.get('utm_source') || '').toLowerCase();
+    const referer = (request.headers.get('referer') || '').toLowerCase();
+    const probe = `${utmSource} ${referer}`;
+    let aiSource = '';
+    if (probe.includes('chatgpt') || probe.includes('openai')) aiSource = 'chatgpt.com';
+    else if (probe.includes('perplexity')) aiSource = 'perplexity.ai';
+    else if (probe.includes('claude.ai')) aiSource = 'claude.ai';
+    else if (probe.includes('gemini.google')) aiSource = 'gemini.google.com';
+    else if (probe.includes('copilot.microsoft')) aiSource = 'copilot.microsoft.com';
+    if (aiSource) {
+      response.cookies.set('onaytr_ai_ref', aiSource, {
+        maxAge: 30 * 86400,
+        path: '/',
+        sameSite: 'lax',
+      });
+    }
+  }
+
+  return response;
 }
 
 export const config = {

@@ -254,6 +254,7 @@ export async function POST(req: Request) {
     });
 
     // 10. Purchase Attempt Loop
+    const remainingUserBalance = Number((user.balance - initialPriceCharged).toFixed(2));
     let success = false;
     let purchasedNum: any = null;
     let finalLineUsed: PriceLine | null = null;
@@ -262,8 +263,8 @@ export async function POST(req: Request) {
     for (const line of orderedLines) {
       // If this backup option is more expensive than what we displayed/charged:
       if (line.priceTry > primaryLine.priceTry) {
-        // Skip if user does not allow auto-fallback pricing increase or doesn't have the balance
-        if (!user.autoFallback || user.balance < (line.priceTry - primaryLine.priceTry)) {
+        // Skip if user does not allow auto-fallback pricing increase or doesn't have remaining balance
+        if (!user.autoFallback || remainingUserBalance < (line.priceTry - primaryLine.priceTry)) {
           continue;
         }
       }
@@ -360,6 +361,9 @@ export async function POST(req: Request) {
       // expiresAt is always 20 minutes from now — provider expiry can be days-long which
       // prevents auto-refund from ever firing if the user navigates away from the dashboard.
       const EXPIRY_MS = 20 * 60 * 1000; // 20 minutes
+      const rawCookieHdr = req.headers.get('cookie') || '';
+      const aiRefMatch = rawCookieHdr.match(/(?:^|;\s*)onaytr_ai_ref=([^;]+)/);
+      const aiRefCookie = aiRefMatch?.[1] ? decodeURIComponent(aiRefMatch[1]).slice(0, 60) : null;
       const newOrder = await prisma.order.create({
         data: {
           userId: user.id,
@@ -372,7 +376,8 @@ export async function POST(req: Request) {
           costPrice: finalLineUsed.costUsd * exchangeRate,
           sellPrice: finalPrice,
           status: OrderStatus.PENDING,
-          expiresAt: new Date(Date.now() + EXPIRY_MS)
+          expiresAt: new Date(Date.now() + EXPIRY_MS),
+          ...(aiRefCookie ? { aiReferrerSource: aiRefCookie } : {}),
         }
       });
 

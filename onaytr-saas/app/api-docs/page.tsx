@@ -7,7 +7,7 @@ import { Terminal, Key, Shield, Code, ChevronRight, Copy, Check } from 'lucide-r
 const API_ENDPOINTS = [
   {
     method: "POST",
-    path: "/v2/order",
+    path: "/api/v1/buy",
     descTr: "Yeni bir sanal numara siparişi verir.",
     descEn: "Place a new virtual number order.",
     descAz: "Yeni virtual nömrə sifarişi yerləşdirir.",
@@ -17,14 +17,16 @@ const API_ENDPOINTS = [
     ],
     response: `{
   "success": true,
-  "orderId": "ord_8f6c4a2b91",
-  "number": "+14155552671",
-  "expiresAt": "2026-07-18T22:30:00Z"
+  "order": {
+    "id": "ord_8f6c4a2b91",
+    "phoneNumber": "+14155552671",
+    "expiresAt": "2026-12-13T22:30:00Z"
+  }
 }`
   },
   {
     method: "GET",
-    path: "/v2/order/check",
+    path: "/api/v1/check",
     descTr: "Sipariş durumunu ve gelen SMS kodunu sorgular.",
     descEn: "Check order status and incoming SMS code.",
     descAz: "Sifariş statusunu və gələn SMS kodunu yoxlayır.",
@@ -32,20 +34,13 @@ const API_ENDPOINTS = [
       { name: "orderId", type: "string", required: true, desc: "Sipariş verirken dönen benzersiz ID" }
     ],
     response: `{
-  "success": true,
-  "status": "SMS_RECEIVED",
-  "sms": [
-    {
-      "code": "481920",
-      "text": "WhatsApp doğrulama kodunuz: 481-920",
-      "receivedAt": "2026-07-18T22:15:32Z"
-    }
-  ]
+  "status": "PENDING",
+  "smsCode": "481920"
 }`
   },
   {
     method: "POST",
-    path: "/v2/order/cancel",
+    path: "/api/v1/cancel",
     descTr: "Aktif bir siparişi iptal eder ve bakiyeyi iade eder.",
     descEn: "Cancel an active order and refund balance.",
     descAz: "Aktiv sifarişi ləğv edir və balansı geri qaytarır.",
@@ -54,18 +49,17 @@ const API_ENDPOINTS = [
     ],
     response: `{
   "success": true,
-  "message": "Order cancelled successfully, balance refunded."
+  "message": "Order successfully cancelled and refunded."
 }`
   },
   {
     method: "GET",
-    path: "/v2/pricing",
+    path: "/api/v1/pricing",
     descTr: "Güncel bakiye/fiyat tablosunu çeker.",
     descEn: "Fetch current pricing and stock details.",
     descAz: "Cari qiymət və stok siyahısını çəkir.",
     params: [],
     response: `{
-  "success": true,
   "countries": [
     { "code": "usa", "name": "USA", "count": 2500, "minPrice": 12.50 }
   ],
@@ -76,21 +70,27 @@ const API_ENDPOINTS = [
   }
 ];
 
+const sampleParamVal = (name: string) =>
+  name === "service" ? "whatsapp" : name === "country" ? "usa" : "ord_8f6c4a2b91";
+
 const CODE_TEMPLATES = {
   curl: (method: string, path: string, params: any[]) => {
-    const dataStr = params.length > 0 
-      ? ` \\\n  -d '${JSON.stringify(params.reduce((acc, curr) => ({ ...acc, [curr.name]: curr.name === "service" ? "whatsapp" : "usa" }), {}))}'`
+    const queryStr = method === "GET" && params.length > 0
+      ? `?${params.map((p) => `${p.name}=${sampleParamVal(p.name)}`).join("&")}`
       : "";
-    return `curl -X ${method} "https://api.smsal.com${path}" \\
+    const dataStr = method !== "GET" && params.length > 0 
+      ? ` \\\n  -d '${JSON.stringify(params.reduce((acc, curr) => ({ ...acc, [curr.name]: sampleParamVal(curr.name) }), {}))}'`
+      : "";
+    return `curl -X ${method} "https://onaytr.com${path}${queryStr}" \\
   -H "Authorization: Bearer ONAY_TR_XXXXXX" \\
   -H "Content-Type: application/json"${dataStr}`;
   },
   python: (method: string, path: string, params: any[]) => {
     const dataStr = params.length > 0
-      ? `\npayload = ${JSON.stringify(params.reduce((acc, curr) => ({ ...acc, [curr.name]: curr.name === "service" ? "whatsapp" : "usa" }), {}), null, 4)}`
+      ? `\npayload = ${JSON.stringify(params.reduce((acc, curr) => ({ ...acc, [curr.name]: sampleParamVal(curr.name) }), {}), null, 4)}`
       : "";
     const methodCall = method.toLowerCase();
-    const reqArgs = params.length > 0 ? `, json=payload` : "";
+    const reqArgs = params.length > 0 ? (method === "GET" ? `, params=payload` : `, json=payload`) : "";
     return `import requests
 
 api_key = "ONAY_TR_XXXXXX"
@@ -98,7 +98,7 @@ headers = {"Authorization": f"Bearer {api_key}"}
 ${dataStr}
 
 response = requests.${methodCall}(
-    "https://api.smsal.com${path}"${reqArgs},
+    "https://onaytr.com${path}"${reqArgs},
     headers=headers
 )
 
@@ -106,7 +106,7 @@ print(response.json())`;
   },
   node: (method: string, path: string, params: any[]) => {
     const dataStr = params.length > 0
-      ? `\nconst payload = ${JSON.stringify(params.reduce((acc, curr) => ({ ...acc, [curr.name]: curr.name === "service" ? "whatsapp" : "usa" }), {}), null, 2)};`
+      ? `\nconst payload = ${JSON.stringify(params.reduce((acc, curr) => ({ ...acc, [curr.name]: sampleParamVal(curr.name) }), {}), null, 2)};`
       : "";
     const reqArgs = params.length > 0 ? `, payload` : "";
     return `const axios = require('axios');
@@ -115,7 +115,7 @@ const apiKey = 'ONAY_TR_XXXXXX';
 const headers = { 'Authorization': \`Bearer \${apiKey}\` };
 ${dataStr}
 
-axios.${method.toLowerCase()}('https://api.smsal.com${path}'${params.length > 0 ? (method === 'GET' ? ', { params: payload, headers }' : `${reqArgs}, { headers }`) : ', { headers }'})
+axios.${method.toLowerCase()}('https://onaytr.com${path}'${params.length > 0 ? (method === 'GET' ? ', { params: payload, headers }' : `${reqArgs}, { headers }`) : ', { headers }'})
   .then(response => console.log(response.data))
   .catch(error => console.error(error));`;
   },

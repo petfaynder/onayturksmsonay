@@ -41,7 +41,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async (req) => {
 
           // Turnstile doğrulama
           const turnstileSecret = await getSystemSetting('TURNSTILE_SECRET_KEY');
-          if (turnstileSecret && credentials.turnstileToken) {
+          if (turnstileSecret && turnstileSecret.trim().length > 0) {
+            if (!credentials.turnstileToken) {
+              throw new Error('Bot doğrulaması gerekli');
+            }
             const isValid = await verifyTurnstileToken(credentials.turnstileToken as string);
             if (!isValid) {
               throw new Error('Bot doğrulaması başarısız');

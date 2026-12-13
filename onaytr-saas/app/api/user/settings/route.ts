@@ -3,6 +3,7 @@ import prisma from '@/lib/db';
 import { auth } from '@/auth';
 
 import crypto from 'crypto';
+import { validateSafeExternalWebhookUrl } from '@/lib/safeUrl';
 
 export async function PATCH(req: Request) {
   try {
@@ -24,8 +25,11 @@ export async function PATCH(req: Request) {
     }
 
     if (webhookUrl !== undefined) {
-      if (webhookUrl !== null && webhookUrl !== '' && !webhookUrl.startsWith('http://') && !webhookUrl.startsWith('https://')) {
-        return NextResponse.json({ error: 'Webhook URL geçerli bir http:// veya https:// adresi olmalıdır.' }, { status: 400 });
+      if (webhookUrl !== null && webhookUrl !== '') {
+        const check = await validateSafeExternalWebhookUrl(String(webhookUrl));
+        if (!check.ok) {
+          return NextResponse.json({ error: check.error || 'Geçersiz Webhook URL.' }, { status: 400 });
+        }
       }
       updateData.webhookUrl = webhookUrl || null;
     }

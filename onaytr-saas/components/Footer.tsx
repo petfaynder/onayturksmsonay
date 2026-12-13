@@ -45,7 +45,7 @@ export default function Footer() {
             <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold flex items-center gap-2" href="/telegram-numara-alma"><span className="w-1.5 h-1.5 bg-[#4648d4] rounded-full"></span> {t('lp_footer_telegram')}</Link></li>
             <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold flex items-center gap-2" href="/claude-sms-onay"><span className="w-1.5 h-1.5 bg-[#4648d4] rounded-full"></span> {t('lp_footer_claude')}</Link></li>
             <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold flex items-center gap-2" href="/numara-kiralama"><span className="w-1.5 h-1.5 bg-[#4648d4] rounded-full"></span> {t('lp_footer_rent')}</Link></li>
-            <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold flex items-center gap-2" href="/proxy-satin-al"><span className="w-1.5 h-1.5 bg-[#4648d4] rounded-full"></span> {t('lp_footer_proxy')}</Link></li>
+            <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold flex items-center gap-2" href="/services"><span className="w-1.5 h-1.5 bg-[#4648d4] rounded-full"></span> {t('lp_nav_services')}</Link></li>
           </ul>
         </div>
 

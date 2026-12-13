@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import prisma from "@/lib/db";
 import { createAuditLog } from "@/lib/audit";
+import { invalidateSettingsCache } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -61,10 +62,11 @@ export async function POST(req: NextRequest) {
   if (mode === "default_margin") {
     // Update the global default margin in system settings
     await prisma.systemSetting.upsert({
-      where: { key: "defaultMarginPercent" },
-      create: { key: "defaultMarginPercent", value: String(numValue), description: "Varsayılan kâr marjı (%)" },
+      where: { key: "GLOBAL_MARGIN" },
+      create: { key: "GLOBAL_MARGIN", value: String(numValue), description: "Varsayılan kâr marjı (%)" },
       update: { value: String(numValue) },
     });
+    invalidateSettingsCache();
 
     await createAuditLog({
       adminId: admin.id,

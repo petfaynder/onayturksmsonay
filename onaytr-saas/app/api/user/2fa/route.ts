@@ -24,10 +24,12 @@ export async function GET() {
     return NextResponse.json({ enabled: true });
   }
 
-  // Generate a new secret for setup
-  const secret = new OTPAuth.Secret();
+  // Reuse existing unverified secret if already generated, avoid overwriting on duplicate GETs
+  const secret = user.twoFASecret
+    ? OTPAuth.Secret.fromBase32(user.twoFASecret)
+    : new OTPAuth.Secret();
   const totp = new OTPAuth.TOTP({
-    issuer: "SMSAL",
+    issuer: "OnayTR",
     label: user.email,
     algorithm: "SHA1",
     digits: 6,
@@ -37,8 +39,9 @@ export async function GET() {
   const otpauthUrl = totp.toString();
   const qrDataUrl = await QRCode.toDataURL(otpauthUrl);
 
-  // Save secret temporarily (not yet enabled)
-  await prisma.user.update({ where: { id: user.id }, data: { twoFASecret: secret.base32 } });
+  if (!user.twoFASecret) {
+    await prisma.user.update({ where: { id: user.id }, data: { twoFASecret: secret.base32 } });
+  }
 
   return NextResponse.json({ enabled: false, qrDataUrl, secret: secret.base32 });
 }

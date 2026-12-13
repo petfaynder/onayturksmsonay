@@ -61,13 +61,16 @@ export async function POST(req: Request) {
       console.warn("Provider cancel call failed during API cancel:", e.message);
     }
 
-    // 3. Update DB and Refund
+    // 3. Update DB and Refund (Atomic conditional update to prevent double-refund race)
     let newBalance = 0;
-    await prisma.$transaction(async (tx) => {
-      await tx.order.update({
-        where: { id: order.id },
+    const refunded = await prisma.$transaction(async (tx) => {
+      const updatedOrder = await tx.order.updateMany({
+        where: { id: order.id, status: OrderStatus.PENDING },
         data: { status: OrderStatus.CANCELLED }
       });
+      if (updatedOrder.count === 0) {
+        return false;
+      }
 
       const updatedUser = await tx.user.update({
         where: { id: user.id },
@@ -84,7 +87,12 @@ export async function POST(req: Request) {
           referenceId: order.id
         }
       });
+      return true;
     });
+
+    if (!refunded) {
+      return NextResponse.json({ error: "Order already processed" }, { status: 409 });
+    }
 
     return NextResponse.json({
       success: true,

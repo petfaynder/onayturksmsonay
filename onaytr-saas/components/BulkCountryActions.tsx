@@ -119,7 +119,7 @@ export default function BulkCountryActions() {
           <button
             type="submit"
             disabled={isLoading}
-            className="p-2 bg-teal-550 hover:bg-teal-600 text-white rounded-xl shadow-sm transition-colors"
+            className="p-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-sm transition-colors"
             title="Uygula"
           >
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
@@ -164,7 +164,7 @@ export default function BulkCountryActions() {
           <button
             type="submit"
             disabled={isLoading}
-            className="p-2 bg-indigo-550 hover:bg-indigo-600 text-white rounded-xl shadow-sm transition-colors"
+            className="p-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition-colors"
             title="Uygula"
           >
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
@@ -185,7 +185,7 @@ export default function BulkCountryActions() {
             setShow5simInput(false);
           }}
           disabled={isLoading}
-          className="flex items-center gap-1.5 px-3 py-2 bg-indigo-550 hover:bg-indigo-600 disabled:opacity-50 text-indigo-700 text-sm font-bold rounded-xl transition-colors shadow-sm"
+          className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50 hover:bg-indigo-100 disabled:opacity-50 text-indigo-700 text-sm font-bold rounded-xl transition-colors shadow-sm"
         >
           <Percent className="h-4 w-4" />
           HeroSMS Toplu Kâr Ayarla

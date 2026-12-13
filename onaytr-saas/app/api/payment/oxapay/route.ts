@@ -40,8 +40,8 @@ export async function POST(req: Request) {
 
     const merchantKey = settings.value;
 
-    // Generate Order ID
-    const orderId = `OXA_${Date.now()}_${dbUser.id.substring(0,8)}`;
+    // Generate Order ID (full user UUID to avoid prefix collisions)
+    const orderId = `OXA_${Date.now()}_${dbUser.id}`;
 
     const payload = {
       merchant: merchantKey,

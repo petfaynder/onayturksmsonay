@@ -118,6 +118,13 @@ export default function AdminServicesList({ initialServices }: { initialServices
     <div className="space-y-4">
       {/* Search Input */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Servis adı veya kodu ara..."
+          className="w-full sm:w-72 px-4 py-2 bg-white border border-slate-200 focus:border-teal-500 rounded-xl text-sm font-semibold text-slate-800 outline-none shadow-sm"
+        />
         <div className="text-sm font-bold text-slate-500">
           {filteredServices.length} adet servis gösteriliyor
         </div>

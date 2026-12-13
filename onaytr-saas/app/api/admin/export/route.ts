@@ -81,7 +81,23 @@ export async function GET(req: NextRequest) {
       t.description ?? "",
       new Date(t.createdAt).toLocaleString("tr-TR"),
     ]);
-    csvContent = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    csvContent = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`).join(",")).join("\n");
+  } else if (type === "audit") {
+    const logs = await prisma.auditLog.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 5000,
+    });
+    const headers = ["ID", "Tarih", "Admin", "İşlem", "Hedef Tipi", "Hedef ID", "Detay"];
+    const rows = logs.map(l => [
+      l.id,
+      new Date(l.createdAt).toLocaleString("tr-TR"),
+      l.adminEmail,
+      l.action,
+      l.targetType ?? "",
+      l.targetId ?? "",
+      l.details ?? "",
+    ]);
+    csvContent = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`).join(",")).join("\n");
   }
 
   const bom = "\uFEFF"; // UTF-8 BOM for Excel

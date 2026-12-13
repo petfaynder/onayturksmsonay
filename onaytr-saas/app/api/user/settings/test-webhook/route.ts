@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { validateSafeExternalWebhookUrl } from "@/lib/safeUrl";
 
 export async function POST(req: Request) {
   try {
@@ -10,8 +11,12 @@ export async function POST(req: Request) {
 
     const { webhookUrl } = await req.json();
 
-    if (!webhookUrl || (!webhookUrl.startsWith("http://") && !webhookUrl.startsWith("https://"))) {
+    if (!webhookUrl || typeof webhookUrl !== "string") {
       return NextResponse.json({ error: "Geçersiz Webhook URL" }, { status: 400 });
+    }
+    const safeCheck = await validateSafeExternalWebhookUrl(webhookUrl);
+    if (!safeCheck.ok) {
+      return NextResponse.json({ error: safeCheck.error || "Geçersiz Webhook URL" }, { status: 400 });
     }
 
     const testPayload = {

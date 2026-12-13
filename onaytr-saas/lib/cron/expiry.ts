@@ -36,12 +36,13 @@ async function expireOrders() {
     for (const order of expiredOrders) {
       try {
         if (!order.smsCode) {
-          // No SMS received → Cancel and refund
-          await prisma.$transaction(async (tx) => {
-            await tx.order.update({
-              where: { id: order.id },
+          // No SMS received → Cancel and refund atomically
+          const refunded = await prisma.$transaction(async (tx) => {
+            const updated = await tx.order.updateMany({
+              where: { id: order.id, status: OrderStatus.PENDING },
               data: { status: OrderStatus.CANCELLED },
             });
+            if (updated.count === 0) return false;
             await tx.user.update({
               where: { id: order.userId },
               data: { balance: { increment: order.sellPrice } },
@@ -55,7 +56,9 @@ async function expireOrders() {
                 referenceId: order.id,
               },
             });
+            return true;
           });
+          if (!refunded) continue;
 
           // Cancel on provider (best-effort)
           try {

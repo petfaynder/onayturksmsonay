@@ -147,10 +147,9 @@ export async function GET() {
 
           const ops: any = {};
           
-          // Add "any" operator
+          // Add "any" operator (without wholesale costUsd)
           ops['any'] = {
             count,
-            costUsd,
             basePriceTry: finalPrice, // Price for 24h (base period)
             priceTry: finalPrice // Daily price (total price = dailyPrice * days)
           };
@@ -163,7 +162,6 @@ export async function GET() {
               if (opName && opName !== 'any') {
                 ops[opName as string] = {
                   count: Math.ceil(count / operatorCount),
-                  costUsd,
                   basePriceTry: finalPrice,
                   priceTry: finalPrice
                 };

@@ -232,7 +232,6 @@ export const translations = {
     lp_footer_google: "Google & YouTube",
     lp_footer_instagram: "Instagram Onay",
     lp_footer_rent: "Numara Kiralama",
-    lp_footer_proxy: "Proxy Satın Al",
     lp_footer_claude: "Claude SMS Onay",
     lp_dev_hub_btn: "API Dokümantasyonunu Gör",
 
@@ -612,7 +611,6 @@ export const translations = {
     lp_footer_google: "Google & YouTube",
     lp_footer_instagram: "Instagram Verification",
     lp_footer_rent: "Number Rental",
-    lp_footer_proxy: "Buy Proxy",
     lp_footer_claude: "Claude SMS Verification",
     lp_dev_hub_btn: "View API Documentation",
 
@@ -992,7 +990,6 @@ export const translations = {
     lp_footer_google: "Google & YouTube",
     lp_footer_instagram: "Instagram Təsdiq",
     lp_footer_rent: "Nömrə Kirayəsi",
-    lp_footer_proxy: "Proxy Satın Al",
     lp_footer_claude: "Claude SMS Təsdiq",
     lp_dev_hub_btn: "API Sənədlərini Gör",
 

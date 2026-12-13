@@ -52,7 +52,7 @@ export default async function AdminAuditPage({
           </div>
         </div>
         <a
-          href="/api/admin/export?type=users"
+          href="/api/admin/export?type=audit"
           className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-sm transition-colors"
         >
           <Download className="h-4 w-4" />

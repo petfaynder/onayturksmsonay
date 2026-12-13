@@ -263,25 +263,23 @@ export async function GET() {
         const cheapestLine = activeLines[0];
         const minPrice = Number(cheapestLine.priceTry.toFixed(2));
 
-        // Build operators map: each line gets its own entry, keyed by provider+operator
-        const operatorsMap: Record<string, { count: number; costUsd: number; priceTry: number; provider: string; operator: string }> = {};
+        // Build operators map: each line gets its own entry, keyed by provider+operator (strip wholesale costUsd/profitTry)
+        const operatorsMap: Record<string, { count: number; priceTry: number; provider: string; operator: string }> = {};
         for (const line of activeLines) {
           const key = `${line.provider}__${line.operator}`;
           operatorsMap[key] = {
             count: line.count,
-            costUsd: line.costUsd,
             priceTry: Number(line.priceTry.toFixed(2)),
             provider: line.provider,
             operator: line.operator
           };
         }
 
-        // Return all operators (all price tiers) sorted cheapest-first
+        // Return all operators (all price tiers) sorted cheapest-first without exposing wholesale costs
         formattedData[countryCode][serviceCode] = {
           operators: operatorsMap,
           minPrice,
           totalCount: totalProductCount,
-          lines: activeLines // saved for backend fallback purchasing
         };
 
         // Update country stats

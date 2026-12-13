@@ -48,55 +48,55 @@ const FAQ_KEYS = [
 const CODE_EXAMPLES = {
   python: `import requests
 
-api_key = "ONAY_TR_XXXXXX"
+api_key = "ONAYTR_LIVE_API_KEY"
 payload = {
     "service": "whatsapp",
-    "country": "1"
+    "country": "england"
 }
 
 response = requests.post(
-    "https://api.smsal.com/v2/order",
+    "https://onaytr.com/api/v1/buy",
     json=payload,
-    headers={"Authorization": api_key}
+    headers={"x-api-key": api_key}
 )
 
 print(response.json())`,
   node: `const axios = require('axios');
 
-const apiKey = 'ONAY_TR_XXXXXX';
+const apiKey = 'ONAYTR_LIVE_API_KEY';
 const payload = {
   service: 'whatsapp',
-  country: '1'
+  country: 'england'
 };
 
-axios.post('https://api.smsal.com/v2/order', payload, {
-  headers: { 'Authorization': apiKey }
+axios.post('https://onaytr.com/api/v1/buy', payload, {
+  headers: { 'x-api-key': apiKey }
 })
 .then(response => console.log(response.data))
 .catch(error => console.error(error));`,
   php: `<?php
-$apiKey = "ONAY_TR_XXXXXX";
+$apiKey = "ONAYTR_LIVE_API_KEY";
 $payload = array(
     "service" => "whatsapp",
-    "country" => "1"
+    "country" => "england"
 );
 
-$ch = curl_init("https://api.smsal.com/v2/order");
+$ch = curl_init("https://onaytr.com/api/v1/buy");
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_POST, true);
 curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
 curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-    "Authorization: " . $apiKey,
+    "x-api-key: " . $apiKey,
     "Content-Type: application/json"
 ));
 
 $response = curl_exec($ch);
 echo $response;
 ?>`,
-  curl: `curl -X POST "https://api.smsal.com/v2/order" \\
-  -H "Authorization: ONAY_TR_XXXXXX" \\
+  curl: `curl -X POST "https://onaytr.com/api/v1/buy" \\
+  -H "x-api-key: ONAYTR_LIVE_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"service": "whatsapp", "country": "1"}'`
+  -d '{"service": "whatsapp", "country": "england"}'`
 };
 
 // COUNTRIES_CAROUSEL replaced by CAROUSEL_DATA above
@@ -117,7 +117,7 @@ export default function LandingPage() {
   // Interactive Sandbox State
   const [simStep, setSimStep] = useState<'init' | 'waiting' | 'done'>('init');
   const [simService, setSimService] = useState<'whatsapp' | 'telegram' | 'discord'>('whatsapp');
-  const [simCountry, setSimCountry] = useState('');
+  const [simCountry, setSimCountry] = useState('us');
   const [simNumber, setSimNumber] = useState('');
   const [simCode, setSimCode] = useState('');
   const [countdown, setCountdown] = useState(120);
@@ -136,11 +136,16 @@ export default function LandingPage() {
 
   // Simulation handler
   const handleStartSim = () => {
-    // Generate random phone number based on selected service
-    const area = Math.floor(200 + Math.random() * 800);
-    const suffix1 = Math.floor(100 + Math.random() * 900);
-    const suffix2 = Math.floor(1000 + Math.random() * 9000);
-    setSimNumber(`+1 (${area}) ${suffix1}-${suffix2}`);
+    const area = Math.floor(200 + Math.random() * 750);
+    const suffix1 = Math.floor(100 + Math.random() * 899);
+    const suffix2 = Math.floor(1000 + Math.random() * 8999);
+    const prefixMap: Record<string, string> = {
+      us: `+1 (${area})`,
+      gb: `+44 7${Math.floor(100 + Math.random() * 899)}`,
+      tr: `+90 (5${Math.floor(30 + Math.random() * 25)})`,
+      de: `+49 15${Math.floor(1 + Math.random() * 8)}`,
+    };
+    setSimNumber(`${prefixMap[simCountry] || `+1 (${area})`} ${suffix1}-${suffix2}`);
     setCountdown(120);
     setSimStep('waiting');
 
@@ -791,7 +796,7 @@ export default function LandingPage() {
                   <li className="flex items-center gap-3"><Check className="w-5 h-5 text-[#4648d4]" /> {t('lp_dev_feat3')}</li>
                 </ul>
                 <div className="pt-6">
-                  <Link href="/help" className="bg-white text-[#0B1C30] px-8 py-4 rounded-2xl font-black hover:scale-105 transition-all flex items-center gap-3 w-fit">
+                  <Link href="/api-docs" className="bg-white text-[#0B1C30] px-8 py-4 rounded-2xl font-black hover:scale-105 transition-all flex items-center gap-3 w-fit">
                     {t('lp_dev_hub_btn')}
                     <ExternalLink className="w-4 h-4 text-[#0B1C30]" />
                   </Link>
@@ -935,7 +940,40 @@ export default function LandingPage() {
 
       </main>
 
-
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "SoftwareApplication",
+                name: "OnayTR Sanal Numara & SMS Onay Platformu",
+                applicationCategory: "BusinessApplication",
+                operatingSystem: "Web",
+                offers: {
+                  "@type": "AggregateOffer",
+                  priceCurrency: "TRY",
+                  lowPrice: "4.50",
+                  highPrice: "250.00",
+                  offerCount: "1500",
+                },
+              },
+              {
+                "@type": "FAQPage",
+                mainEntity: FAQ_KEYS.map((faq) => ({
+                  "@type": "Question",
+                  name: t(faq.qKey as any),
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: t(faq.aKey as any),
+                  },
+                })),
+              },
+            ],
+          }),
+        }}
+      />
 
     </div>
   );

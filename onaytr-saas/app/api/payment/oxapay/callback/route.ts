@@ -40,15 +40,11 @@ export async function POST(req: Request) {
       // Find user id from orderId (OXA_TIMESTAMP_USERID)
       const parts = orderId.split('_');
       if (parts.length >= 3) {
-        const userIdPrefix = parts[2];
-        
-        const users = await prisma.user.findMany({
-          where: { id: { startsWith: userIdPrefix } },
-          take: 1
-        });
+        const userIdPart = parts.slice(2).join('_');
+        const user = userIdPart.length > 12
+          ? await prisma.user.findUnique({ where: { id: userIdPart } })
+          : (await prisma.user.findMany({ where: { id: { startsWith: userIdPart } }, take: 1 }))[0];
 
-        const user = users[0];
-        
         if (user) {
           const existingTx = await prisma.transaction.findFirst({
             where: { referenceId: orderId, type: 'DEPOSIT' }

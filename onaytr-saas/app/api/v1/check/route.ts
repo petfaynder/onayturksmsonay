@@ -31,11 +31,10 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Forbidden (You do not own this order)" }, { status: 403 });
     }
 
-    // 2. Call internal check API
-    const host = req.headers.get("host") || "localhost:3000";
-    const proto = host.includes("localhost") || host.includes("127.0.0.1") ? "http" : "https";
+    // 2. Call internal check API on trusted loopback
+    const internalBase = `http://127.0.0.1:${process.env.PORT || "3000"}`;
 
-    const internalRes = await fetch(`${proto}://${host}/api/orders/check?orderId=${orderId}`, {
+    const internalRes = await fetch(`${internalBase}/api/orders/check?orderId=${encodeURIComponent(orderId)}`, {
       headers: {
         'x-internal-key': process.env.NEXTAUTH_SECRET || ''
       },

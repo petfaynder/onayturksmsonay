@@ -77,13 +77,15 @@ export async function POST(req: Request) {
     const dayMultiplier = Number(hours) / 24;
     const totalCostUsd = baseCostUsd * dayMultiplier;
 
-    // 4. ECC: Calculate Sell Price with marginRent
+    // 4. ECC: Calculate Sell Price with marginRent + VIP tier discount (matches /api/pricing/rent)
     const dbCountry = await prisma.country.findFirst({ where: { providerCode: country } });
     const dbService = await prisma.service.findFirst({ where: { providerCode: product } });
     const globalMargin = await ECCEngine.getGlobalMargin();
-    const marginToUse = (dbService as any)?.marginRent ?? dbService?.margin5sim ?? (dbCountry as any)?.marginRent ?? dbCountry?.margin5sim ?? globalMargin;
-
-    const { costPriceTry, sellPriceTry } = await ECCEngine.calculateSellPrice(totalCostUsd, marginToUse);
+    const userTierDiscount = await ECCEngine.getTierDiscount(user.role, user.tierLevel);
+    const baseMargin = (dbService as any)?.marginRent ?? dbService?.margin5sim ?? (dbCountry as any)?.marginRent ?? dbCountry?.margin5sim ?? globalMargin;
+    const rate = await ECCEngine.getUsdToTryRate();
+    const costPriceTry = Number((totalCostUsd * rate).toFixed(4));
+    const sellPriceTry = Number(ECCEngine.calculateFinalPrice(costPriceTry, baseMargin, userTierDiscount).toFixed(2));
 
     // 5. Balance Check
     if (user.balance < sellPriceTry) {

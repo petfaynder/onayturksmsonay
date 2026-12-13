@@ -38,6 +38,7 @@ model User {
   referredBy       User?             @relation("ReferredUsers", fields: [referredById], references: [id])
   favorites        UserFavorite[]
   recentServices   UserRecentService[]
+  authorProfile    Author?
 }
 
 enum UserRole {
@@ -111,28 +112,39 @@ model ApiProvider {
 }
 
 model Service {
-  id            String   @id @default(uuid())
-  providerCode  String   @unique
-  name          String
-  logoUrl       String?
-  isActive      Boolean  @default(true)
-  margin5sim    Float?
-  marginHerosms Float?
-  sortOrder     Int      @default(0)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id              String     @id @default(uuid())
+  providerCode    String     @unique
+  name            String
+  slug            String?    @unique @db.VarChar(191)
+  logoUrl         String?
+  isActive        Boolean    @default(true)
+  margin5sim      Float?
+  marginHerosms   Float?
+  sortOrder       Int        @default(0)
+  metaTitle       String?    @db.VarChar(191)
+  metaDescription String?    @db.VarChar(320)
+  seoDescription  String?    @db.LongText
+  faqJson         Json?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  blogPosts       BlogPost[]
 }
 
 model Country {
-  id            String   @id @default(uuid())
-  providerCode  String   @unique
-  name          String
-  flagCode      String?
-  isActive      Boolean  @default(true)
-  margin5sim    Float?
-  marginHerosms Float?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id              String   @id @default(uuid())
+  providerCode    String   @unique
+  name            String
+  slug            String?  @unique @db.VarChar(191)
+  flagCode        String?
+  isActive        Boolean  @default(true)
+  margin5sim      Float?
+  marginHerosms   Float?
+  metaTitle       String?  @db.VarChar(191)
+  metaDescription String?  @db.VarChar(320)
+  seoDescription  String?  @db.LongText
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model ProviderHealthLog {
@@ -163,6 +175,7 @@ model Order {
   sellPrice       Float
   status          OrderStatus @default(PENDING)
   type            String      @default("ACTIVATION")
+  aiReferrerSource String?    @db.VarChar(64)
   expiresAt       DateTime
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
@@ -269,4 +282,403 @@ model Announcement {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ============================================================================
+// OTONOM SEO, GEO, BLOG STÜDYOSU, DERİN DENETİM & YAPAY ZEKA KONSEYİ (AMURA PORT)
+// ============================================================================
+
+enum BlogPostStatus {
+  DRAFT
+  IN_REVIEW
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+model SiteSetting {
+  key       String   @id @db.VarChar(120)
+  group     String   @default("SEO") @db.VarChar(64)
+  valueJson Json
+  updatedAt DateTime @updatedAt
+}
+
+model Author {
+  id          String     @id @default(cuid())
+  userId      String?    @unique
+  name        String     @db.VarChar(120)
+  slug        String     @unique @db.VarChar(120)
+  jobTitle    String     @db.VarChar(150)
+  bio         String?    @db.Text
+  avatarUrl   String?    @db.VarChar(500)
+  credentials String?    @db.VarChar(255)
+  createdAt   DateTime   @default(now())
+
+  user        User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  posts       BlogPost[]
+}
+
+model BlogCategory {
+  id              String     @id @default(cuid())
+  name            String     @db.VarChar(120)
+  slug            String     @unique @db.VarChar(140)
+  pillarSummary   String?    @db.Text
+  metaTitle       String?    @db.VarChar(191)
+  metaDescription String?    @db.VarChar(320)
+  sortOrder       Int        @default(0)
+
+  posts           BlogPost[]
+}
+
+model BlogTag {
+  id    String        @id @default(cuid())
+  name  String        @unique @db.VarChar(80)
+  slug  String        @unique @db.VarChar(90)
+
+  posts BlogPostTag[]
+}
+
+model BlogPost {
+  id                   String         @id @default(cuid())
+  title                String         @db.VarChar(220)
+  slug                 String         @unique @db.VarChar(191)
+  excerpt              String         @db.Text
+  contentHtml          String         @db.LongText // [service:whatsapp] canlı servis kartı token destekli
+  coverImageUrl        String?        @db.VarChar(500)
+  coverImageAlt        String?        @db.VarChar(191)
+  status               BlogPostStatus @default(DRAFT)
+  schemaType           String         @default("Article") @db.VarChar(40)
+  isPillarPage         Boolean        @default(false)
+  readingTimeMins      Int            @default(4)
+  embeddedServicesJson Json?          // Yazıya bağlı servis kodları ["whatsapp", "telegram"]
+  faqJson              Json?          // FAQPage JSON-LD
+  metaTitle            String?        @db.VarChar(191)
+  metaDescription      String?        @db.VarChar(320)
+  focusKeyword         String?        @db.VarChar(120)
+  seoScore             Int            @default(0)
+  viewCount            Int            @default(0)
+  publishedAt          DateTime?
+  scheduledFor         DateTime?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  blogCategoryId       String
+  authorId             String
+  relatedServiceId     String?
+  relatedServiceCode   String?        @db.VarChar(60)
+
+  blogCategory         BlogCategory   @relation(fields: [blogCategoryId], references: [id], onDelete: Restrict)
+  author               Author         @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  relatedService       Service?       @relation(fields: [relatedServiceId], references: [id], onDelete: SetNull)
+  tags                 BlogPostTag[]
+
+  @@index([status, publishedAt])
+  @@index([relatedServiceId])
+}
+
+model BlogPostTag {
+  postId String
+  tagId  String
+
+  post   BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+}
+
+model UrlRedirect {
+  id         String   @id @default(cuid())
+  fromPath   String   @unique @db.VarChar(191)
+  toPath     String   @db.VarChar(500)
+  statusCode Int      @default(301)
+  hitCount   Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model NotFoundLog {
+  id        String   @id @default(cuid())
+  path      String   @unique @db.VarChar(191)
+  hitCount  Int      @default(1)
+  lastRef   String?  @db.VarChar(500)
+  lastHitAt DateTime @default(now())
+  resolved  Boolean  @default(false)
+}
+
+model SeoKeywordTarget {
+  id                     String            @id @default(cuid())
+  keyword                String            @unique @db.VarChar(191)
+  normalizedKeyword      String            @db.VarChar(191)
+  clusterName            String            @default("genel") @db.VarChar(120)
+  tier                   Int               @default(2)
+  sourceTrack            String            @default("CATALOG_DRIVEN") @db.VarChar(32)
+  intentType             String            @default("COMMERCIAL") @db.VarChar(32)
+  serpPreferredType      String            @default("SERVICE") @db.VarChar(32) // SERVICE | COLLECTION | COUNTRY | BLOG
+  status                 String            @default("ACTIVE") @db.VarChar(32)
+  monthlySearchVolume    Int               @default(0)
+  cpcTry                 Decimal?          @db.Decimal(10, 2)
+  keywordDifficulty      Int               @default(30)
+  opportunityScore       Decimal           @default(0) @db.Decimal(6, 2)
+  catalogMatchScore      Decimal           @default(0.800) @db.Decimal(4, 3)
+  targetUrl              String?           @db.VarChar(255)
+  targetEntityType       String?           @db.VarChar(32) // SERVICE | COUNTRY | COLLECTION | BLOG | STATIC
+  targetEntityId         String?           @db.VarChar(64)
+  matchedProductSkusJson Json?
+  currentPosition        Decimal?          @db.Decimal(6, 2)
+  previousPosition       Decimal?          @db.Decimal(6, 2)
+  bestPosition           Decimal?          @db.Decimal(6, 2)
+  clicks28d              Int               @default(0)
+  impressions28d         Int               @default(0)
+  ctr28d                 Decimal           @default(0) @db.Decimal(6, 4)
+  urlCooldownUntil       DateTime?
+  lastOptimizedAt        DateTime?
+  lastCheckedAt          DateTime?
+  notes                  String?           @db.Text
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  snapshots              SeoRankSnapshot[]
+
+  @@index([status, opportunityScore])
+  @@index([sourceTrack, tier])
+  @@index([clusterName])
+  @@index([urlCooldownUntil])
+}
+
+model SeoRankSnapshot {
+  id              String           @id @default(cuid())
+  keywordTargetId String
+  date            DateTime         @db.Date
+  position        Decimal?         @db.Decimal(6, 2)
+  url             String?          @db.VarChar(255)
+  source          String           @default("SERPBEAR") @db.VarChar(32)
+  clicks          Int              @default(0)
+  impressions     Int              @default(0)
+  ctr             Decimal          @default(0) @db.Decimal(6, 4)
+  createdAt       DateTime         @default(now())
+
+  keywordTarget   SeoKeywordTarget @relation(fields: [keywordTargetId], references: [id], onDelete: Cascade)
+
+  @@unique([keywordTargetId, date, source])
+  @@index([date])
+}
+
+model SeoGscMetric {
+  id          String   @id @default(cuid())
+  date        DateTime @db.Date
+  pageUrl     String   @db.VarChar(191)
+  query       String   @db.VarChar(191)
+  clicks      Int      @default(0)
+  impressions Int      @default(0)
+  ctr         Decimal  @default(0) @db.Decimal(6, 4)
+  position    Decimal  @default(0) @db.Decimal(6, 2)
+  createdAt   DateTime @default(now())
+
+  @@unique([date, pageUrl, query])
+  @@index([date])
+  @@index([query])
+}
+
+model SeoAutonomousAction {
+  id                   String    @id @default(cuid())
+  actionType           String    @db.VarChar(48)
+  targetEntityType     String    @db.VarChar(32)
+  targetEntityId       String?   @db.VarChar(64)
+  targetUrl            String    @db.VarChar(255)
+  keyword              String?   @db.VarChar(191)
+  templateKey          String?   @db.VarChar(64)
+  isWildcardExperiment Boolean   @default(false)
+  providerModel        String?   @db.VarChar(120)
+  criticScore          Decimal?  @db.Decimal(4, 2)
+  rationale            String?   @db.Text
+  beforeJson           Json?
+  afterJson            Json?
+  baselinePosition     Decimal?  @db.Decimal(6, 2)
+  baselineClicks28d    Int       @default(0)
+  baselineCtr28d       Decimal   @default(0) @db.Decimal(6, 4)
+  evalPosition         Decimal?  @db.Decimal(6, 2)
+  evalClicks28d        Int?
+  evalCtr28d           Decimal?  @db.Decimal(6, 4)
+  evaluateAfter        DateTime
+  status               String    @default("APPLIED_OBSERVING") @db.VarChar(32)
+  evaluatedAt          DateTime?
+  rolledBackAt         DateTime?
+  rollbackReason       String?   @db.Text
+  createdAt            DateTime  @default(now())
+
+  @@index([status, evaluateAfter])
+  @@index([actionType, createdAt])
+  @@index([targetUrl])
+}
+
+model SeoStrategyWeight {
+  id           String   @id @default(cuid())
+  strategyKey  String   @unique @db.VarChar(80)
+  label        String   @db.VarChar(150)
+  category     String   @default("TEMPLATE") @db.VarChar(32)
+  weight       Decimal  @default(1.000) @db.Decimal(6, 3)
+  winCount     Int      @default(0)
+  lossCount    Int      @default(0)
+  neutralCount Int      @default(0)
+  isActive     Boolean  @default(true)
+  councilNote  String?  @db.Text
+  updatedAt    DateTime @updatedAt
+
+  @@index([category, weight])
+}
+
+model SeoCollectionPage {
+  id               String   @id @default(cuid())
+  slug             String   @unique @db.VarChar(180)
+  title            String   @db.VarChar(191)
+  focusKeyword     String   @db.VarChar(191)
+  metaTitle        String?  @db.VarChar(191)
+  metaDescription  String?  @db.VarChar(320)
+  heroSubtitle     String?  @db.Text
+  introHtml        String?  @db.Text
+  seoGuideHtml     String?  @db.LongText
+  faqJson          Json?
+  filterRulesJson  Json
+  badgeText        String?  @db.VarChar(64)
+  createdByCouncil Boolean  @default(false)
+  viewCount        Int      @default(0)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([isActive, updatedAt])
+}
+
+model SeoSiteAuditRun {
+  id              String          @id @default(cuid())
+  triggerSource   String          @default("DAILY_CRON") @db.VarChar(32)
+  pagesScanned    Int             @default(0)
+  overallScore    Int             @default(0)
+  metaScore       Int             @default(0)
+  contentScore    Int             @default(0)
+  mediaScore      Int             @default(0)
+  schemaScore     Int             @default(0)
+  crawlScore      Int             @default(0)
+  complianceScore Int             @default(0)
+  openIssuesCount Int             @default(0)
+  autoFixedCount  Int             @default(0)
+  summaryJson     Json?
+  createdAt       DateTime        @default(now())
+
+  issues          SeoAuditIssue[]
+
+  @@index([createdAt])
+}
+
+model SeoAuditIssue {
+  id          String          @id @default(cuid())
+  auditRunId  String
+  targetUrl   String          @db.VarChar(255)
+  entityType  String          @db.VarChar(32)
+  entityId    String?         @db.VarChar(64)
+  dimension   String          @db.VarChar(32)
+  issueCode   String          @db.VarChar(64)
+  severity    String          @default("WARNING") @db.VarChar(16)
+  message     String          @db.Text
+  status      String          @default("OPEN") @db.VarChar(24)
+  beforeValue String?         @db.Text
+  fixedValue  String?         @db.Text
+  fixedAt     DateTime?
+  createdAt   DateTime        @default(now())
+
+  auditRun    SeoSiteAuditRun @relation(fields: [auditRunId], references: [id], onDelete: Cascade)
+
+  @@index([auditRunId, status])
+  @@index([severity, status])
+  @@index([targetUrl])
+}
+
+model GeoVisibilityProbe {
+  id              String   @id @default(cuid())
+  promptText      String   @db.VarChar(255)
+  category        String   @default("genel") @db.VarChar(64)
+  providerModel   String   @db.VarChar(120)
+  amuraMentioned  Boolean  @default(false)
+  amuraRank       Int?
+  competitorsJson Json?
+  responseSnippet String?  @db.Text
+  gapActionNeeded String?  @db.Text
+  createdAt       DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([amuraMentioned, providerModel])
+}
+
+model SeoPrCampaignDraft {
+  id                    String   @id @default(cuid())
+  platform              String   @db.VarChar(48)
+  title                 String   @db.VarChar(220)
+  targetUrl             String   @db.VarChar(255)
+  anchorText            String   @db.VarChar(150)
+  anchorCategory        String   @default("BRAND_URL") @db.VarChar(32)
+  externalAuthorityLink String?  @db.VarChar(255)
+  contentHtml           String   @db.LongText
+  estimatedCostTry      Decimal? @db.Decimal(10, 2)
+  status                String   @default("READY") @db.VarChar(32)
+  publishedUrl          String?  @db.VarChar(500)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([status, platform])
+}
+
+model SeoBacklinkMonitor {
+  id             String    @id @default(cuid())
+  sourceUrl      String    @unique @db.VarChar(191)
+  sourceDomain   String    @db.VarChar(120)
+  targetUrl      String    @db.VarChar(255)
+  expectedAnchor String?   @db.VarChar(150)
+  platform       String    @default("EXTERNAL") @db.VarChar(48)
+  costTry        Decimal?  @db.Decimal(10, 2)
+  httpStatus     Int?
+  linkFound      Boolean   @default(true)
+  isDofollow     Boolean   @default(true)
+  status         String    @default("ALIVE") @db.VarChar(32)
+  lastCheckedAt  DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status, lastCheckedAt])
+}
+
+model SeoCouncilSession {
+  id                     String   @id @default(cuid())
+  sessionType            String   @db.VarChar(32)
+  topic                  String   @db.VarChar(220)
+  proposerModel          String   @db.VarChar(120)
+  criticModel            String   @db.VarChar(120)
+  judgeModel             String?  @db.VarChar(120)
+  proposerThesis         String   @db.LongText
+  criticCounter          String   @db.LongText
+  finalVerdict           String   @db.LongText
+  strategicOverridesJson Json?
+  wildcardProposalsJson  Json?
+  memoryLearned          String?  @db.Text
+  createdAt              DateTime @default(now())
+
+  @@index([sessionType, createdAt])
+}
+
+model SeoMonthlyReport {
+  id                      String    @id @default(cuid())
+  periodLabel             String    @db.VarChar(80)
+  startDate               DateTime
+  endDate                 DateTime
+  formatType              String    @default("CLIENT_PDF") @db.VarChar(32)
+  title                   String    @db.VarChar(220)
+  executiveSummary        String    @db.LongText
+  metricsJson             Json
+  sectionsJson            Json
+  supplyOpportunitiesJson Json?
+  generatedByModel        String?   @db.VarChar(120)
+  emailedTo               String?   @db.VarChar(191)
+  emailedAt               DateTime?
+  createdAt               DateTime  @default(now())
+
+  @@index([formatType, createdAt])
 }

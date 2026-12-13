@@ -19,11 +19,10 @@ export async function POST(req: Request) {
 
     const operatorKey = provider && operator ? `${provider}__${operator}` : undefined;
 
-    // Call internal buy endpoint with validated user ID
-    const host = req.headers.get("host") || "localhost:3000";
-    const proto = host.includes("localhost") || host.includes("127.0.0.1") ? "http" : "https";
+    // Call internal buy endpoint on trusted loopback (prevents Host-header secret leak)
+    const internalBase = `http://127.0.0.1:${process.env.PORT || "3000"}`;
 
-    const internalRes = await fetch(`${proto}://${host}/api/orders/buy`, {
+    const internalRes = await fetch(`${internalBase}/api/orders/buy`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

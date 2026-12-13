@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mobilonay (SMSAL / OnayTR SaaS) — graphify tree viewer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9f9;
+      color: #333;
+    }
+    h1 {
+      margin: 20px 0 0 24px;
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #1e3a56;
+    }
+    .controls {
+      margin: 20px 0 15px 24px;
+    }
+    button {
+      margin-right: 10px;
+      padding: 8px 18px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s ease-in-out;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    button:active {
+      background: #004085;
+    }
+    #tree-container {
+      width: calc(100vw - 48px); /* Adjust for body margin/padding */
+      height: 85vh;
+      overflow: auto;
+      border-radius: 8px;
+      background: #fff;
+      margin-left: 24px;
+      margin-right: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border: 1px solid #ddd;
+    }
+    svg {
+      background: #fff;
+      border-radius: 8px;
+      display: block; /* Important for D3 */
+    }
+    .node circle {
+      stroke-width: 2.5px;
+    }
+    .node text { /* Base style for the <text> container */
+      font: 13px 'Segoe UI', sans-serif;
+      paint-order: stroke fill; /* Ensures text is readable over lines */
+      stroke: #fff; /* White halo */
+      stroke-width: 3px; /* Halo thickness */
+      stroke-linejoin: round;
+      stroke-opacity: 0.85; /* Halo opacity */
+    }
+    .link {
+      fill: none;
+      stroke-opacity: 0.7;
+      stroke-width: 2px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mobilonay (SMSAL / OnayTR SaaS) — Knowledge Graph</h1>
+  <div class="controls">
+    <button onclick="expandAll()">Expand All</button>
+    <button onclick="collapseAll()">Collapse All</button>
+    <button onclick="resetView()">Reset View</button>
+  </div>
+  <div id="tree-container">
+    <svg id="tree-svg" width="6000" height="8000"></svg>
+  </div>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script>
+    const initialJsonData = {"name":"Mobilonay (SMSAL / OnayTR SaaS)","total_count":516,"children":[{"name":"app","total_count":170,"children":[{"name":"(dashboard)","total_count":34,"children":[{"name":"balance","total_count":4,"children":[{"name":"BalanceClient.tsx","total_count":3,"children":[{"name":"applyCoupon()","total_count":1,"children":[]},{"name":"d()","total_count":1,"children":[]},{"name":"handlePayment()","total_count":1,"children":[]}]},{"name":"page.tsx","total_count":1,"children":[{"name":"BalancePage()","total_count":1,"children":[]}]}]},{"name":"dashboard","total_count":13,"children":[{"name":"page.tsx","total_count":13,"children":[{"name":"copyToClipboard()","total_count":1,"children":[]},{"name":"d()","total_count":1,"children":[]},{"name":"fetchActiveOrders()","total_count":1,"children":[]},{"name":"fetchPricing()","total_count":1,"children":[]},{"name":"getCountryName()","total_count":1,"children":[]},{"name":"getRemainingTimeText()","total_count":1,"children":[]},{"name":"handleBuy()","total_count":1,"children":[]},{"name":"handleCancel()","total_count":1,"children":[]},{"name":"handleFinishOrder()","total_count":1,"children":[]},{"name":"handleResendSms()","total_count":1,"children":[]},{"name":"isFavorite()","total_count":1,"children":[]},{"name":"syncBalanceFromDB()","total_count":1,"children":[]},{"name":"toggleFavorite()","total_count":1,"children":[]}]}]},{"name":"developer","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"DeveloperPage()","total_count":1,"children":[]}]}]},{"name":"layout.tsx","total_count":1,"children":[{"name":"DashboardLayout()","total_count":1,"children":[]}]},{"name":"numbers","total_count":5,"children":[{"name":"page.tsx","total_count":5,"children":[{"name":"copyToClipboard()","total_count":1,"children":[]},{"name":"d()","total_count":1,"children":[]},{"name":"fetchOrders()","total_count":1,"children":[]},{"name":"getRemainingTimeText()","total_count":1,"children":[]},{"name":"handleCancel()","total_count":1,"children":[]}]}]},{"name":"profile","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"rent","total_count":5,"children":[{"name":"page.tsx","total_count":5,"children":[{"name":"d()","total_count":1,"children":[]},{"name":"fetchPricing()","total_count":1,"children":[]},{"name":"fetchRentOrders()","total_count":1,"children":[]},{"name":"getRemainingTime()","total_count":1,"children":[]},{"name":"handleRent()","total_count":1,"children":[]}]}]},{"name":"support","total_count":4,"children":[{"name":"page.tsx","total_count":4,"children":[{"name":"d()","total_count":1,"children":[]},{"name":"fetchTickets()","total_count":1,"children":[]},{"name":"handleCreateTicket()","total_count":1,"children":[]},{"name":"handleSendReply()","total_count":1,"children":[]}]}]}]},{"name":"[serviceSlug]","total_count":2,"children":[{"name":"page.tsx","total_count":2,"children":[{"name":"getCountryName()","total_count":1,"children":[]},{"name":"loadPrices()","total_count":1,"children":[]}]}]},{"name":"about","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"admin","total_count":25,"children":[{"name":"announcements","total_count":6,"children":[{"name":"page.tsx","total_count":6,"children":[{"name":"cancelEdit()","total_count":1,"children":[]},{"name":"handleCreateOrUpdate()","total_count":1,"children":[]},{"name":"handleDelete()","total_count":1,"children":[]},{"name":"load()","total_count":1,"children":[]},{"name":"startEdit()","total_count":1,"children":[]},{"name":"toggleActive()","total_count":1,"children":[]}]}]},{"name":"audit","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"countries","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"coupons","total_count":4,"children":[{"name":"page.tsx","total_count":4,"children":[{"name":"deleteCoupon()","total_count":1,"children":[]},{"name":"handleCreate()","total_count":1,"children":[]},{"name":"load()","total_count":1,"children":[]},{"name":"toggleActive()","total_count":1,"children":[]}]}]},{"name":"layout.tsx","total_count":1,"children":[{"name":"AdminLayout()","total_count":1,"children":[]}]},{"name":"orders","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"services","total_count":2,"children":[{"name":"[id]","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"AdminServiceDetailPage()","total_count":1,"children":[]}]}]},{"name":"page.tsx","total_count":1,"children":[{"name":"AdminServicesPage()","total_count":1,"children":[]}]}]},{"name":"settings","total_count":2,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"AdminSettingsPage()","total_count":1,"children":[]}]},{"name":"SettingsForm.tsx","total_count":1,"children":[{"name":"SettingsForm()","total_count":1,"children":[]}]}]},{"name":"tickets","total_count":4,"children":[{"name":"page.tsx","total_count":4,"children":[{"name":"fetchTickets()","total_count":1,"children":[]},{"name":"getStatusBadge()","total_count":1,"children":[]},{"name":"handleSendReply()","total_count":1,"children":[]},{"name":"handleUpdateStatus()","total_count":1,"children":[]}]}]},{"name":"users","total_count":2,"children":[{"name":"[id]","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"AdminUserDetailPage()","total_count":1,"children":[]}]}]},{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"api","total_count":71,"children":[{"name":"admin","total_count":23,"children":[{"name":"announcements","total_count":4,"children":[{"name":"route.ts","total_count":4,"children":[{"name":"DELETE()","total_count":1,"children":[]},{"name":"isAdmin()","total_count":1,"children":[]},{"name":"PATCH()","total_count":1,"children":[]},{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"audit","total_count":2,"children":[{"name":"route.ts","total_count":2,"children":[{"name":"GET()","total_count":1,"children":[]},{"name":"isAdmin()","total_count":1,"children":[]}]}]},{"name":"bulk-price","total_count":2,"children":[{"name":"route.ts","total_count":2,"children":[{"name":"getAdmin()","total_count":1,"children":[]},{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"countries","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"PATCH()","total_count":1,"children":[]}]}]},{"name":"coupons","total_count":5,"children":[{"name":"route.ts","total_count":5,"children":[{"name":"DELETE()","total_count":1,"children":[]},{"name":"GET()","total_count":1,"children":[]},{"name":"isAdmin()","total_count":1,"children":[]},{"name":"PATCH()","total_count":1,"children":[]},{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"export","total_count":2,"children":[{"name":"route.ts","total_count":2,"children":[{"name":"GET()","total_count":1,"children":[]},{"name":"isAdmin()","total_count":1,"children":[]}]}]},{"name":"services","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"PATCH()","total_count":1,"children":[]}]}]},{"name":"settings","total_count":2,"children":[{"name":"provider","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"PATCH()","total_count":1,"children":[]}]}]},{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"sync","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"tickets","total_count":2,"children":[{"name":"[id]","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"PATCH()","total_count":1,"children":[]}]}]},{"name":"route.ts","total_count":1,"children":[]}]},{"name":"users","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"PATCH()","total_count":1,"children":[]}]}]}]},{"name":"announcements","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]},{"name":"auth","total_count":5,"children":[{"name":"[...nextauth]","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[]}]},{"name":"debug","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]},{"name":"forgot-password","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"register","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"turnstile-key","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]}]},{"name":"contact","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"coupon","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"cron","total_count":1,"children":[{"name":"expire-orders","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]}]},{"name":"favorites","total_count":3,"children":[{"name":"route.ts","total_count":3,"children":[{"name":"GET()","total_count":1,"children":[]},{"name":"getUserId()","total_count":1,"children":[]},{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"me","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]},{"name":"orders","total_count":7,"children":[{"name":"buy","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[]}]},{"name":"cancel","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[]}]},{"name":"check","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[]}]},{"name":"finish","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[]}]},{"name":"rent","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"resend","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]},{"name":"payment","total_count":6,"children":[{"name":"oxapay","total_count":2,"children":[{"name":"callback","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[]}]},{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"paytr","total_count":2,"children":[{"name":"callback","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[]}]},{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"shopier","total_count":2,"children":[{"name":"callback","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]}]},{"name":"pricing","total_count":2,"children":[{"name":"rent","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]},{"name":"route.ts","total_count":1,"children":[]}]},{"name":"recommendations","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]},{"name":"referral","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]},{"name":"success-rate","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]},{"name":"telegram","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"tickets","total_count":3,"children":[{"name":"[id]","total_count":1,"children":[{"name":"reply","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]}]},{"name":"route.ts","total_count":2,"children":[{"name":"GET()","total_count":1,"children":[]},{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"user","total_count":6,"children":[{"name":"2fa","total_count":4,"children":[{"name":"route.ts","total_count":4,"children":[{"name":"DELETE()","total_count":1,"children":[]},{"name":"GET()","total_count":1,"children":[]},{"name":"getUser()","total_count":1,"children":[]},{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"settings","total_count":2,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"PATCH()","total_count":1,"children":[]}]},{"name":"test-webhook","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]}]}]},{"name":"v1","total_count":7,"children":[{"name":"balance","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]},{"name":"buy","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"cancel","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"check","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]},{"name":"finish","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST()","total_count":1,"children":[]}]}]},{"name":"pricing","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]},{"name":"services","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET()","total_count":1,"children":[]}]}]}]}]},{"name":"api-docs","total_count":2,"children":[{"name":"page.tsx","total_count":2,"children":[{"name":"getEndpointDesc()","total_count":1,"children":[]},{"name":"handleCopy()","total_count":1,"children":[]}]}]},{"name":"auth","total_count":5,"children":[{"name":"forgot-password","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"handleSubmit()","total_count":1,"children":[]}]}]},{"name":"login","total_count":2,"children":[{"name":"page.tsx","total_count":2,"children":[{"name":"handleGoogleLogin()","total_count":1,"children":[]},{"name":"handleSubmit()","total_count":1,"children":[]}]}]},{"name":"register","total_count":2,"children":[{"name":"page.tsx","total_count":2,"children":[{"name":"handleGoogleRegister()","total_count":1,"children":[]},{"name":"handleSubmit()","total_count":1,"children":[]}]}]}]},{"name":"blog","total_count":10,"children":[{"name":"[slug]","total_count":7,"children":[{"name":"page.tsx","total_count":2,"children":[{"name":"formatDate()","total_count":1,"children":[]},{"name":"t()","total_count":1,"children":[]}]},{"name":"ReadingProgressBar.tsx","total_count":1,"children":[{"name":"ReadingProgressBar()","total_count":1,"children":[]}]},{"name":"ShareButtons.tsx","total_count":4,"children":[{"name":"getShareUrl()","total_count":1,"children":[]},{"name":"handleCopyLink()","total_count":1,"children":[]},{"name":"handleTelegramShare()","total_count":1,"children":[]},{"name":"handleTwitterShare()","total_count":1,"children":[]}]}]},{"name":"page.tsx","total_count":3,"children":[{"name":"formatDate()","total_count":1,"children":[]},{"name":"getCategoryTheme()","total_count":1,"children":[]},{"name":"t()","total_count":1,"children":[]}]}]},{"name":"contact","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"handleSubmit()","total_count":1,"children":[]}]}]},{"name":"gizlilikpolitikasi","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"hakkimizda","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"help","total_count":2,"children":[{"name":"page.tsx","total_count":2,"children":[{"name":"getFaqs()","total_count":1,"children":[]},{"name":"toggleFaq()","total_count":1,"children":[]}]}]},{"name":"iade-politikasi","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"iletisim","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"kullanimkosullari","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"kvkk","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"KvkkPage()","total_count":1,"children":[]}]}]},{"name":"layout.tsx","total_count":1,"children":[{"name":"generateMetadata()","total_count":1,"children":[]}]},{"name":"numara-kiralama","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"page.tsx","total_count":2,"children":[{"name":"handleStartSim()","total_count":1,"children":[]},{"name":"renderSparkline()","total_count":1,"children":[]}]},{"name":"privacy","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"PrivacyPage()","total_count":1,"children":[]}]}]},{"name":"proxy-satin-al","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[]}]},{"name":"refund","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"RefundPage()","total_count":1,"children":[]}]}]},{"name":"services","total_count":3,"children":[{"name":"page.tsx","total_count":3,"children":[{"name":"getCountryName()","total_count":1,"children":[]},{"name":"getServiceName()","total_count":1,"children":[]},{"name":"loadPrices()","total_count":1,"children":[]}]}]},{"name":"terms","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"TermsPage()","total_count":1,"children":[]}]}]}]},{"name":"components","total_count":54,"children":[{"name":"AdminCountryRow.tsx","total_count":1,"children":[{"name":"handleUpdate()","total_count":1,"children":[]}]},{"name":"AdminServiceDetailClient.tsx","total_count":1,"children":[{"name":"handleSort()","total_count":1,"children":[]}]},{"name":"AdminServiceRow.tsx","total_count":1,"children":[{"name":"handleUpdate()","total_count":1,"children":[]}]},{"name":"AdminServicesList.tsx","total_count":4,"children":[{"name":"handleDragOver()","total_count":1,"children":[]},{"name":"handleDragStart()","total_count":1,"children":[]},{"name":"handleDrop()","total_count":1,"children":[]},{"name":"handleUpdate()","total_count":1,"children":[]}]},{"name":"AdminSidebar.tsx","total_count":1,"children":[{"name":"AdminSidebar()","total_count":1,"children":[]}]},{"name":"AdminUserDetailClient.tsx","total_count":6,"children":[{"name":"copyText()","total_count":1,"children":[]},{"name":"formatDate()","total_count":1,"children":[]},{"name":"handleAction()","total_count":1,"children":[]},{"name":"handleBalanceSave()","total_count":1,"children":[]},{"name":"showToast()","total_count":1,"children":[]},{"name":"statusBadge()","total_count":1,"children":[]}]},{"name":"AppLayoutWrapper.tsx","total_count":1,"children":[{"name":"AppLayoutWrapper()","total_count":1,"children":[]}]},{"name":"AppLogo.tsx","total_count":3,"children":[{"name":"getGoogleFaviconUrl()","total_count":1,"children":[]},{"name":"getSrc()","total_count":1,"children":[]},{"name":"handleImageError()","total_count":1,"children":[]}]},{"name":"BulkCountryActions.tsx","total_count":2,"children":[{"name":"handleBulkMargin()","total_count":1,"children":[]},{"name":"handleBulkUpdate()","total_count":1,"children":[]}]},{"name":"BulkServiceActions.tsx","total_count":2,"children":[{"name":"handleBulkActive()","total_count":1,"children":[]},{"name":"handleBulkMargin()","total_count":1,"children":[]}]},{"name":"CancelButton.tsx","total_count":1,"children":[{"name":"CancelButton()","total_count":1,"children":[]}]},{"name":"DashboardHeader.tsx","total_count":5,"children":[{"name":"d()","total_count":1,"children":[]},{"name":"fetchAnnouncements()","total_count":1,"children":[]},{"name":"getTierColor()","total_count":1,"children":[]},{"name":"handleOpenAnnouncements()","total_count":1,"children":[]},{"name":"handleRefreshBalance()","total_count":1,"children":[]}]},{"name":"DeveloperClient.tsx","total_count":6,"children":[{"name":"d()","total_count":1,"children":[]},{"name":"getBaseUrl()","total_count":1,"children":[]},{"name":"handleCopyToken()","total_count":1,"children":[]},{"name":"handleRegenerateToken()","total_count":1,"children":[]},{"name":"handleSaveWebhook()","total_count":1,"children":[]},{"name":"handleTestWebhook()","total_count":1,"children":[]}]},{"name":"LanguageProvider.tsx","total_count":2,"children":[{"name":"LanguageProvider()","total_count":1,"children":[]},{"name":"useLanguage()","total_count":1,"children":[]}]},{"name":"MaintenanceScreen.tsx","total_count":1,"children":[{"name":"MaintenanceScreen()","total_count":1,"children":[]}]},{"name":"MeshBackground.tsx","total_count":1,"children":[{"name":"check()","total_count":1,"children":[]}]},{"name":"ProfileSettingsClient.tsx","total_count":1,"children":[{"name":"handleToggle()","total_count":1,"children":[]}]},{"name":"ReferralCard.tsx","total_count":1,"children":[{"name":"copyLink()","total_count":1,"children":[]}]},{"name":"SyncButton.tsx","total_count":1,"children":[{"name":"SyncButton()","total_count":1,"children":[]}]},{"name":"ThemeProvider.tsx","total_count":2,"children":[{"name":"ThemeProvider()","total_count":1,"children":[]},{"name":"useTheme()","total_count":1,"children":[]}]},{"name":"ToastProvider.tsx","total_count":4,"children":[{"name":"closeModal()","total_count":1,"children":[]},{"name":"showAlert()","total_count":1,"children":[]},{"name":"showConfirm()","total_count":1,"children":[]},{"name":"showToast()","total_count":1,"children":[]}]},{"name":"TurnstileWidget.tsx","total_count":1,"children":[{"name":"TurnstileWidget()","total_count":1,"children":[]}]},{"name":"TwoFACard.tsx","total_count":3,"children":[{"name":"disable2FA()","total_count":1,"children":[]},{"name":"enable2FA()","total_count":1,"children":[]},{"name":"startSetup()","total_count":1,"children":[]}]},{"name":"AdminUserRow.tsx","total_count":1,"children":[]},{"name":"Footer.tsx","total_count":1,"children":[]},{"name":"Navbar.tsx","total_count":1,"children":[]}]},{"name":"instrumentation.ts","total_count":1,"children":[{"name":"register()","total_count":1,"children":[]}]},{"name":"lib","total_count":63,"children":[{"name":"apiAuth.ts","total_count":1,"children":[{"name":"authenticateApiRequest()","total_count":1,"children":[]}]},{"name":"audit.ts","total_count":1,"children":[{"name":"createAuditLog()","total_count":1,"children":[]}]},{"name":"cron","total_count":2,"children":[{"name":"expiry.ts","total_count":2,"children":[{"name":"expireOrders()","total_count":1,"children":[]},{"name":"startExpiryCron()","total_count":1,"children":[]}]}]},{"name":"db.ts","total_count":1,"children":[{"name":"prismaClientSingleton()","total_count":1,"children":[]}]},{"name":"ecc.ts","total_count":7,"children":[{"name":".calculateFinalPrice()","total_count":1,"children":[]},{"name":".calculateSellPrice()","total_count":1,"children":[]},{"name":".getGlobalMargin()","total_count":1,"children":[]},{"name":".getTierDiscount()","total_count":1,"children":[]},{"name":".getTierMargin()","total_count":1,"children":[]},{"name":".getUsdToTryRate()","total_count":1,"children":[]},{"name":"ECCEngine","total_count":1,"children":[]}]},{"name":"providers","total_count":27,"children":[{"name":"5sim.ts","total_count":11,"children":[{"name":".banOrder()","total_count":1,"children":[]},{"name":".buyHosting()","total_count":1,"children":[]},{"name":".buyNumber()","total_count":1,"children":[]},{"name":".cancelOrder()","total_count":1,"children":[]},{"name":".checkOrder()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".fetchApi()","total_count":1,"children":[]},{"name":".finishOrder()","total_count":1,"children":[]},{"name":".getPrices()","total_count":1,"children":[]},{"name":".getProfile()","total_count":1,"children":[]},{"name":"FiveSimProvider","total_count":1,"children":[]}]},{"name":"herosms.ts","total_count":16,"children":[{"name":".buyNumber()","total_count":1,"children":[]},{"name":".cancelOrder()","total_count":1,"children":[]},{"name":".checkOrder()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".fetchApi()","total_count":1,"children":[]},{"name":".finishOrder()","total_count":1,"children":[]},{"name":".finishRent()","total_count":1,"children":[]},{"name":".getAllSms()","total_count":1,"children":[]},{"name":".getBalance()","total_count":1,"children":[]},{"name":".getPrices()","total_count":1,"children":[]},{"name":".getRentNumber()","total_count":1,"children":[]},{"name":".getRentServicesAndCountries()","total_count":1,"children":[]},{"name":".getRentStatus()","total_count":1,"children":[]},{"name":".getServiceCountRent()","total_count":1,"children":[]},{"name":".resendSms()","total_count":1,"children":[]},{"name":"HeroSmsProvider","total_count":1,"children":[]}]}]},{"name":"referral.ts","total_count":2,"children":[{"name":"generateReferralCode()","total_count":1,"children":[]},{"name":"processReferralCommission()","total_count":1,"children":[]}]},{"name":"settings.ts","total_count":2,"children":[{"name":"getSystemSetting()","total_count":1,"children":[]},{"name":"invalidateSettingsCache()","total_count":1,"children":[]}]},{"name":"telegram.ts","total_count":3,"children":[{"name":"sendBalanceNotification()","total_count":1,"children":[]},{"name":"sendSmsNotification()","total_count":1,"children":[]},{"name":"sendTelegramMessage()","total_count":1,"children":[]}]},{"name":"tiers.ts","total_count":1,"children":[{"name":"updateUserTierAndSpend()","total_count":1,"children":[]}]},{"name":"turnstile.ts","total_count":1,"children":[{"name":"verifyTurnstileToken()","total_count":1,"children":[]}]},{"name":"utils","total_count":4,"children":[{"name":"countries.ts","total_count":1,"children":[{"name":"getCountryName()","total_count":1,"children":[]}]},{"name":"icons.ts","total_count":2,"children":[{"name":"getCountryFlagCode()","total_count":1,"children":[]},{"name":"getSimpleIconUrl()","total_count":1,"children":[]}]},{"name":"mappings.ts","total_count":1,"children":[]}]},{"name":"webhook.ts","total_count":1,"children":[{"name":"sendWebhookNotification()","total_count":1,"children":[]}]},{"name":"wordpress.ts","total_count":9,"children":[{"name":"calculateReadTime()","total_count":1,"children":[]},{"name":"createExcerpt()","total_count":1,"children":[]},{"name":"getCategories()","total_count":1,"children":[]},{"name":"getCategoryIdBySlug()","total_count":1,"children":[]},{"name":"getMockPosts()","total_count":1,"children":[]},{"name":"getPostBySlug()","total_count":1,"children":[]},{"name":"getPosts()","total_count":1,"children":[]},{"name":"mapWordPressPost()","total_count":1,"children":[]},{"name":"stripHtml()","total_count":1,"children":[]}]},{"name":"translations.ts","total_count":1,"children":[]}]},{"name":"middleware.ts","total_count":3,"children":[{"name":"findRateLimit()","total_count":1,"children":[]},{"name":"isRateLimited()","total_count":1,"children":[]},{"name":"middleware()","total_count":1,"children":[]}]},{"name":"onaytr-saas","total_count":218,"children":[{"name":"AGENTS.md","total_count":1,"children":[{"name":"Next.js Breaking Changes Agent Rules","total_count":1,"children":[]}]},{"name":"app","total_count":85,"children":[{"name":"(dashboard)","total_count":10,"children":[{"name":"balance","total_count":3,"children":[{"name":"BalanceClient.tsx","total_count":3,"children":[{"name":"BalanceClient (Deposit & Payment Method UI)","total_count":1,"children":[]},{"name":"BalanceClient.applyCoupon","total_count":1,"children":[]},{"name":"BalanceClient.handlePayment (PayTR / Shopier / Oxapay)","total_count":1,"children":[]}]}]},{"name":"dashboard","total_count":3,"children":[{"name":"page.tsx","total_count":3,"children":[{"name":"Dashboard (3-Column Single-Use SMS Activation UI)","total_count":1,"children":[]},{"name":"Dashboard Order Actions (Cancel, Finish, Resend SMS)","total_count":1,"children":[]},{"name":"Dashboard SMS Polling & Balance Sync Loop","total_count":1,"children":[]}]}]},{"name":"numbers","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"NumbersPage (Active & Historical Orders View)","total_count":1,"children":[]}]}]},{"name":"profile","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"ProfilePage (Account Info, Transactions, Referral & 2FA)","total_count":1,"children":[]}]}]},{"name":"rent","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"RentPage (Timed Number Rental & Multi-SMS Inbox UI)","total_count":1,"children":[]}]}]},{"name":"support","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"SupportPage (Customer Ticket Thread & Creation UI)","total_count":1,"children":[]}]}]}]},{"name":"[serviceSlug]","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"ServiceSeoPage (Dynamic Service SEO Landing & Live Pricing)","total_count":1,"children":[]}]}]},{"name":"about","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"AboutPage (Smart Routing, Physical SIM & KVKK Overview)","total_count":1,"children":[]}]}]},{"name":"admin","total_count":10,"children":[{"name":"announcements","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"AdminAnnouncementsPage (Announcement CRUD UI)","total_count":1,"children":[]}]}]},{"name":"audit","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"AdminAuditPage (Paginated Audit Log Viewer)","total_count":1,"children":[]}]}]},{"name":"countries","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"AdminCountriesPage (Country Activation & 5Sim/HeroSMS Margins)","total_count":1,"children":[]}]}]},{"name":"coupons","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"AdminCouponsPage (Promo & Discount Coupon CRUD UI)","total_count":1,"children":[]}]}]},{"name":"orders","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"AdminOrdersPage (Order Profit Analytics & SMS Log Table)","total_count":1,"children":[]}]}]},{"name":"page.tsx","total_count":1,"children":[{"name":"AdminDashboard (Provider Balances, Auto-Blocked Routes & Analytics)","total_count":1,"children":[]}]},{"name":"services","total_count":2,"children":[{"name":"[id]","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"AdminServiceDetailPage (Multi-Provider Live Pricing & Margin Breakdown)","total_count":1,"children":[]}]}]},{"name":"page.tsx","total_count":1,"children":[{"name":"AdminServicesPage (Service Catalog & Margin Management)","total_count":1,"children":[]}]}]},{"name":"settings","total_count":2,"children":[{"name":"SettingsForm.tsx","total_count":2,"children":[{"name":"SettingsForm (10-Tab SaaS, Provider, Payment, Tier & Security Config)","total_count":1,"children":[]},{"name":"SettingsForm.handleSave","total_count":1,"children":[]}]}]}]},{"name":"api","total_count":51,"children":[{"name":"admin","total_count":11,"children":[{"name":"announcements","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET/POST/PATCH/DELETE /api/admin/announcements","total_count":1,"children":[]}]}]},{"name":"bulk-price","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"Bulk Price Default Margin Update Writes SystemSetting Without Calling invalidateSettingsCache","total_count":1,"children":[]}]}]},{"name":"countries","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"PATCH /api/admin/countries (Admin Country Margin & Active Status API)","total_count":1,"children":[]}]}]},{"name":"coupons","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET/POST/PATCH/DELETE /api/admin/coupons","total_count":1,"children":[]}]}]},{"name":"export","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET /api/admin/export","total_count":1,"children":[]}]}]},{"name":"services","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"PATCH /api/admin/services (Admin Service Margin, SortOrder & Status API)","total_count":1,"children":[]}]}]},{"name":"settings","total_count":2,"children":[{"name":"provider","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"PATCH /api/admin/settings/provider","total_count":1,"children":[]}]}]},{"name":"route.ts","total_count":1,"children":[{"name":"POST /api/admin/settings","total_count":1,"children":[]}]}]},{"name":"sync","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"API Route: /api/admin/sync","total_count":1,"children":[]}]}]},{"name":"users","total_count":2,"children":[{"name":"route.ts","total_count":2,"children":[{"name":"Admin Password Reset Hardcodes Default Password 123456 Without Forced Change","total_count":1,"children":[]},{"name":"PATCH /api/admin/users (Admin User Balance, Role, Tier, Ban & Token API)","total_count":1,"children":[]}]}]}]},{"name":"announcements","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"API Route: /api/announcements","total_count":1,"children":[]}]}]},{"name":"auth","total_count":2,"children":[{"name":"forgot-password","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"Forgot Password Endpoint Prevents User Enumeration But Is a No-Op Without Token or Email Dispatch","total_count":1,"children":[]}]}]},{"name":"turnstile-key","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"API Route: /api/auth/turnstile-key","total_count":1,"children":[]}]}]}]},{"name":"contact","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"Console-Only Mock Contact Submission (Unpersisted)","total_count":1,"children":[]}]}]},{"name":"coupon","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST /api/coupon","total_count":1,"children":[]}]}]},{"name":"favorites","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET/POST /api/favorites","total_count":1,"children":[]}]}]},{"name":"me","total_count":2,"children":[{"name":"route.ts","total_count":2,"children":[{"name":"API Route: /api/me","total_count":1,"children":[]},{"name":"GET /api/me","total_count":1,"children":[]}]}]},{"name":"orders","total_count":12,"children":[{"name":"buy","total_count":4,"children":[{"name":"route.ts","total_count":4,"children":[{"name":"10-Minute Provider Failure Auto-Block Circuit Breaker (>=50% fail in >=3 tries)","total_count":1,"children":[]},{"name":"Dual NextAuth Session and X-Internal-Key V1 Auth Pattern","total_count":1,"children":[]},{"name":"POST /api/orders/buy","total_count":1,"children":[]},{"name":"Upfront Balance Deduction with Multi-Provider Fallback & Delta Settlement","total_count":1,"children":[]}]}]},{"name":"cancel","total_count":2,"children":[{"name":"route.ts","total_count":2,"children":[{"name":"3-Minute Minimum Cooldown Before Order Cancellation","total_count":1,"children":[]},{"name":"POST /api/orders/cancel","total_count":1,"children":[]}]}]},{"name":"check","total_count":2,"children":[{"name":"route.ts","total_count":2,"children":[{"name":"Customer SMS Delivery Webhook URL","total_count":1,"children":[]},{"name":"GET /api/orders/check","total_count":1,"children":[]}]}]},{"name":"finish","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST /api/orders/finish","total_count":1,"children":[]}]}]},{"name":"rent","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST /api/orders/rent","total_count":1,"children":[]}]}]},{"name":"resend","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST /api/orders/resend","total_count":1,"children":[]}]}]},{"name":"route.ts","total_count":1,"children":[{"name":"GET /api/orders","total_count":1,"children":[]}]}]},{"name":"payment","total_count":6,"children":[{"name":"oxapay","total_count":2,"children":[{"name":"route.ts","total_count":2,"children":[{"name":"Oxapay Merchant REST API (api.oxapay.com)","total_count":1,"children":[]},{"name":"POST /api/payment/oxapay","total_count":1,"children":[]}]}]},{"name":"paytr","total_count":2,"children":[{"name":"route.ts","total_count":2,"children":[{"name":"PayTR Get-Token REST API (paytr.com)","total_count":1,"children":[]},{"name":"POST /api/payment/paytr","total_count":1,"children":[]}]}]},{"name":"shopier","total_count":2,"children":[{"name":"route.ts","total_count":2,"children":[{"name":"POST /api/payment/shopier","total_count":1,"children":[]},{"name":"Shopier Payment Gateway (shopier-api)","total_count":1,"children":[]}]}]}]},{"name":"pricing","total_count":3,"children":[{"name":"rent","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET /api/pricing/rent","total_count":1,"children":[]}]}]},{"name":"route.ts","total_count":2,"children":[{"name":"GET /api/pricing","total_count":1,"children":[]},{"name":"In-Memory globalThis Raw & Role-Tier Pricing Cache","total_count":1,"children":[]}]}]},{"name":"recommendations","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET /api/recommendations","total_count":1,"children":[]}]}]},{"name":"referral","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"API Route: /api/referral","total_count":1,"children":[]}]}]},{"name":"success-rate","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"GET /api/success-rate","total_count":1,"children":[]}]}]},{"name":"tickets","total_count":2,"children":[{"name":"[id]","total_count":1,"children":[{"name":"reply","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"POST /api/tickets/[id]/reply","total_count":1,"children":[]}]}]}]},{"name":"route.ts","total_count":1,"children":[{"name":"GET/POST /api/tickets","total_count":1,"children":[]}]}]},{"name":"user","total_count":3,"children":[{"name":"2fa","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"API Route: /api/user/2fa","total_count":1,"children":[]}]}]},{"name":"settings","total_count":2,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"API Route: /api/user/settings","total_count":1,"children":[]}]},{"name":"test-webhook","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"API Route: /api/user/settings/test-webhook","total_count":1,"children":[]}]}]}]}]},{"name":"v1","total_count":3,"children":[{"name":"buy","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"Internal Self-Fetch Bridge via x-internal-key (NEXTAUTH_SECRET)","total_count":1,"children":[]}]}]},{"name":"cancel","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"3-Minute Minimum Wait Before Order Cancellation Rule","total_count":1,"children":[]}]}]},{"name":"pricing","total_count":1,"children":[{"name":"route.ts","total_count":1,"children":[{"name":"VIP Tier Discount Policy (Bronze 0%, Silver 2%, Gold 4%, Platinum 6%)","total_count":1,"children":[]}]}]}]}]},{"name":"api-docs","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"API Docs Reference Non-Existent /v2 Endpoints While Backend Implements /api/v1","total_count":1,"children":[]}]}]},{"name":"contact","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"ContactPage (/contact)","total_count":1,"children":[]}]}]},{"name":"iletisim","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"IletisimPage (/iletisim Turkish Alias)","total_count":1,"children":[]}]}]},{"name":"kullanimkosullari","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"KullanimKosullariPage (/kullanimkosullari Turkish Alias)","total_count":1,"children":[]}]}]},{"name":"layout.tsx","total_count":3,"children":[{"name":"RootLayout (GA4, Custom Scripts, Maintenance Gate, Providers)","total_count":1,"children":[]},{"name":"RootLayout Force-Dynamic SSR for Live DB SEO Settings & Maintenance Gate","total_count":1,"children":[]},{"name":"RootLayout generateMetadata (DB-Driven SEO Metadata)","total_count":1,"children":[]}]},{"name":"numara-kiralama","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"NumaraKiralamaPage (/numara-kiralama Number Rental Landing)","total_count":1,"children":[]}]}]},{"name":"page.tsx","total_count":2,"children":[{"name":"Client-Rendered Public Pages Missing Per-Route Metadata & JSON-LD Schema","total_count":1,"children":[]},{"name":"LandingPage (/ Root Marketing Page & SMS Simulator)","total_count":1,"children":[]}]},{"name":"proxy-satin-al","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"ProxySatinAlPage (/proxy-satin-al Mobile & Residential Proxy Landing)","total_count":1,"children":[]}]}]},{"name":"services","total_count":1,"children":[{"name":"page.tsx","total_count":1,"children":[{"name":"ServicesPage (/services Public Live Pricing Catalog)","total_count":1,"children":[]}]}]}]},{"name":"auth.ts","total_count":4,"children":[{"name":"auth() NextAuth Server Session Helper","total_count":1,"children":[]},{"name":"auth() NextAuth Session Resolver","total_count":1,"children":[]},{"name":"Conditional Turnstile Check Skips Bot Verification When Token Is Omitted","total_count":1,"children":[]},{"name":"NextAuth Configuration (Google OAuth, Credentials, Turnstile, TOTP 2FA)","total_count":1,"children":[]}]},{"name":"CLAUDE.md","total_count":1,"children":[{"name":"CLAUDE.md Agent Rules Pointer","total_count":1,"children":[]}]},{"name":"components","total_count":30,"children":[{"name":"AdminCountryRow.tsx","total_count":1,"children":[{"name":"AdminCountryRow (Per-Country 5Sim/HeroSMS Margin & Status Editor)","total_count":1,"children":[]}]},{"name":"AdminServiceDetailClient.tsx","total_count":1,"children":[{"name":"AdminServiceDetailClient (Provider Cost/Margin/Stock Comparison)","total_count":1,"children":[]}]},{"name":"AdminServiceRow.tsx","total_count":1,"children":[{"name":"AdminServiceRow (Single Service Margin & Status Row)","total_count":1,"children":[]}]},{"name":"AdminServicesList.tsx","total_count":1,"children":[{"name":"AdminServicesList (Drag-and-Drop Service Ordering & Margin Table)","total_count":1,"children":[]}]},{"name":"AdminSidebar.tsx","total_count":1,"children":[{"name":"AdminSidebar (Admin Navigation Menu)","total_count":1,"children":[]}]},{"name":"AdminUserDetailClient.tsx","total_count":1,"children":[{"name":"AdminUserDetailClient (Admin User Balance, Tier, Role, Ban, History Manager)","total_count":1,"children":[]}]},{"name":"AdminUserRow.tsx","total_count":1,"children":[{"name":"AdminUserRow (Admin Users Table Row)","total_count":1,"children":[]}]},{"name":"AppLayoutWrapper.tsx","total_count":1,"children":[{"name":"AppLayoutWrapper (Public Navbar/Footer vs App Shell Switcher)","total_count":1,"children":[]}]},{"name":"AppLogo.tsx","total_count":1,"children":[{"name":"AppLogo (4-Stage Service Icon Resolver: Local SVG -> SimpleIcons -> Google Favicon -> Fallback)","total_count":1,"children":[]}]},{"name":"BulkCountryActions.tsx","total_count":1,"children":[{"name":"BulkCountryActions (Bulk Country Activation & Provider Margin Toolbar)","total_count":1,"children":[]}]},{"name":"BulkServiceActions.tsx","total_count":1,"children":[{"name":"BulkServiceActions (Bulk Service Activation & Provider Margin Toolbar)","total_count":1,"children":[]}]},{"name":"CancelButton.tsx","total_count":2,"children":[{"name":"3-Minute Cooldown Before Allowing SMS Order Cancellation & Refund","total_count":1,"children":[]},{"name":"CancelButton (3-Minute Cooldown SMS Order Cancel Button)","total_count":1,"children":[]}]},{"name":"DashboardHeader.tsx","total_count":1,"children":[{"name":"DashboardHeader","total_count":1,"children":[]}]},{"name":"DeveloperClient.tsx","total_count":2,"children":[{"name":"DeveloperClient","total_count":1,"children":[]},{"name":"Public REST API v1 (/api/v1/*)","total_count":1,"children":[]}]},{"name":"Footer.tsx","total_count":1,"children":[{"name":"Footer (Public Site Footer)","total_count":1,"children":[]}]},{"name":"LanguageProvider.tsx","total_count":2,"children":[{"name":"LanguageProvider","total_count":1,"children":[]},{"name":"LanguageProvider / useLanguage (TR, EN, AZ Client i18n Context)","total_count":1,"children":[]}]},{"name":"MaintenanceScreen.tsx","total_count":1,"children":[{"name":"MaintenanceScreen (Non-Admin Maintenance Interstitial)","total_count":1,"children":[]}]},{"name":"MeshBackground.tsx","total_count":1,"children":[{"name":"MeshBackground","total_count":1,"children":[]}]},{"name":"Navbar.tsx","total_count":1,"children":[{"name":"Navbar (Public Top Navigation)","total_count":1,"children":[]}]},{"name":"ProfileSettingsClient.tsx","total_count":1,"children":[{"name":"ProfileSettingsClient","total_count":1,"children":[]}]},{"name":"ReferralCard.tsx","total_count":1,"children":[{"name":"ReferralCard","total_count":1,"children":[]}]},{"name":"SyncButton.tsx","total_count":1,"children":[{"name":"SyncButton","total_count":1,"children":[]}]},{"name":"ThemeProvider.tsx","total_count":1,"children":[{"name":"ThemeProvider","total_count":1,"children":[]}]},{"name":"ToastProvider.tsx","total_count":1,"children":[{"name":"ToastProvider","total_count":1,"children":[]}]},{"name":"TurnstileWidget.tsx","total_count":2,"children":[{"name":"Cloudflare Turnstile Challenge Script","total_count":1,"children":[]},{"name":"TurnstileWidget","total_count":1,"children":[]}]},{"name":"TwoFACard.tsx","total_count":1,"children":[{"name":"TwoFACard","total_count":1,"children":[]}]}]},{"name":"design-system","total_count":7,"children":[{"name":"decision_log.md","total_count":4,"children":[{"name":"GitHub-Inspired Dark Aesthetic for Public Landing Page","total_count":1,"children":[]},{"name":"Preserve Existing Dashboard Layout Intact","total_count":1,"children":[]},{"name":"Separate Landing (/) and Dashboard (/dashboard) Routes","total_count":1,"children":[]},{"name":"UI Design Architecture Decision Log","total_count":1,"children":[]}]},{"name":"DESIGN.md","total_count":3,"children":[{"name":"8-Point Grid & AI Slop Avoidance Rationale","total_count":1,"children":[]},{"name":"SMSAL SaaS Design System","total_count":1,"children":[]},{"name":"Teal & Slate Glassmorphism UI Rationale","total_count":1,"children":[]}]}]},{"name":"eslint.config.mjs","total_count":1,"children":[{"name":"ESLint Next.js Configuration","total_count":1,"children":[]}]},{"name":"instrumentation.ts","total_count":1,"children":[{"name":"instrumentation.register()","total_count":1,"children":[]}]},{"name":"lib","total_count":33,"children":[{"name":"apiAuth.ts","total_count":1,"children":[{"name":"authenticateApiRequest()","total_count":1,"children":[]}]},{"name":"audit.ts","total_count":1,"children":[{"name":"createAuditLog()","total_count":1,"children":[]}]},{"name":"cron","total_count":3,"children":[{"name":"expiry.ts","total_count":3,"children":[{"name":"expireOrders()","total_count":1,"children":[]},{"name":"ProviderHealthLog Hourly Cleanup Cron","total_count":1,"children":[]},{"name":"startExpiryCron()","total_count":1,"children":[]}]}]},{"name":"db.ts","total_count":1,"children":[{"name":"PrismaClient Singleton","total_count":1,"children":[]}]},{"name":"ecc.ts","total_count":4,"children":[{"name":"ECCEngine (USD/TRY Exchange Rate & Global Margin Engine)","total_count":1,"children":[]},{"name":"ECCEngine.getTierDiscount()","total_count":1,"children":[]},{"name":"ECCEngine.getUsdToTryRate()","total_count":1,"children":[]},{"name":"Open Exchange Rates API (open.er-api.com)","total_count":1,"children":[]}]},{"name":"providers","total_count":5,"children":[{"name":"5sim.ts","total_count":3,"children":[{"name":"5sim.net External REST API","total_count":1,"children":[]},{"name":"FiveSimProvider","total_count":1,"children":[]},{"name":"FiveSimProvider (5Sim External SMS API Client)","total_count":1,"children":[]}]},{"name":"herosms.ts","total_count":2,"children":[{"name":"HeroSMS Handler HTTP API (hero-sms.com)","total_count":1,"children":[]},{"name":"HeroSmsProvider (HeroSMS External SMS API Client)","total_count":1,"children":[]}]}]},{"name":"referral.ts","total_count":2,"children":[{"name":"Prisma ReferralEarning Model","total_count":1,"children":[]},{"name":"processReferralCommission()","total_count":1,"children":[]}]},{"name":"settings.ts","total_count":3,"children":[{"name":"getSystemSetting (SystemSetting Reader)","total_count":1,"children":[]},{"name":"Prisma SystemSetting Model","total_count":1,"children":[]},{"name":"System Settings In-Memory TTL Cache (60s)","total_count":1,"children":[]}]},{"name":"telegram.ts","total_count":1,"children":[{"name":"Telegram Bot HTTP API (api.telegram.org)","total_count":1,"children":[]}]},{"name":"tiers.ts","total_count":1,"children":[{"name":"VIP Tier Progression (BRONZE / SILVER / GOLD)","total_count":1,"children":[]}]},{"name":"turnstile.ts","total_count":2,"children":[{"name":"Cloudflare Turnstile Siteverify API","total_count":1,"children":[]},{"name":"verifyTurnstileToken (Cloudflare Turnstile Validator)","total_count":1,"children":[]}]},{"name":"utils","total_count":6,"children":[{"name":"countries.ts","total_count":1,"children":[{"name":"countryCallingCodes Map","total_count":1,"children":[]}]},{"name":"icons.ts","total_count":3,"children":[{"name":"countryToIsoMap (5sim Country to ISO Alpha-2)","total_count":1,"children":[]},{"name":"getCountryFlagCode (ISO Flag Icon Mapper)","total_count":1,"children":[]},{"name":"getSimpleIconUrl (SimpleIcons CDN URL Builder)","total_count":1,"children":[]}]},{"name":"mappings.ts","total_count":2,"children":[{"name":"HeroSMS Country & Service Bidirectional Mappings","total_count":1,"children":[]},{"name":"HeroSMS Country & Service Code Mappings","total_count":1,"children":[]}]}]},{"name":"webhook.ts","total_count":1,"children":[{"name":"Discord & Slack Admin Webhook Endpoints","total_count":1,"children":[]}]},{"name":"wordpress.ts","total_count":2,"children":[{"name":"Headless WordPress REST API (/wp-json/wp/v2)","total_count":1,"children":[]},{"name":"Multi-Language Mock Blog Fallback (TR/EN/AZ)","total_count":1,"children":[]}]}]},{"name":"middleware.ts","total_count":2,"children":[{"name":"API Route Per-IP Rate Limit Policy Table","total_count":1,"children":[]},{"name":"Skip Rate Limiting on /callback Routes for Payment Provider Webhooks","total_count":1,"children":[]}]},{"name":"prisma","total_count":44,"children":[{"name":"schema.prisma","total_count":44,"children":[{"name":"Prisma Announcement Model","total_count":1,"children":[]},{"name":"Prisma Announcement Model (Title, Content, isActive)","total_count":1,"children":[]},{"name":"Prisma ApiProvider Model","total_count":1,"children":[]},{"name":"Prisma ApiProvider Model (5sim & HeroSMS Credentials, Priority, isActive)","total_count":1,"children":[]},{"name":"Prisma AuditLog Model","total_count":1,"children":[]},{"name":"Prisma AuditLog Model (Admin Action Trail)","total_count":1,"children":[]},{"name":"Prisma Country Model","total_count":1,"children":[]},{"name":"Prisma Country Model (providerCode, margin5sim, marginHerosms, isActive)","total_count":1,"children":[]},{"name":"Prisma Coupon Model","total_count":1,"children":[]},{"name":"Prisma Coupon Model (Discount Code, Type, Value, MinAmount, MaxUses, ExpiresAt)","total_count":1,"children":[]},{"name":"Prisma Model: ApiProvider","total_count":1,"children":[]},{"name":"Prisma Model: AuditLog","total_count":1,"children":[]},{"name":"Prisma Model: Country","total_count":1,"children":[]},{"name":"Prisma Model: Coupon","total_count":1,"children":[]},{"name":"Prisma Model: CouponUsage","total_count":1,"children":[]},{"name":"Prisma Model: Order","total_count":1,"children":[]},{"name":"Prisma Model: ProviderHealthLog","total_count":1,"children":[]},{"name":"Prisma Model: ReferralEarning","total_count":1,"children":[]},{"name":"Prisma Model: Service","total_count":1,"children":[]},{"name":"Prisma Model: SystemSetting","total_count":1,"children":[]},{"name":"Prisma Model: Transaction","total_count":1,"children":[]},{"name":"Prisma Model: User","total_count":1,"children":[]},{"name":"Prisma Model: UserFavorite","total_count":1,"children":[]},{"name":"Prisma Model: UserRecentService","total_count":1,"children":[]},{"name":"Prisma Order Model","total_count":1,"children":[]},{"name":"Prisma Order Model (PENDING, COMPLETED, CANCELLED)","total_count":1,"children":[]},{"name":"Prisma Order Model (Virtual Number Purchase, Status, SellPrice, CostPrice)","total_count":1,"children":[]},{"name":"Prisma ProviderHealthLog Model","total_count":1,"children":[]},{"name":"Prisma Service Catalog Model","total_count":1,"children":[]},{"name":"Prisma Service Model","total_count":1,"children":[]},{"name":"Prisma Service Model (providerCode, margin5sim, marginHerosms, sortOrder, isActive)","total_count":1,"children":[]},{"name":"Prisma SystemSetting Model","total_count":1,"children":[]},{"name":"Prisma SystemSetting Model (Dynamic Key-Value Config Store)","total_count":1,"children":[]},{"name":"Prisma Ticket Model (OPEN, IN_PROGRESS, CLOSED)","total_count":1,"children":[]},{"name":"Prisma Ticket Model (Support Ticket & Status: OPEN, IN_PROGRESS, RESOLVED, CLOSED)","total_count":1,"children":[]},{"name":"Prisma TicketReply Model","total_count":1,"children":[]},{"name":"Prisma TicketReply Model (Support Thread Messages, isAdmin Flag)","total_count":1,"children":[]},{"name":"Prisma Transaction Ledger Model (REFUND, PURCHASE, DEPOSIT)","total_count":1,"children":[]},{"name":"Prisma Transaction Model","total_count":1,"children":[]},{"name":"Prisma Transaction Model (Balance Ledger: DEPOSIT, BONUS, PURCHASE, REFUND)","total_count":1,"children":[]},{"name":"Prisma User Model","total_count":1,"children":[]},{"name":"Prisma User Model (Balance, Role, TierLevel, 2FA, GoogleId, Referral, Ban)","total_count":1,"children":[]},{"name":"Prisma User Model (balance, tierLevel, twoFASecret, apiToken, webhookUrl)","total_count":1,"children":[]},{"name":"Prisma UserRecentService Model","total_count":1,"children":[]}]}]},{"name":"README.md","total_count":1,"children":[{"name":"OnayTR SaaS Next.js Bootstrap README","total_count":1,"children":[]}]},{"name":"walkthrough.md","total_count":8,"children":[{"name":"Aggregate RENT Order SMS Messages as JSON Instead of Completing on First SMS","total_count":1,"children":[]},{"name":"Dual-Pane Support Ticket & TicketReply Subsystem","total_count":1,"children":[]},{"name":"Full User UUID in PayTR merchant_oid Prevents Lookup Collisions","total_count":1,"children":[]},{"name":"Mock Proxy Purchase & Admin Proxy Management Subsystem","total_count":1,"children":[]},{"name":"Number Rental (RENT) Multi-SMS Hosting Subsystem","total_count":1,"children":[]},{"name":"PayTR & Shopier HMAC Payment Callback Subsystem","total_count":1,"children":[]},{"name":"Protected /dashboard Route & Light Fintech Landing Page Separation","total_count":1,"children":[]},{"name":"Walkthrough of Changes Document","total_count":1,"children":[]}]}]},{"name":"scripts","total_count":1,"children":[{"name":"makeAdmin.js","total_count":1,"children":[{"name":"main()","total_count":1,"children":[]}]}]},{"name":"auth.ts","total_count":1,"children":[]},{"name":"eslint.config.mjs","total_count":1,"children":[]},{"name":"next-env.d.ts","total_count":1,"children":[]},{"name":"next.config.ts","total_count":1,"children":[]},{"name":"postcss.config.mjs","total_count":1,"children":[]},{"name":"tailwind.config.ts","total_count":1,"children":[]}]};
+
+    function transformData(jsonData) {
+        // Helper function to recursively build the children structure
+        function processNode(node, parentL1StageName) {
+            let displayName = node.name;
+            // Append total_count if it exists and is not already in the name
+            if (node.total_count !== undefined) {
+                if (!/\(Total Count: \d+\)$/.test(displayName)) {
+                    displayName += ` (Total Count: ${node.total_count})`;
+                }
+            }
+
+            const newNode = { name: displayName };
+
+            if (parentL1StageName === "Root") {
+                 newNode.originalStageName = node.name;
+            } else {
+                newNode.originalStageName = parentL1StageName;
+            }
+
+            if (node.children && node.children.length > 0) {
+                const stageNameToPass = (parentL1StageName === "Root") ? node.name : parentL1StageName;
+                newNode.children = node.children.map(child => processNode(child, stageNameToPass));
+            }
+
+            return newNode;
+        }
+
+        let rootDisplayName = jsonData.name;
+        if (jsonData.total_count !== undefined && !/\(Total Count: \d+\)$/.test(rootDisplayName)) {
+            rootDisplayName += ` (Total Count: ${jsonData.total_count})`;
+        }
+
+        return {
+            name: rootDisplayName,
+            originalStageName: "Root",
+            children: (jsonData.children || []).map(child => processNode(child, "Root"))
+        };
+    }
+
+    const treeData = transformData(initialJsonData);
+
+    // Auto-populated phaseColors: every depth-1 child of the root gets
+    // a stable colour from a bigger palette so all top-level dirs are
+    // distinguishable.
+    const PALETTE = [
+      ["#3498DB","#2980B9","#AED6F1"], ["#2ECC71","#27AE60","#A9DFBF"],
+      ["#E74C3C","#C0392B","#F5B7B1"], ["#9B59B6","#8E44AD","#D7BDE2"],
+      ["#F39C12","#D68910","#FAD7A0"], ["#1ABC9C","#117864","#A2D9CE"],
+      ["#34495E","#1B2631","#ABB2B9"], ["#E67E22","#BA4A00","#F5CBA7"],
+      ["#16A085","#0E6655","#A2D9CE"], ["#D35400","#A04000","#EDBB99"],
+      ["#7F8C8D","#566573","#D5DBDB"], ["#C0392B","#7B241C","#F5B7B1"],
+      ["#2E86C1","#1B4F72","#A9CCE3"], ["#28B463","#196F3D","#A9DFBF"],
+      ["#AF7AC5","#6C3483","#D2B4DE"],
+    ];
+    const phaseColors = { "Root": { fill: "#4A4A4A", stroke: "#333333", collapsedFill: "#6C757D" },
+                          "Default": { fill: "#BDC3C7", stroke: "#95A5A6", collapsedFill: "#ECF0F1" } };
+    (initialJsonData.children || []).forEach((c, i) => {
+      const pal = PALETTE[i % PALETTE.length];
+      phaseColors[c.name] = { fill: pal[0], stroke: pal[1], collapsedFill: pal[2] };
+    });
+
+    const levelSpecificPalettes = {
+      0: { fill: "#4A4A4A", stroke: "#333333", collapsedFill: "#6C757D" },
+      2: { fill: "#6ab04c", stroke: "#508a38", collapsedFill: "#a3d391" },
+      3: { fill: "#f0932b", stroke: "#d0730f", collapsedFill: "#f6c07e" },
+      4: { fill: "#be2edd", stroke: "#a01cb3", collapsedFill: "#e08bf2" },
+      5: { fill: "#00a8ff", stroke: "#007ac1", collapsedFill: "#74d2ff" },
+      6: { fill: "#e55039", stroke: "#c23620", collapsedFill: "#f09a8d" },
+      default: { fill: "#747d8c", stroke: "#57606f", collapsedFill: "#a4b0be" }
+    };
+
+    const svgElement = d3.select("#tree-svg");
+    const initialSvgWidth = +svgElement.attr("width");
+    const initialSvgHeight = +svgElement.attr("height");
+    const margin = { top: 40, right: 120, bottom: 80, left: 450 };
+    let width = initialSvgWidth - margin.left - margin.right;
+    let height = initialSvgHeight - margin.top - margin.bottom;
+    const duration = 500;
+    let nodeCounter = 0;
+    const g = svgElement.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+    const treemap = d3.tree().nodeSize([40, 0]);
+    let rootNode = d3.hierarchy(treeData, d => d.children);
+    rootNode.x0 = 0;
+    rootNode.y0 = 0;
+
+    if (rootNode.children) {
+      rootNode.children.forEach(d_child => {
+        if (d_child.children) { collapseBranch(d_child); }
+      });
+    }
+    updateTree(rootNode);
+
+    function collapseBranch(d) { if (d.children) { d._children = d.children; d._children.forEach(collapseBranch); d.children = null; } }
+    function expandBranch(d) { if (d._children) { d.children = d._children; d._children = null; } if (d.children) { d.children.forEach(expandBranch); } }
+    window.expandAll = () => { expandBranch(rootNode); updateTree(rootNode); };
+    window.collapseAll = () => { if (rootNode.children) { rootNode.children.forEach(collapseBranch); } updateTree(rootNode); };
+    window.resetView = () => { if (rootNode.children) { rootNode.children.forEach(d_child => { if (d_child.children || d_child._children) { collapseBranch(d_child); } }); } if (rootNode._children && !rootNode.children) { rootNode.children = rootNode._children; rootNode._children = null; } updateTree(rootNode); };
+
+    function updateTree(source) {
+      const treeLayoutData = treemap(rootNode);
+      let nodes = treeLayoutData.descendants();
+      let links = treeLayoutData.descendants().slice(1);
+
+      let minX = 0;
+      let maxX = 0;
+      if (nodes.length > 0) {
+        minX = d3.min(nodes, d => d.x);
+        maxX = d3.max(nodes, d => d.x);
+      }
+
+      let neededHeight = Math.max(initialSvgHeight, maxX - minX + margin.top + margin.bottom + 100);
+      svgElement.transition().duration(duration / 2).attr("height", neededHeight);
+      g.transition().duration(duration / 2).attr("transform", `translate(${margin.left},${margin.top - minX + 40})`);
+
+      nodes.forEach(d => { d.y = d.depth * 400; }); // Adjust horizontal separation if needed
+
+      const node = g.selectAll('g.node').data(nodes, d => d.id || (d.id = ++nodeCounter));
+      const nodeEnter = node.enter().append('g')
+        .attr('class', d => "node" + (d.children || d._children ? " node--internal" : " node--leaf") + (d._children ? " _children" : ""))
+        .attr('transform', d => `translate(${source.y0},${source.x0})`)
+        .on('click', (event, d) => { if (d.children) { d._children = d.children; d.children = null; } else if (d._children) { d.children = d._children; d._children = null; } updateTree(d); })
+        .style('cursor', d => (d.children || d._children) ? 'pointer' : 'default');
+
+      nodeEnter.append('circle').attr('r', 1e-6);
+
+      nodeEnter.append('text')
+        .attr('dy', '.35em')
+        .attr('x', d => d.children || d._children ? -14 : 14)
+        .attr('text-anchor', d => d.children || d._children ? 'end' : 'start')
+        .style("fill-opacity", 1e-6)
+        .call(wrapText, 380);
+
+      const nodeUpdate = nodeEnter.merge(node);
+      nodeUpdate.transition().duration(duration)
+        .attr('transform', d => `translate(${d.y},${d.x})`)
+        .attr('class', d => "node" + (d.children ? " node--internal" : " node--leaf") + (d._children ? " node--internal _children" : ""));
+
+      nodeUpdate.select('circle').attr('r', 8.5)
+        .style('fill', d => {
+            let palette;
+            if (d.depth === 0) {
+                palette = levelSpecificPalettes[0];
+            } else if (d.depth === 1) {
+                palette = phaseColors[d.data.originalStageName] || phaseColors.Default;
+            } else {
+                palette = levelSpecificPalettes[d.depth] || levelSpecificPalettes.default;
+            }
+            if (d._children) return palette.collapsedFill;
+            if (d.children) return palette.fill;
+            return "#fff";
+        })
+        .style('stroke', d => {
+            let palette;
+            if (d.depth === 0) {
+                palette = levelSpecificPalettes[0];
+            } else if (d.depth === 1) {
+                palette = phaseColors[d.data.originalStageName] || phaseColors.Default;
+            } else {
+                palette = levelSpecificPalettes[d.depth] || levelSpecificPalettes.default;
+            }
+            return palette.stroke;
+        });
+      nodeUpdate.select('text').style("fill-opacity", 1).call(wrapText, 380);
+
+      const nodeExit = node.exit().transition().duration(duration).attr('transform', d => `translate(${source.y},${source.x})`).remove();
+      nodeExit.select('circle').attr('r', 1e-6);
+      nodeExit.select('text').style('fill-opacity', 1e-6);
+
+      const link = g.selectAll('path.link').data(links, d => d.id);
+      const linkEnter = link.enter().insert('path', "g").attr('class', 'link').attr('d', d => { const o = { x: source.x0, y: source.y0 }; return diagonal(o, o); });
+
+      linkEnter.merge(link).transition().duration(duration).attr('d', d => diagonal(d, d.parent))
+        .style('stroke', d => {
+            const sourceNode = d.parent;
+            if (!sourceNode) return phaseColors.Default.stroke;
+            const l1AncestorName = sourceNode.data.originalStageName;
+            const colorPalette = phaseColors[l1AncestorName] || phaseColors.Default;
+            return colorPalette.stroke;
+        });
+      link.exit().transition().duration(duration).attr('d', d => { const o = { x: source.x, y: source.y }; return diagonal(o, o); }).remove();
+      nodes.forEach(d => { d.x0 = d.x; d.y0 = d.y; });
+    }
+
+    function diagonal(s, d) { return `M ${s.y} ${s.x} C ${(s.y + d.y) / 2} ${s.x}, ${(s.y + d.y) / 2} ${d.x}, ${d.y} ${d.x}`; }
+
+    function wrapText(textElements, maxWidth) {
+        const textPartColors = {
+            name: '#343a40',
+            count: '#0056b3'
+        };
+        const countRegex = /(\s\(Total Count: \d+\))$/;
+
+        textElements.each(function () {
+            const textD3 = d3.select(this);
+            const originalNodeText = textD3.datum().data.name;
+            const x = parseFloat(textD3.attr("x") || 0);
+            const initialDy = textD3.attr("dy");
+            const textAnchor = textD3.attr("text-anchor");
+            const lineHeight = 1.1;
+
+            textD3.text(null);
+
+            let namePart = originalNodeText;
+            let countPartText = "";
+
+            const countMatch = originalNodeText.match(countRegex);
+            if (countMatch && originalNodeText.endsWith(countMatch[0])) {
+                namePart = originalNodeText.substring(0, originalNodeText.length - countMatch[0].length).trim();
+                countPartText = countMatch[0].trim();
+            }
+
+            const tokens = [];
+            namePart.split(/\s+/).filter(Boolean).forEach(word => {
+                tokens.push({ text: word, type: 'name' });
+            });
+            if (countPartText) {
+                tokens.push({ text: countPartText, type: 'count' });
+            }
+
+            if (tokens.length === 0 && originalNodeText) {
+                tokens.push({ text: originalNodeText, type: 'name' });
+            }
+
+            let currentTspan = textD3.append("tspan").attr("x", x).attr("dy", initialDy);
+            if (textAnchor === "end") currentTspan.attr("text-anchor", "end");
+
+            let lineTokens = [];
+
+            for (let i = 0; i < tokens.length; i++) {
+                const tokenObj = tokens[i];
+
+                lineTokens.push(tokenObj);
+                currentTspan.text(lineTokens.map(t => t.text).join(" "));
+
+                if (currentTspan.node().getComputedTextLength() > maxWidth && lineTokens.length > 1) {
+                    lineTokens.pop();
+
+                    currentTspan.text(null);
+                    lineTokens.forEach((prevToken, idx) => {
+                        currentTspan.append("tspan")
+                            .text((idx > 0 ? " " : "") + prevToken.text)
+                            .style("fill", textPartColors[prevToken.type] || textPartColors.name)
+                            .style("font-weight", prevToken.type === 'count' ? "bold" : "normal");
+                    });
+
+                    lineTokens = [tokenObj];
+                    currentTspan = textD3.append("tspan").attr("x", x).attr("dy", lineHeight + "em");
+                    if (textAnchor === "end") currentTspan.attr("text-anchor", "end");
+                }
+            }
+
+            currentTspan.text(null);
+            lineTokens.forEach((token, idx) => {
+                currentTspan.append("tspan")
+                    .text((idx > 0 ? " " : "") + token.text)
+                    .style("fill", textPartColors[token.type] || textPartColors.name)
+                    .style("font-weight", token.type === 'count' ? "bold" : "normal");
+            });
+
+            if (textD3.selectAll("tspan > tspan").empty() && textD3.select("tspan").text().length === 0 && originalNodeText) {
+                let t = textD3.select("tspan");
+                let displayText = originalNodeText;
+                t.text(displayText).style("fill", textPartColors.name);
+                if (t.node() && t.node().getComputedTextLength() > maxWidth && displayText.length > 20) {
+                    let estimatedChars = Math.floor(maxWidth / (t.node().getComputedTextLength()/displayText.length) );
+                    displayText = displayText.substring(0, Math.max(0, estimatedChars - 3)) + "...";
+                    t.text(displayText);
+                }
+            }
+        });
+    }
+  </script>
+</body>
+</html>
