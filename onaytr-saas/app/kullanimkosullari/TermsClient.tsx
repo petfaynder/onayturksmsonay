@@ -8,16 +8,16 @@ export default function TermsPage() {
 
   const contentTr = {
     title: "Kullanım Sözleşmesi",
-    subtitle: "SMSAL platformunun genel kullanım şartları ve kuralları.",
+    subtitle: "OnayTR platformunun genel kullanım şartları ve kuralları.",
     updated: "Son Güncelleme: 12 Temmuz 2026",
     sections: [
       {
         title: "1. Taraflar ve Tanımlar",
-        body: "İşbu Kullanım Sözleşmesi, İngiltere'de kayıtlı olan Webmetri Digital Solutions Ltd (bundan böyle 'SMSAL' veya 'Şirket' olarak anılacaktır) ile platforma (smsal.com) üye olan ve sunulan sanal numara tahsis etme ve SMS doğrulama/kiralama servislerini kullanan kişi (bundan böyle 'Kullanıcı' veya 'Üye' olarak anılacaktır) arasında akdedilmiştir. Sisteme üye olan veya servisleri kullanan her birey bu şartları tamamen kabul etmiş sayılır."
+        body: "İşbu Kullanım Sözleşmesi, İngiltere'de kayıtlı olan Webmetri Digital Solutions Ltd (bundan böyle 'OnayTR' veya 'Şirket' olarak anılacaktır) ile platforma (onaytr.com) üye olan ve sunulan sanal numara tahsis etme ve SMS doğrulama/kiralama servislerini kullanan kişi (bundan böyle 'Kullanıcı' veya 'Üye' olarak anılacaktır) arasında akdedilmiştir. Sisteme üye olan veya servisleri kullanan her birey bu şartları tamamen kabul etmiş sayılır."
       },
       {
         title: "2. Hizmetin Sunumu ve Kapsamı",
-        body: "SMSAL, Kullanıcı'ya üçüncü taraf dijital platformlarda üyelik veya doğrulama işlemlerini gerçekleştirebilmesi amacıyla tek kullanımlık veya belirli süreyle kiralık sanal numaralar sağlar. Bu numaralar tamamen geçici olup, fiziksel bir SIM kart teslimi yapılmaz. Sağlanan numaralara gelen SMS kodları, SMSAL paneli veya API entegrasyonu üzerinden Kullanıcı'ya gösterilir."
+        body: "OnayTR, Kullanıcı'ya üçüncü taraf dijital platformlarda üyelik veya doğrulama işlemlerini gerçekleştirebilmesi amacıyla tek kullanımlık veya belirli süreyle kiralık sanal numaralar sağlar. Bu numaralar tamamen geçici olup, fiziksel bir SIM kart teslimi yapılmaz. Sağlanan numaralara gelen SMS kodları, OnayTR paneli veya API entegrasyonu üzerinden Kullanıcı'ya gösterilir."
       },
       {
         title: "3. Kullanıcı Beyan ve Taahhütleri",
@@ -29,11 +29,11 @@ export default function TermsPage() {
       },
       {
         title: "5. API ve Otomasyon Kullanımı",
-        body: "Kullanıcı, sağlanan API'yi otomasyonlarında, yazılımlarında veya botlarında kullanabilir. Ancak API üzerinden aşırı veya sunucu güvenliğini/performansını tehdit eden sıklıkta (DDoS vb.) istek atmak yasaktır. API anahtarının yetkisiz kullanımı durumunda sorumluluk Kullanıcı'ya aittir. SMSAL, teknik nedenlerle API uç noktalarını değiştirme veya geçici olarak askıya alma hakkını saklı tutar."
+        body: "Kullanıcı, sağlanan API'yi otomasyonlarında, yazılımlarında veya botlarında kullanabilir. Ancak API üzerinden aşırı veya sunucu güvenliğini/performansını tehdit eden sıklıkta (DDoS vb.) istek atmak yasaktır. API anahtarının yetkisiz kullanımı durumunda sorumluluk Kullanıcı'ya aittir. OnayTR, teknik nedenlerle API uç noktalarını değiştirme veya geçici olarak askıya alma hakkını saklı tutar."
       },
       {
         title: "6. Üçüncü Taraf Uygulamalar ve Sorumluluk Sınırı (Disclaimer)",
-        body: "SMSAL, numaraların tahsis edildiği üçüncü taraf uygulamaların (örn. WhatsApp, Telegram, Google, Instagram vb.) kendi kullanım koşullarını, algoritmalarını veya güvenlik politikalarını güncellemesi sonucu numaraların veya bu numaralarla açılan hesapların engellenmesi, kapatılması durumunda hiçbir sorumluluk kabul etmez. SMSAL sadece doğrulama kodunun (SMS) kendi paneline başarıyla ulaştırılmasını garanti eder."
+        body: "OnayTR, numaraların tahsis edildiği üçüncü taraf uygulamaların (örn. WhatsApp, Telegram, Google, Instagram vb.) kendi kullanım koşullarını, algoritmalarını veya güvenlik politikalarını güncellemesi sonucu numaraların veya bu numaralarla açılan hesapların engellenmesi, kapatılması durumunda hiçbir sorumluluk kabul etmez. OnayTR sadece doğrulama kodunun (SMS) kendi paneline başarıyla ulaştırılmasını garanti eder."
       },
       {
         title: "7. Ödeme, Bakiye ve Fiyatlandırma",
@@ -41,11 +41,11 @@ export default function TermsPage() {
       },
       {
         title: "8. Fikri Mülkiyet Hakları",
-        body: "SMSAL web sitesi, mobil uygulaması, yazılım kodları, API dokümantasyonu, logoları, tasarımları ve markası üzerindeki tüm haklar Webmetri Digital Solutions Ltd'ye aittir. Kullanıcının sistem üzerinde tersine mühendislik yapması, kaynak kodlarını kopyalaması veya izinsiz olarak marka görsel/materyallerini kullanması yasaktır."
+        body: "OnayTR web sitesi, mobil uygulaması, yazılım kodları, API dokümantasyonu, logoları, tasarımları ve markası üzerindeki tüm haklar Webmetri Digital Solutions Ltd'ye aittir. Kullanıcının sistem üzerinde tersine mühendislik yapması, kaynak kodlarını kopyalaması veya izinsiz olarak marka görsel/materyallerini kullanması yasaktır."
       },
       {
         title: "9. Sözleşme Değişiklikleri ve Fesih",
-        body: "SMSAL, işbu sözleşme koşullarını herhangi bir zamanda, tek taraflı olarak güncelleme veya değiştirme hakkını saklı tutar. Güncellenmiş sözleşme, web sitesinde yayınlandığı andan itibaren tüm kullanıcılar için geçerli olur. Kullanıcının yasal kuralları ihlal etmesi halinde, SMSAL üyenin hesabını bildirim yapmaksızın tek taraflı feshedebilir ve bakiyesini dondurabilir."
+        body: "OnayTR, işbu sözleşme koşullarını herhangi bir zamanda, tek taraflı olarak güncelleme veya değiştirme hakkını saklı tutar. Güncellenmiş sözleşme, web sitesinde yayınlandığı andan itibaren tüm kullanıcılar için geçerli olur. Kullanıcının yasal kuralları ihlal etmesi halinde, OnayTR üyenin hesabını bildirim yapmaksızın tek taraflı feshedebilir ve bakiyesini dondurabilir."
       },
       {
         title: "10. Uyuşmazlıkların Çözümü ve Yetkili Mahkeme",
@@ -56,16 +56,16 @@ export default function TermsPage() {
 
   const contentEn = {
     title: "Terms of Service",
-    subtitle: "General terms of use and regulations for SMSAL platform.",
+    subtitle: "General terms of use and regulations for OnayTR platform.",
     updated: "Last Updated: July 12, 2026",
     sections: [
       {
         title: "1. Parties and Definitions",
-        body: "This Terms of Service Agreement is entered into by and between Webmetri Digital Solutions Ltd (registered in the United Kingdom, hereinafter 'SMSAL' or 'Company'), which operates the platform (smsal.com), and the person (hereinafter 'User' or 'Member') who registers on the platform and uses the virtual number allocation and SMS verification/rental services. Any individual registering on the platform or using the services is deemed to have accepted these terms in full."
+        body: "This Terms of Service Agreement is entered into by and between Webmetri Digital Solutions Ltd (registered in the United Kingdom, hereinafter 'OnayTR' or 'Company'), which operates the platform (onaytr.com), and the person (hereinafter 'User' or 'Member') who registers on the platform and uses the virtual number allocation and SMS verification/rental services. Any individual registering on the platform or using the services is deemed to have accepted these terms in full."
       },
       {
         title: "2. Provision and Scope of Service",
-        body: "SMSAL provides temporary or rented virtual phone numbers to the User for the purpose of receiving verification SMS codes on third-party digital platforms. These numbers are temporary, and no physical SIM card is delivered. SMS codes received on these numbers are displayed to the User via the SMSAL dashboard or API integration."
+        body: "OnayTR provides temporary or rented virtual phone numbers to the User for the purpose of receiving verification SMS codes on third-party digital platforms. These numbers are temporary, and no physical SIM card is delivered. SMS codes received on these numbers are displayed to the User via the OnayTR dashboard or API integration."
       },
       {
         title: "3. User Declarations and Obligations",
@@ -77,11 +77,11 @@ export default function TermsPage() {
       },
       {
         title: "5. API and Automation Usage",
-        body: "The User may integrate the provided API into their automations, software, or bots. However, it is forbidden to send requests at an excessive rate that threatens server security or performance (e.g., DDoS). The User is responsible for unauthorized use of their API key. SMSAL reserves the right to modify API endpoints or temporarily suspend them for technical reasons."
+        body: "The User may integrate the provided API into their automations, software, or bots. However, it is forbidden to send requests at an excessive rate that threatens server security or performance (e.g., DDoS). The User is responsible for unauthorized use of their API key. OnayTR reserves the right to modify API endpoints or temporarily suspend them for technical reasons."
       },
       {
         title: "6. Third-Party Applications and Limitation of Liability (Disclaimer)",
-        body: "SMSAL accepts no liability if accounts created using the virtual numbers are suspended, blocked, or closed due to updates in safety algorithms or policy updates of third-party platforms (e.g. WhatsApp, Telegram, Google, Instagram). SMSAL only guarantees the successful delivery of the SMS verification code to its own panel."
+        body: "OnayTR accepts no liability if accounts created using the virtual numbers are suspended, blocked, or closed due to updates in safety algorithms or policy updates of third-party platforms (e.g. WhatsApp, Telegram, Google, Instagram). OnayTR only guarantees the successful delivery of the SMS verification code to its own panel."
       },
       {
         title: "7. Payment, Balance, and Pricing",
@@ -89,11 +89,11 @@ export default function TermsPage() {
       },
       {
         title: "8. Intellectual Property Rights",
-        body: "All intellectual property rights of the SMSAL website, app, software, API docs, logos, designs, and brand belong to Webmetri Digital Solutions Ltd. Reverse engineering, copying source code, or unauthorized use of brand assets is strictly prohibited."
+        body: "All intellectual property rights of the OnayTR website, app, software, API docs, logos, designs, and brand belong to Webmetri Digital Solutions Ltd. Reverse engineering, copying source code, or unauthorized use of brand assets is strictly prohibited."
       },
       {
         title: "9. Amendments and Termination",
-        body: "SMSAL reserves the right to unilaterally update or change these terms at any time. The updated agreement becomes effective for all users upon publication. SMSAL may terminate the User's account and freeze their balance without notice if they violate these terms."
+        body: "OnayTR reserves the right to unilaterally update or change these terms at any time. The updated agreement becomes effective for all users upon publication. OnayTR may terminate the User's account and freeze their balance without notice if they violate these terms."
       },
       {
         title: "10. Governing Law and Jurisdiction",
@@ -104,16 +104,16 @@ export default function TermsPage() {
 
   const contentAz = {
     title: "İstifadə Şərtləri",
-    subtitle: "SMSAL platformasının ümumi istifadə şərtləri və qaydaları.",
+    subtitle: "OnayTR platformasının ümumi istifadə şərtləri və qaydaları.",
     updated: "Son Yenilənmə: 12 İyul 2026",
     sections: [
       {
         title: "1. Tərəflər və Təriflər",
-        body: "Bu İstifadə Şərtləri Müqaviləsi, Böyük Britaniyada qeydiyyatdan keçmiş Webmetri Digital Solutions Ltd (bundan sonra 'SMSAL' və ya 'Şirkət' adlandırılacaq) ilə platformada (smsal.com) qeydiyyatdan keçən və virtual nömrə təyini və SMS təsdiqləmə/icarə xidmətlərindən istifadə edən şəxs (bundan sonra 'İstifadəçi' və ya 'Üzv' adlandırılacaq) arasında bağlanmışdır. Qeydiyyatdan keçən və ya xidmətlərdən istifadə edən hər kəs bu şərtləri tamamilə qəbul etmiş sayılır."
+        body: "Bu İstifadə Şərtləri Müqaviləsi, Böyük Britaniyada qeydiyyatdan keçmiş Webmetri Digital Solutions Ltd (bundan sonra 'OnayTR' və ya 'Şirkət' adlandırılacaq) ilə platformada (onaytr.com) qeydiyyatdan keçən və virtual nömrə təyini və SMS təsdiqləmə/icarə xidmətlərindən istifadə edən şəxs (bundan sonra 'İstifadəçi' və ya 'Üzv' adlandırılacaq) arasında bağlanmışdır. Qeydiyyatdan keçən və ya xidmətlərdən istifadə edən hər kəs bu şərtləri tamamilə qəbul etmiş sayılır."
       },
       {
         title: "2. Xidmətin Təqdimatı və Həcmi",
-        body: "SMSAL, İstifadəçiyə üçüncü tərəf rəqəmsal platformalarda qeydiyyat və ya doğrulama əməliyyatlarını apara bilməsi üçün birdəfəlik və ya müəyyən müddətə kirayəlik virtual nömrələr təqdim edir. Bu nömrələr müvəqqətidir və fiziki SIM kart çatdırılmır. Alınan SMS kodları SMSAL paneli və ya API vasitəsilə İstifadəçiyə göstərilir."
+        body: "OnayTR, İstifadəçiyə üçüncü tərəf rəqəmsal platformalarda qeydiyyat və ya doğrulama əməliyyatlarını apara bilməsi üçün birdəfəlik və ya müəyyən müddətə kirayəlik virtual nömrələr təqdim edir. Bu nömrələr müvəqqətidir və fiziki SIM kart çatdırılmır. Alınan SMS kodları OnayTR paneli və ya API vasitəsilə İstifadəçiyə göstərilir."
       },
       {
         title: "3. İstifadəçinin Bəyannaməsi və Öhdəlikləri",
@@ -125,11 +125,11 @@ export default function TermsPage() {
       },
       {
         title: "5. API və Avtomatlaşdırma İstifadəsi",
-        body: "İstifadəçi təqdim edilən API-dən avtomatlaşdırmalarında, proqramlarında və ya botlarında istifadə edə bilər. Lakin API üzərindən server təhlükəsizliyini və ya işini təhlükəyə atan həddindən artıq tezlikdə (DDoS və s.) sorğu göndərmək qadağandır. API açarının icazəsiz istifadəsinə görə məsuliyyət İstifadəçiyə aiddir. SMSAL API uç nöqtələrini dəyişdirmək hüququnu saxlayır."
+        body: "İstifadəçi təqdim edilən API-dən avtomatlaşdırmalarında, proqramlarında və ya botlarında istifadə edə bilər. Lakin API üzərindən server təhlükəsizliyini və ya işini təhlükəyə atan həddindən artıq tezlikdə (DDoS və s.) sorğu göndərmək qadağandır. API açarının icazəsiz istifadəsinə görə məsuliyyət İstifadəçiyə aiddir. OnayTR API uç nöqtələrini dəyişdirmək hüququnu saxlayır."
       },
       {
         title: "6. Üçüncü Tərəf Tətbiqləri və Məsuliyyətin Məhdudlaşdırılması (Disclaimer)",
-        body: "SMSAL, nömrələrin təyin edildiyi tətbiqlərin (məs. WhatsApp, Telegram, Google, Instagram) öz təhlükəsizlik alqoritmlərini və ya istifadə şərtlərini yeniləməsi səbəbindən nömrələrin və ya bu nömrələrlə yaradılan hesabların bağlanması halında heç bir məsuliyyət daşımır. SMSAL yalnız doğrulama kodunun platformasına çatdırılmasına zəmanət verir."
+        body: "OnayTR, nömrələrin təyin edildiyi tətbiqlərin (məs. WhatsApp, Telegram, Google, Instagram) öz təhlükəsizlik alqoritmlərini və ya istifadə şərtlərini yeniləməsi səbəbindən nömrələrin və ya bu nömrələrlə yaradılan hesabların bağlanması halında heç bir məsuliyyət daşımır. OnayTR yalnız doğrulama kodunun platformasına çatdırılmasına zəmanət verir."
       },
       {
         title: "7. Ödəniş, Balans və Qiymətləndirmə",
@@ -137,11 +137,11 @@ export default function TermsPage() {
       },
       {
         title: "8. Əqli Mülkiyyət Hüquqları",
-        body: "SMSAL veb saytının, tətbiqinin, API sənədlərinin, loqolarının, dizaynlarının və markasının bütün əqli mülkiyyət hüquqları Webmetri Digital Solutions Ltd şirkətinə məxsusdur. Sistemdə tərs mühəndislik etmək və ya mənbə kodunu kopyalamaq qadağandır."
+        body: "OnayTR veb saytının, tətbiqinin, API sənədlərinin, loqolarının, dizaynlarının və markasının bütün əqli mülkiyyət hüquqları Webmetri Digital Solutions Ltd şirkətinə məxsusdur. Sistemdə tərs mühəndislik etmək və ya mənbə kodunu kopyalamaq qadağandır."
       },
       {
         title: "9. Müqavilədə Dəyişikliklər və Xitam",
-        body: "SMSAL bu şərtləri istənilən vaxt birtərəfli qaydada yeniləmək hüququnu saxlayır. Yenilənmiş şərtlər saytda dərc edildiyi andan etibarlıdır. İstifadəçi qaydaları pozduqda, SMSAL xəbərdarlıq etmədən istifadəçinin hesabına xitam verə və balansını dondura bilər."
+        body: "OnayTR bu şərtləri istənilən vaxt birtərəfli qaydada yeniləmək hüququnu saxlayır. Yenilənmiş şərtlər saytda dərc edildiyi andan etibarlıdır. İstifadəçi qaydaları pozduqda, OnayTR xəbərdarlıq etmədən istifadəçinin hesabına xitam verə və balansını dondura bilər."
       },
       {
         title: "10. Mübahisələrin Həlli və Səlahiyyətli Məhkəmə",

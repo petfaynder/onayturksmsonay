@@ -61,15 +61,15 @@ const MOCK_POSTS: Record<string, WordPressPost[]> = {
           <li><strong>Global Erişim:</strong> Türkiye'de yaşasanız bile ABD, İngiltere veya Almanya numarası alarak o ülkelere özel servisleri kullanabilirsiniz.</li>
         </ul>
 
-        <h2>SMSAL ile Sanal Numara Nasıl Alınır?</h2>
-        <p>SMSAL paneli üzerinden sanal numara almak sadece birkaç saniye sürer:</p>
+        <h2>OnayTR ile Sanal Numara Nasıl Alınır?</h2>
+        <p>OnayTR paneli üzerinden sanal numara almak sadece birkaç saniye sürer:</p>
         <ol>
-          <li>SMSAL hesabınıza giriş yapın ve bakiye yükleyin.</li>
+          <li>OnayTR hesabınıza giriş yapın ve bakiye yükleyin.</li>
           <li>Soldaki menüden onay almak istediğiniz servisi seçin (Örn: WhatsApp).</li>
           <li>Numaranın ait olacağı ülkeyi seçin (Örn: Birleşik Krallık) ve "Numara Satın Al" butonuna basın.</li>
           <li>Size tahsis edilen numarayı kopyalayıp uygulamaya yapıştırın ve kodun panelinize gelmesini bekleyin!</li>
         </ol>
-        <p>Eğer SMS kodu 5 dakika içinde gelmezse siparişinizi iptal edip bakiyenizi anında geri alabilirsiniz. SMSAL'de risk tamamen sıfırdır.</p>
+        <p>Eğer SMS kodu 5 dakika içinde gelmezse siparişinizi iptal edip bakiyenizi anında geri alabilirsiniz. OnayTR'de risk tamamen sıfırdır.</p>
       `,
       date: "2026-07-15T10:00:00.000Z",
       featuredImage: "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&auto=format&fit=crop&q=80",
@@ -97,7 +97,7 @@ const MOCK_POSTS: Record<string, WordPressPost[]> = {
         <ol>
           <li><strong>"Beni Ara" Seçeneğini Kullanın:</strong> Eğer SMS gelmiyorsa, süre dolduğunda "Beni Ara" seçeneği aktifleşecektir. WhatsApp sizi otomatik arayarak kodu sesli olarak okur.</li>
           <li><strong>Uçak Modunu Açıp Kapatın:</strong> Şebeke bağlantınızı tazelemek için telefonunuzu 10 saniye uçak moduna alın ve tekrar deneyin.</li>
-          <li><strong>SMSAL Sanal Numaralarını Deneyin:</strong> Eğer kendi numaranızda kalıcı bir sorun varsa, SMSAL üzerinden fiziksel SIM kart kalitesinde çalışan yeni bir sanal numara tahsis ederek doğrulama yapabilirsiniz.</li>
+          <li><strong>OnayTR Sanal Numaralarını Deneyin:</strong> Eğer kendi numaranızda kalıcı bir sorun varsa, OnayTR üzerinden fiziksel SIM kart kalitesinde çalışan yeni bir sanal numara tahsis ederek doğrulama yapabilirsiniz.</li>
         </ol>
       `,
       date: "2026-07-12T14:30:00.000Z",
@@ -117,12 +117,12 @@ const MOCK_POSTS: Record<string, WordPressPost[]> = {
         <p>İş ve özel hayatı birbirinden ayırmak, gruplarda kimliğinizi korumak veya farklı ilgi alanları için ayrı profiller yönetmek oldukça faydalıdır. Telegram uygulaması zaten tek telefonda 3 hesaba kadar aynı onda oturum açmayı desteklemektedir. Ancak her hesap için benzersiz bir telefon numarası gerekir.</p>
 
         <h2>Sanal Numara ile Telegram Kurulumu</h2>
-        <p>Yeni bir hat almak yüksek fatura ve vergi maliyetleri demektir. Bunun yerine SMSAL sanal SMS onay numarası kullanarak tek kullanımlık maliyetle saniyeler içinde hesap açabilirsiniz:</p>
+        <p>Yeni bir hat almak yüksek fatura ve vergi maliyetleri demektir. Bunun yerine OnayTR sanal SMS onay numarası kullanarak tek kullanımlık maliyetle saniyeler içinde hesap açabilirsiniz:</p>
         <ul>
-          <li>SMSAL paneline gidin, <strong>Telegram</strong> servisini aratın.</li>
+          <li>OnayTR paneline gidin, <strong>Telegram</strong> servisini aratın.</li>
           <li>İstediğiniz bir ülkeyi seçerek (Örn: Hollanda veya Rusya) satın alımı tamamlayın.</li>
           <li>Telegram uygulamasında "Hesap Ekle" diyerek bu numarayı girin.</li>
-          <li>SMSAL panelinize düşen SMS doğrulama kodunu girerek ikinci hesabınızı anında aktif edin!</li>
+          <li>OnayTR panelinize düşen SMS doğrulama kodunu girerek ikinci hesabınızı anında aktif edin!</li>
         </ul>
         <p><strong>İpucu:</strong> İkinci hesabınızın güvenliğini artırmak için mutlaka Telegram ayarlarından "İki Adımlı Doğrulama" (şifre) özelliğini aktif edin.</p>
       `,

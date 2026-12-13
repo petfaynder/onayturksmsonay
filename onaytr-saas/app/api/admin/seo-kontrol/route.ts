@@ -8,6 +8,8 @@ import { reIndexAllAmuraEmbeddings, runModelWatchdogCheck } from "@/lib/ai/model
 import { getLiteLlmQuotaSnapshot } from "@/lib/ai/litellm-client";
 import { runStrategyCouncilDebate } from "@/lib/ai/seo-council";
 import {
+  enrichThinServicesBatch,
+  ensureProgrammaticCollectionCreated,
   generateAiSeoReport,
   publishDailyAutonomousGuide,
   rollbackAutonomousAction,
@@ -323,8 +325,20 @@ export async function POST(request: NextRequest) {
       const result = await runDeepTechnicalSeoAudit({
         triggerSource: "MANUAL",
         autoRepair,
-        maxRepairs: Number(body.maxRepairs || 20),
+        maxRepairs: Number(body.maxRepairs || 25),
       });
+      return NextResponse.json({ ok: true, result });
+    }
+
+    if (action === "enrich_services_now") {
+      const limit = Math.min(20, Math.max(1, Number(body.limit || 6)));
+      const result = await enrichThinServicesBatch(limit);
+      return NextResponse.json({ ok: true, result });
+    }
+
+    if (action === "seed_collections_now") {
+      const maxToCreate = Math.min(4, Math.max(1, Number(body.maxToCreate || 4)));
+      const result = await ensureProgrammaticCollectionCreated(maxToCreate);
       return NextResponse.json({ ok: true, result });
     }
 

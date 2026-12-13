@@ -34,9 +34,9 @@ export default function SettingsForm({
   // Dynamic SaaS Settings
   const [settings, setSettings] = useState({
     // Brand & General
-    SITE_NAME: initialSettings['SITE_NAME'] || 'SMSAL',
+    SITE_NAME: initialSettings['SITE_NAME'] || 'OnayTR',
     SITE_URL: initialSettings['SITE_URL'] || 'http://localhost:3000',
-    CONTACT_EMAIL: initialSettings['CONTACT_EMAIL'] || 'support@smsal.com',
+    CONTACT_EMAIL: initialSettings['CONTACT_EMAIL'] || 'destek@onaytr.com',
     SUPPORT_WHATSAPP: initialSettings['SUPPORT_WHATSAPP'] || '',
     SUPPORT_TELEGRAM: initialSettings['SUPPORT_TELEGRAM'] || '',
 
@@ -65,7 +65,7 @@ export default function SettingsForm({
     OXAPAY_MERCHANT_KEY: initialSettings['OXAPAY_MERCHANT_KEY'] || '',
 
     // SEO Settings
-    SEO_META_TITLE: initialSettings['SEO_META_TITLE'] || 'SMSAL - Numara Onay Sistemi',
+    SEO_META_TITLE: initialSettings['SEO_META_TITLE'] || 'OnayTR - Numara Onay Sistemi',
     SEO_META_DESCRIPTION: initialSettings['SEO_META_DESCRIPTION'] || 'Hızlı, Güvenilir ve Uygun Fiyatlı Numara Onay Servisi',
     SEO_META_KEYWORDS: initialSettings['SEO_META_KEYWORDS'] || 'sms onay, numara onay, mobil onay, fake numara',
     SEO_ROBOTS: initialSettings['SEO_ROBOTS'] || 'index, follow',
@@ -295,7 +295,7 @@ export default function SettingsForm({
                     type="text" 
                     value={settings.SITE_NAME}
                     onChange={(e) => handleSettingChange('SITE_NAME', e.target.value)}
-                    placeholder="SMSAL"
+                    placeholder="OnayTR"
                     className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-indigo-400 rounded-xl text-slate-800 outline-none shadow-sm text-sm"
                   />
                   <p className="text-xs text-slate-500 mt-2">Logolarda ve sistem bildirimlerinde kullanılacak isim.</p>
@@ -307,7 +307,7 @@ export default function SettingsForm({
                     type="text" 
                     value={settings.SITE_URL}
                     onChange={(e) => handleSettingChange('SITE_URL', e.target.value)}
-                    placeholder="https://smsal.com"
+                    placeholder="https://onaytr.com"
                     className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-indigo-400 rounded-xl text-slate-800 outline-none shadow-sm text-sm"
                   />
                   <p className="text-xs text-slate-500 mt-2">Sitenizin canonical adresi ve yönlendirmelerde kullanılacak kök dizin.</p>
@@ -320,7 +320,7 @@ export default function SettingsForm({
                   type="email" 
                   value={settings.CONTACT_EMAIL}
                   onChange={(e) => handleSettingChange('CONTACT_EMAIL', e.target.value)}
-                  placeholder="support@smsal.com"
+                  placeholder="destek@onaytr.com"
                   className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-indigo-400 rounded-xl text-slate-800 outline-none shadow-sm text-sm"
                 />
                 <p className="text-xs text-slate-500 mt-2">İletişim sayfalarında gösterilecek resmi destek adresi.</p>
@@ -345,7 +345,7 @@ export default function SettingsForm({
                     type="text" 
                     value={settings.SUPPORT_TELEGRAM}
                     onChange={(e) => handleSettingChange('SUPPORT_TELEGRAM', e.target.value)}
-                    placeholder="https://t.me/smsaldestek"
+                    placeholder="https://t.me/onaytrdestek"
                     className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-indigo-400 rounded-xl text-slate-800 outline-none shadow-sm text-sm"
                   />
                   <p className="text-xs text-slate-500 mt-2">Telegram kanalı veya destek hesabı linki.</p>
@@ -521,7 +521,7 @@ export default function SettingsForm({
                   type="text" 
                   value={settings.SEO_META_TITLE}
                   onChange={(e) => handleSettingChange('SEO_META_TITLE', e.target.value)}
-                  placeholder="SMSAL - Numara Onay Sistemi"
+                  placeholder="OnayTR - Numara Onay Sistemi"
                   className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-amber-400 rounded-xl text-slate-800 outline-none shadow-sm text-sm"
                 />
                 <p className="text-xs text-slate-500 mt-2">Arama motorlarında listelenen ana başlık.</p>
@@ -1022,7 +1022,7 @@ export default function SettingsForm({
                     type="text" 
                     value={settings.SMTP_FROM_NAME}
                     onChange={(e) => handleSettingChange('SMTP_FROM_NAME', e.target.value)}
-                    placeholder="SMSAL Destek"
+                    placeholder="OnayTR Destek"
                     className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-violet-400 rounded-xl text-slate-800 outline-none shadow-sm text-sm"
                   />
                 </div>
@@ -1182,7 +1182,7 @@ export default function SettingsForm({
                       type="text" 
                       value={settings.TELEGRAM_BOT_USERNAME}
                       onChange={(e) => handleSettingChange('TELEGRAM_BOT_USERNAME', e.target.value)}
-                      placeholder="@SMSALBot"
+                      placeholder="@OnayTRBot"
                       className="w-full px-4 py-2.5 bg-white border border-slate-200 focus:border-sky-400 rounded-xl text-slate-800 outline-none shadow-sm font-mono text-xs"
                     />
                   </div>
@@ -1365,12 +1365,12 @@ export default function SettingsForm({
                     type="text" 
                     value={settings.WORDPRESS_API_URL}
                     onChange={(e) => handleSettingChange('WORDPRESS_API_URL', e.target.value)}
-                    placeholder="https://blog.smsal.com"
+                    placeholder="https://onaytr.com/blog"
                     className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-pink-400 rounded-xl text-slate-800 outline-none shadow-sm text-sm"
                   />
                   <p className="text-xs text-slate-500 mt-2">
                     Okara.ai platformunun otomatik yazıları yayınladığı WordPress sitenizin kök adresidir. 
-                    (Örn: <code>https://blog.smsal.com</code>). REST API endpoint'leri bu adres üzerinden (<code>/wp-json/wp/v2/...</code>) otomatik sorgulanacaktır.
+                    (Örn: <code>https://onaytr.com/blog</code>). REST API endpoint'leri bu adres üzerinden (<code>/wp-json/wp/v2/...</code>) otomatik sorgulanacaktır.
                   </p>
                 </div>
 
@@ -1381,7 +1381,7 @@ export default function SettingsForm({
                       type="text" 
                       value={settings.BLOG_TITLE}
                       onChange={(e) => handleSettingChange('BLOG_TITLE', e.target.value)}
-                      placeholder="SMSAL Blog"
+                      placeholder="OnayTR Blog"
                       className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-pink-400 rounded-xl text-slate-800 outline-none shadow-sm text-sm"
                     />
                     <p className="text-xs text-slate-500 mt-2">Blog sayfasında görünecek ana başlık.</p>

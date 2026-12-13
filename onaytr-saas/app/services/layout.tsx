@@ -1,36 +1,60 @@
 import type { Metadata } from "next";
-import { getSiteBaseUrl } from "@/lib/seo-utils";
+import prisma from "@/lib/db";
+import { buildServiceSeoSlug, formatServiceDisplayName, getBrandName, getSiteBaseUrl } from "@/lib/seo-utils";
 
-export const metadata: Metadata = {
-  title: "Tüm SMS Onay Servisleri & Sanal Numara Fiyat Listesi",
-  description:
-    "WhatsApp, Telegram, Google, Instagram, ChatGPT, Claude ve 1.500+ servis için 150+ ülkede anlık sanal numara stok ve fiyat listesini karşılaştırın.",
-  alternates: { canonical: "/services" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [brandName, baseUrl] = await Promise.all([getBrandName(), getSiteBaseUrl()]);
+  const title = `Servisler ve Sanal Numara Fiyat Listesi (150+ Ülke) | ${brandName}`;
+  const description =
+    "WhatsApp, Telegram, Google, Instagram, ChatGPT ve 1.500+ uygulama için 150+ ülke sanal numara stoklarını ve güncel SMS onay başlangıç fiyatlarını anlık inceleyin.";
+
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/services" },
+    openGraph: {
+      type: "website",
+      url: `${baseUrl.replace(/\/$/, "")}/services`,
+      title,
+      description,
+      siteName: brandName,
+    },
+  };
+}
 
 export default async function ServicesLayout({ children }: { children: React.ReactNode }) {
-  const baseUrl = (await getSiteBaseUrl()).replace(/\/$/, "");
+  const [baseUrl, topServices] = await Promise.all([
+    getSiteBaseUrl(),
+    prisma.service
+      .findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+        take: 20,
+        select: { providerCode: true, name: true, slug: true },
+      })
+      .catch(() => []),
+  ]);
+
+  const cleanBase = baseUrl.replace(/\/$/, "");
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: `${baseUrl}/` },
-          { "@type": "ListItem", position: 2, name: "Servisler & Fiyatlar", item: `${baseUrl}/services` },
+          { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: `${cleanBase}/` },
+          { "@type": "ListItem", position: 2, name: "Servisler ve Fiyat Listesi", item: `${cleanBase}/services` },
         ],
       },
       {
         "@type": "ItemList",
         name: "Popüler Sanal Numara & SMS Onay Servisleri",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "WhatsApp Sanal Numara Alma", url: `${baseUrl}/whatsapp-numara-alma` },
-          { "@type": "ListItem", position: 2, name: "Telegram Sanal Numara Alma", url: `${baseUrl}/telegram-numara-alma` },
-          { "@type": "ListItem", position: 3, name: "Google & Gmail SMS Onay", url: `${baseUrl}/google-numara-alma` },
-          { "@type": "ListItem", position: 4, name: "ChatGPT & OpenAI SMS Onay", url: `${baseUrl}/openai-numara-alma` },
-          { "@type": "ListItem", position: 5, name: "Claude AI SMS Onay", url: `${baseUrl}/claude-sms-onay` },
-          { "@type": "ListItem", position: 6, name: "Instagram Sanal Numara Alma", url: `${baseUrl}/instagram-numara-alma` },
-        ],
+        itemListElement: topServices.map((svc, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: `${formatServiceDisplayName(svc.name, svc.providerCode)} Sanal Numara & SMS Onay`,
+          url: `${cleanBase}/${buildServiceSeoSlug(svc.providerCode, svc.slug)}`,
+        })),
       },
     ],
   };

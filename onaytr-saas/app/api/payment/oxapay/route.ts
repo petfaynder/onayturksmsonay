@@ -52,7 +52,7 @@ export async function POST(req: Request) {
       underPaidCover: 2.5,
       callbackUrl: `${process.env.NEXTAUTH_URL}/api/payment/oxapay/callback`,
       returnUrl: `${process.env.NEXTAUTH_URL}/balance?status=success`,
-      description: "SMSAL Bakiye Yükleme",
+      description: "OnayTR Bakiye Yükleme",
       orderId: orderId,
       email: dbUser.email
     };

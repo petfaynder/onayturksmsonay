@@ -1,6 +1,7 @@
 import prisma from "@/lib/db";
 import {
   buildServiceSeoSlug,
+  formatServiceDisplayName,
   getBrandName,
   getSiteBaseUrl,
   invalidateServerCache,
@@ -547,7 +548,7 @@ async function runDailyMetaCtrFixes(maxCount: number): Promise<{ fixed: number; 
       if (svc) {
         entityType = "SERVICE";
         entityId = svc.id;
-        entityName = `${svc.name} SMS Onay`;
+        entityName = `${formatServiceDisplayName(svc.name, svc.providerCode)} SMS Onay`;
         oldMetaTitle = svc.metaTitle;
         oldMetaDesc = svc.metaDescription;
         pageContext = plainText(svc.seoDescription).slice(0, 350);
@@ -1368,7 +1369,7 @@ JSON: {"metaTitle":"48-60 kr","metaDescription":"130-156 kr","heroSubtitle":"2 c
   return null;
 }
 
-async function ensureProgrammaticCollectionCreated(): Promise<{ createdSlug?: string; guidesFilled?: number; skipped?: string[] }> {
+export async function ensureProgrammaticCollectionCreated(maxToCreate = 1): Promise<{ createdSlug?: string; createdSlugs?: string[]; guidesFilled?: number; skipped?: string[] }> {
   const presets = [
     {
       slug: "sosyal-medya-sms-onay-servisleri",
@@ -1401,10 +1402,10 @@ async function ensureProgrammaticCollectionCreated(): Promise<{ createdSlug?: st
   ];
 
   const skipped: string[] = [];
-  let createdSlug: string | undefined;
+  const createdSlugs: string[] = [];
 
   for (const preset of presets) {
-    if (createdSlug) break;
+    if (createdSlugs.length >= maxToCreate) break;
     const exists = await prisma.seoCollectionPage.findUnique({ where: { slug: preset.slug } });
     if (exists) continue;
 
@@ -1442,8 +1443,8 @@ async function ensureProgrammaticCollectionCreated(): Promise<{ createdSlug?: st
       title: created.title,
       bodyText: `${preset.focusKeyword} ${plainText(content.seoGuideHtml).slice(0, 500)}`,
     });
-    await submitUrlsToIndexNow([`/koleksiyon/${created.slug}`, "/sitemap.xml"]).catch(() => {});
-    createdSlug = created.slug;
+    await submitUrlsToIndexNow([`/koleksiyon/${created.slug}`, "/koleksiyon", "/sitemap.xml"]).catch(() => {});
+    createdSlugs.push(created.slug);
   }
 
   let guidesFilled = 0;
@@ -1463,9 +1464,9 @@ async function ensureProgrammaticCollectionCreated(): Promise<{ createdSlug?: st
     });
     guidesFilled++;
   }
-  if (guidesFilled > 0 || createdSlug) invalidateServerCache("seo:");
+  if (guidesFilled > 0 || createdSlugs.length > 0) invalidateServerCache("seo:");
 
-  return { createdSlug, guidesFilled, skipped };
+  return { createdSlug: createdSlugs[0], createdSlugs, guidesFilled, skipped };
 }
 
 /**
@@ -1497,13 +1498,14 @@ export async function enrichThinServicesBatch(limit = 6): Promise<{ enriched: nu
 
   for (const svc of thin) {
     const seoSlug = buildServiceSeoSlug(svc.providerCode, svc.slug);
-    const buildPrompt = (feedback = "") => `Servis: "${svc.name}" (Kod: ${svc.providerCode}, Sayfa URL: /${seoSlug})
+    const displayName = formatServiceDisplayName(svc.name, svc.providerCode);
+    const buildPrompt = (feedback = "") => `Servis: "${displayName}" (Kod: ${svc.providerCode}, Sayfa URL: /${seoSlug})
 Platform: ${brandName} (Sanal Numara & Anlık SMS Onay Platformu)
 
-Bu servis sayfası için 280-420 kelimelik, "${svc.name}" uygulamasının gerçek telefon doğrulama sürecine ÖZGÜ, kullanıcıya güven veren ve satın alma kararını kolaylaştıran Türkçe SEO rehberi + meta alanları + 4 özgün SSS üret.
+Bu servis sayfası için 280-420 kelimelik, "${displayName}" uygulamasının gerçek telefon doğrulama sürecine ÖZGÜ, kullanıcıya güven veren ve satın alma kararını kolaylaştıran Türkçe SEO rehberi + meta alanları + 4 özgün SSS üret.
 KURALLAR:
-- Açılış cümlesi doğrudan "${svc.name}" hesabını kişisel telefon numarası paylaşmadan doğrulamanın sağladığı gizlilik/iş avantajıyla başlasın. Kalıp şablon cümleler YASAK.
-- Hangi ülke kodlarının (+44 İngiltere, +31 Hollanda, +49 Almanya, +1 ABD vb.) ${svc.name} doğrulamasında daha hızlı kod aldığını, kod gelmezse 3 dakika sonra tek tıkla otomatik bakiye iadesi yapıldığını anlat.
+- Açılış cümlesi doğrudan "${displayName}" hesabını kişisel telefon numarası paylaşmadan doğrulamanın sağladığı gizlilik/iş avantajıyla başlasın. Kalıp şablon cümleler YASAK.
+- Hangi ülke kodlarının (+44 İngiltere, +31 Hollanda, +49 Almanya, +1 ABD vb.) ${displayName} doğrulamasında daha hızlı kod aldığını, kod gelmezse 3 dakika sonra tek tıkla otomatik bakiye iadesi yapıldığını anlat.
 - Yapı: 2 adet <h2> alt başlığı, 1 kısa HTML <table> veya <ul> kontrol listesi. HTML niteliklerinde tek tırnak kullan; gövdede <h1> kullanma.
 - Toptan tedarikçi adı (5sim, herosms, sms-activate vb.), proxy satışı veya yasa dışı ifadeler KESİNLİKLE YASAK.
 - metaTitle: 48-60 karakter; metaDescription: 130-156 karakter; 4 adet özgün SSS (faqJson).${feedback}
@@ -1544,15 +1546,15 @@ JSON: {"metaTitle":"...","metaDescription":"...","seoDescription":"<h2>...</h2><
         continue;
       }
       const meta = validateMeta(
-        parsed.metaTitle || `${svc.name} SMS Onay & Sanal Numara Al | ${brandName}`,
+        parsed.metaTitle || `${displayName} SMS Onay & Sanal Numara Al | ${brandName}`,
         parsed.metaDescription ||
-          `${svc.name} SMS onay ve sanal numara hizmeti: 150+ ülke operatörü, saniyeler içinde anlık doğrulama kodu ve kod gelmezse otomatik bakiye iadesi ${brandName}'de.`
+          `${displayName} SMS onay ve sanal numara hizmeti: 150+ ülke operatörü, saniyeler içinde anlık doğrulama kodu ve kod gelmezse otomatik bakiye iadesi ${brandName}'de.`
       );
       accepted = {
-        metaTitle: meta.ok ? meta.title : `${svc.name} SMS Onay & Sanal Numara | ${brandName}`.slice(0, 62),
+        metaTitle: meta.ok ? meta.title : `${displayName} SMS Onay & Sanal Numara | ${brandName}`.slice(0, 62),
         metaDescription: meta.ok
           ? meta.description
-          : `${svc.name} hesabı için güvenilir sanal numara alın. 150+ ülke seçeneği, anlık SMS doğrulama kodu teslimatı ve kod gelmezse otomatik bakiye iadesi.`.slice(0, 158),
+          : `${displayName} hesabı için güvenilir sanal numara alın. 150+ ülke seçeneği, anlık SMS doğrulama kodu teslimatı ve kod gelmezse otomatik bakiye iadesi.`.slice(0, 158),
         html,
         faq: Array.isArray(parsed.faqJson) ? parsed.faqJson : [],
         model: aiRes.modelUsed,
@@ -1581,7 +1583,7 @@ JSON: {"metaTitle":"...","metaDescription":"...","seoDescription":"<h2>...</h2><
         targetEntityId: svc.id,
         targetUrl: `/${seoSlug}`,
         providerModel: accepted.model,
-        rationale: `${svc.name} servis sayfası özgün SEO rehberi, meta alanları ve FAQPage şeması ile zenginleştirildi.`,
+        rationale: `${displayName} servis sayfası özgün SEO rehberi, meta alanları ve FAQPage şeması ile zenginleştirildi.`,
         beforeJson: {
           metaTitle: svc.metaTitle,
           metaDescription: svc.metaDescription,
@@ -1596,7 +1598,7 @@ JSON: {"metaTitle":"...","metaDescription":"...","seoDescription":"<h2>...</h2><
       entityType: "SERVICE",
       entityId: svc.id,
       url: `/${seoSlug}`,
-      title: `${svc.name} SMS Onay & Sanal Numara`,
+      title: `${displayName} SMS Onay & Sanal Numara`,
       bodyText: `${accepted.metaDescription} ${plainText(accepted.html).slice(0, 500)}`,
     });
     await submitUrlsToIndexNow([`/${seoSlug}`]).catch(() => {});

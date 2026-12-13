@@ -43,6 +43,7 @@ export async function GET(
     const staticPages = [
       { path: "/", priority: "1.0", changefreq: "daily" },
       { path: "/services", priority: "0.9", changefreq: "daily" },
+      { path: "/koleksiyon", priority: "0.85", changefreq: "weekly" },
       { path: "/numara-kiralama", priority: "0.9", changefreq: "daily" },
       { path: "/blog", priority: "0.9", changefreq: "daily" },
       { path: "/api-docs", priority: "0.8", changefreq: "weekly" },
@@ -72,7 +73,7 @@ export async function GET(
       .findMany({
         where: { isActive: true },
         orderBy: [{ sortOrder: "asc" }],
-        take: 350,
+        take: 3000,
         select: { providerCode: true, slug: true, updatedAt: true, seoDescription: true },
       })
       .catch(() => []);

@@ -57,39 +57,49 @@ export default async function AdminServiceDetailPage({
   const exchangeRate = await ECCEngine.getUsdToTryRate();
   const globalMargin = await ECCEngine.getGlobalMargin();
 
-  // 4. Fetch live prices from both providers in parallel
-  let rawPrices5sim: any = {};
-  let rawPricesHerosms: any = {};
+  // 4. Fetch live prices (reuse global cache if fresh within 5 min, and respect auth circuit breaker)
+  const g = globalThis as any;
+  const now = Date.now();
+  const cacheFresh = g.cachedRawPrices && now - (g.lastFetchTime || 0) < 5 * 60 * 1000;
+  let rawPrices5sim: any = cacheFresh ? g.cachedRawPrices.fiveSim || {} : {};
+  let rawPricesHerosms: any = cacheFresh ? g.cachedRawPrices.heroSms || {} : {};
 
-  const fetchPromises: Promise<any>[] = [];
+  if (!cacheFresh) {
+    const fetchPromises: Promise<any>[] = [];
+    const cooldownMap: Map<string, number> | undefined = g.providerAuthCooldownUntil;
 
-  if (fiveSimDb) {
-    fetchPromises.push(
-      (async () => {
-        try {
-          const fiveSim = new FiveSimProvider(fiveSimDb.apiKey);
-          rawPrices5sim = await fiveSim.getPrices();
-        } catch (error) {
-          console.error('Failed to fetch 5sim prices for details:', error);
-        }
-      })()
-    );
+    if (fiveSimDb && (!cooldownMap || (cooldownMap.get('5sim') || 0) <= now)) {
+      fetchPromises.push(
+        (async () => {
+          try {
+            const fiveSim = new FiveSimProvider(fiveSimDb.apiKey);
+            rawPrices5sim = await fiveSim.getPrices();
+          } catch (error) {
+            console.error('Failed to fetch 5sim prices for details:', error);
+          }
+        })()
+      );
+    }
+
+    if (heroSmsDb && (!cooldownMap || (cooldownMap.get('herosms') || 0) <= now)) {
+      fetchPromises.push(
+        (async () => {
+          try {
+            const heroSms = new HeroSmsProvider(heroSmsDb.apiKey);
+            rawPricesHerosms = await heroSms.getPrices();
+          } catch (error: any) {
+            const msg = error?.message || String(error);
+            if (/BAD_KEY|Unauthorized/i.test(msg)) {
+              if (!g.providerAuthCooldownUntil) g.providerAuthCooldownUntil = new Map();
+              g.providerAuthCooldownUntil.set('herosms', now + 10 * 60 * 1000);
+            }
+          }
+        })()
+      );
+    }
+
+    await Promise.all(fetchPromises);
   }
-
-  if (heroSmsDb) {
-    fetchPromises.push(
-      (async () => {
-        try {
-          const heroSms = new HeroSmsProvider(heroSmsDb.apiKey);
-          rawPricesHerosms = await heroSms.getPrices();
-        } catch (error) {
-          console.error('Failed to fetch HeroSMS prices for details:', error);
-        }
-      })()
-    );
-  }
-
-  await Promise.all(fetchPromises);
 
   // 5. Compile stats per country and provider
   const countryPricingList: any[] = [];

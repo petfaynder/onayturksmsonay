@@ -26,13 +26,13 @@ export async function sendSmsNotification(
   serviceCode: string
 ) {
   const msg = `
-<b>SMSAL - SMS Alindi!</b>
+<b>OnayTR - SMS Alindi!</b>
 
 Servis: <b>${serviceCode.toUpperCase()}</b>
 Numara: <code>${phoneNumber}</code>
 Kod: <b>${smsCode}</b>
 
-<i>Bu bildirim SMSAL tarafindan gonderildi.</i>
+<i>Bu bildirim OnayTR tarafindan gonderildi.</i>
   `.trim();
   return sendTelegramMessage(botToken, chatId, msg);
 }
@@ -43,7 +43,7 @@ export async function sendBalanceNotification(
   balance: number
 ) {
   const msg = `
-<b>SMSAL - Bakiye Bilgisi</b>
+<b>OnayTR - Bakiye Bilgisi</b>
 
 Mevcut Bakiyeniz: <b>${balance.toFixed(2)} TL</b>
 

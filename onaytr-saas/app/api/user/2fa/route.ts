@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
   const { token } = await req.json();
 
   const totp = new OTPAuth.TOTP({
-    issuer: "SMSAL",
+    issuer: "OnayTR",
     label: user.email,
     algorithm: "SHA1",
     digits: 6,
@@ -80,7 +80,7 @@ export async function DELETE(req: NextRequest) {
   const { token } = await req.json();
   if (user.twoFAEnabled && user.twoFASecret) {
     const totp = new OTPAuth.TOTP({
-      issuer: "SMSAL",
+      issuer: "OnayTR",
       label: user.email,
       algorithm: "SHA1",
       digits: 6,

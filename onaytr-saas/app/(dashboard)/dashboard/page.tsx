@@ -637,10 +637,10 @@ export default function Dashboard() {
                             </div>
                             <p className={`text-[9px] font-bold text-center py-1 px-2 rounded-lg border leading-relaxed ${d('text-slate-400 bg-slate-50/50 border-slate-100/50', 'text-[#8B949E] bg-[#0D1117]/50 border-[#30363D]')}`}>
                               ✨ {language === 'tr' 
-                                ? "Bu özellik sadece SMSAL'de mevcuttur! Satın aldığınız numara online kaldığı sürece (20 dk) ek ücret ödemeden dilediğiniz kadar tekrar kod talep edebilirsiniz."
+                                ? "Bu özellik sadece OnayTR'de mevcuttur! Satın aldığınız numara online kaldığı sürece (20 dk) ek ücret ödemeden dilediğiniz kadar tekrar kod talep edebilirsiniz."
                                 : language === 'az'
-                                ? "Bu xüsusiyyət yalnız SMSAL-də mövcuddur! Satın aldığınız nömrə onlayn qaldığı müddətdə (20 dəq) əlavə ödəniş etmədən istədiyiniz qədər təkrar kod tələb edə bilərsiniz."
-                                : "This feature is exclusive to SMSAL! As long as your purchased number remains online (20 min), you can request new codes as many times as you like at no extra charge."
+                                ? "Bu xüsusiyyət yalnız OnayTR-də mövcuddur! Satın aldığınız nömrə onlayn qaldığı müddətdə (20 dəq) əlavə ödəniş etmədən istədiyiniz qədər təkrar kod tələb edə bilərsiniz."
+                                : "This feature is exclusive to OnayTR! As long as your purchased number remains online (20 min), you can request new codes as many times as you like at no extra charge."
                               }
                             </p>
                           </div>

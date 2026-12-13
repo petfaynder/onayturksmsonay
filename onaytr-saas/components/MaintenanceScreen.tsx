@@ -41,7 +41,7 @@ export default function MaintenanceScreen({ message }: { message: string }) {
 
         {/* Footer Brand Info */}
         <div className="pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/40 font-bold">
-          <span>&copy; {new Date().getFullYear()} SMSAL. Tüm hakları saklıdır.</span>
+          <span>&copy; {new Date().getFullYear()} OnayTR. Tüm hakları saklıdır.</span>
           <span className="font-mono text-[10px] tracking-widest text-[#4648d4]">v2.5 // MAINTENANCE</span>
         </div>
       </div>

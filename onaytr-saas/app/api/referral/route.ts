@@ -43,7 +43,7 @@ export async function GET() {
     }
 
     const totalEarnings = user.referralEarnings.reduce((s, e) => s + e.amount, 0);
-    const siteUrl = process.env.NEXTAUTH_URL ?? "https://smsal.com";
+    const siteUrl = process.env.NEXTAUTH_URL ?? "https://onaytr.com";
 
     return NextResponse.json({
       referralCode: user.referralCode,

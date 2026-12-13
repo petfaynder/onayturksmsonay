@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     const testPayload = {
       event: "webhook_test",
       timestamp: new Date().toISOString(),
-      message: "Bu SMSAL tarafından gönderilen bir test webhook mesajıdır.",
+      message: "Bu OnayTR tarafından gönderilen bir test webhook mesajıdır.",
       testData: {
         orderId: "test_order_id_12345",
         phoneNumber: "+905551234567",
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "User-Agent": "SMSAL-Webhook-Tester/1.0"
+        "User-Agent": "OnayTR-Webhook-Tester/1.0"
       },
       body: JSON.stringify(testPayload),
       signal: controller.signal

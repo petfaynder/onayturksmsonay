@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
-import { PlusCircle, Sparkles, Wand2, ArrowRightLeft, Trash2, Power } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { PlusCircle, Sparkles, Wand2, ArrowRightLeft, Trash2, Power, Edit3, X } from "lucide-react";
 import { RichTextEditor } from "./RichTextEditor";
 
 const inputCls =
   "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
 const labelCls = "mb-1.5 block text-xs font-semibold text-slate-700";
+
+const DEFAULT_HTML =
+  "<p><strong>Kısa Uzman Yanıtı:</strong> Rehber yazınızı buraya yazın veya sağ üstteki AI butonuyla tam otonom taslak üretin. Araç çubuğundaki <strong>Servis Kartı Göm</strong> butonuyla metin içine canlı [service:whatsapp] dönüşüm kartı ekleyebilirsiniz.</p><h2>Adım Adım Doğrulama Rehberi</h2><p>...</p>";
 
 export function BlogStudioClient({
   categories,
@@ -15,19 +18,72 @@ export function BlogStudioClient({
   categories: Array<{ id: string; name: string }>;
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const editIdParam = searchParams.get("edit");
+
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [metaTitle, setMetaTitle] = useState("");
+  const [metaDescription, setMetaDescription] = useState("");
   const [blogCategoryId, setBlogCategoryId] = useState(categories[0]?.id || "");
   const [focusKeyword, setFocusKeyword] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const [coverImageUrl, setCoverImageUrl] = useState("");
-  const [contentHtml, setContentHtml] = useState(
-    "<p><strong>Kısa Uzman Yanıtı:</strong> Rehber yazınızı buraya yazın veya sağ üstteki AI butonuyla tam otonom taslak üretin. Araç çubuğundaki <strong>Servis Kartı Göm</strong> butonuyla metin içine canlı [service:whatsapp] dönüşüm kartı ekleyebilirsiniz.</p><h2>Adım Adım Doğrulama Rehberi</h2><p>...</p>"
-  );
+  const [contentHtml, setContentHtml] = useState(DEFAULT_HTML);
   const [embeddedServices, setEmbeddedServices] = useState("whatsapp");
   const [isPillarPage, setIsPillarPage] = useState(false);
   const [saving, setSaving] = useState(false);
   const [drafting, setDrafting] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!editIdParam) return;
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch(`/api/admin/blog/${editIdParam}`, { cache: "no-store" });
+        const json = await res.json();
+        if (!res.ok || !json.post || !active) return;
+        const p = json.post;
+        setEditingId(p.id);
+        setTitle(p.title || "");
+        setSlug(p.slug || "");
+        setMetaTitle(p.metaTitle || "");
+        setMetaDescription(p.metaDescription || "");
+        setBlogCategoryId(p.blogCategoryId || categories[0]?.id || "");
+        setFocusKeyword(p.focusKeyword || "");
+        setExcerpt(p.excerpt || "");
+        setCoverImageUrl(p.coverImageUrl || "");
+        setContentHtml(p.contentHtml || DEFAULT_HTML);
+        const emb = Array.isArray(p.embeddedServicesJson) ? p.embeddedServicesJson.join(", ") : p.relatedServiceCode || "whatsapp";
+        setEmbeddedServices(emb);
+        setIsPillarPage(Boolean(p.isPillarPage));
+        setMsg({ ok: true, text: `"${p.title}" düzenleme modunda yüklendi.` });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch {
+        // ignore
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [editIdParam, categories]);
+
+  function resetForm() {
+    setEditingId(null);
+    setTitle("");
+    setSlug("");
+    setMetaTitle("");
+    setMetaDescription("");
+    setFocusKeyword("");
+    setExcerpt("");
+    setCoverImageUrl("");
+    setContentHtml(DEFAULT_HTML);
+    setEmbeddedServices("whatsapp");
+    setIsPillarPage(false);
+    router.replace("/admin/seo-blog");
+  }
 
   async function handleAiDraft() {
     if (!focusKeyword.trim()) {
@@ -46,11 +102,13 @@ export function BlogStudioClient({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Taslak üretilemedi.");
       setTitle(data.draft.title || "");
+      setMetaTitle(data.draft.metaTitle || "");
+      setMetaDescription(data.draft.metaDescription || "");
       setExcerpt(data.draft.excerpt || "");
       setContentHtml(data.draft.contentHtml || "");
       setMsg({
         ok: true,
-        text: `SEO taslağı oluşturuldu (${data.modelUsed})! Görsel editörde inceleyip yayınlayabilirsiniz.`,
+        text: `SEO taslağı oluşturuldu (${data.modelUsed})! Görsel editörde inceleyip kaydedebilirsiniz.`,
       });
     } catch (err) {
       setMsg({ ok: false, text: err instanceof Error ? err.message : "AI taslak hatası." });
@@ -59,36 +117,67 @@ export function BlogStudioClient({
     }
   }
 
-  async function handleCreate(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     setMsg(null);
     try {
-      const res = await fetch("/api/admin/blog", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          blogCategoryId,
-          coverImageUrl: coverImageUrl.trim() || undefined,
-          focusKeyword,
-          excerpt,
-          contentHtml,
-          embeddedServices,
-          isPillarPage,
-          publishNow: true,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Hata");
-      setMsg({
-        ok: true,
-        text: `Yazı yayınlandı ve IndexNow + Sitemap'e bildirildi: /blog/${data.post.slug} (SEO Skoru: ${data.post.seoScore}/100)`,
-      });
-      setTitle("");
-      setExcerpt("");
-      setCoverImageUrl("");
-      router.refresh();
+      if (editingId) {
+        const res = await fetch(`/api/admin/blog/${editingId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            slug: slug.trim() || undefined,
+            metaTitle: metaTitle.trim(),
+            metaDescription: metaDescription.trim(),
+            blogCategoryId,
+            coverImageUrl: coverImageUrl.trim(),
+            focusKeyword,
+            excerpt,
+            contentHtml,
+            embeddedServices,
+            isPillarPage,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Güncelleme hatası");
+        setMsg({
+          ok: true,
+          text: `Değişiklikler kaydedildi: /blog/${data.post.slug}`,
+        });
+        router.refresh();
+      } else {
+        const res = await fetch("/api/admin/blog", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            metaTitle: metaTitle.trim() || undefined,
+            metaDescription: metaDescription.trim() || undefined,
+            blogCategoryId,
+            coverImageUrl: coverImageUrl.trim() || undefined,
+            focusKeyword,
+            excerpt,
+            contentHtml,
+            embeddedServices,
+            isPillarPage,
+            publishNow: true,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Hata");
+        setMsg({
+          ok: true,
+          text: `Yazı yayınlandı ve IndexNow + Sitemap'e bildirildi: /blog/${data.post.slug} (SEO Skoru: ${data.post.seoScore}/100)`,
+        });
+        setTitle("");
+        setMetaTitle("");
+        setMetaDescription("");
+        setExcerpt("");
+        setCoverImageUrl("");
+        router.refresh();
+      }
     } catch (err) {
       setMsg({ ok: false, text: err instanceof Error ? err.message : "Kayıt hatası." });
     } finally {
@@ -98,23 +187,35 @@ export function BlogStudioClient({
 
   return (
     <form
-      onSubmit={handleCreate}
+      onSubmit={handleSubmit}
       className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-          <PlusCircle className="h-4 w-4 text-indigo-600" />
-          <span>Yeni Servis Entegreli SEO Blog Yazısı Yayınla</span>
+          {editingId ? <Edit3 className="h-4 w-4 text-amber-600" /> : <PlusCircle className="h-4 w-4 text-indigo-600" />}
+          <span>{editingId ? "Mevcut SEO Rehber Yazısını Düzenle" : "Yeni Servis Entegreli SEO Blog Yazısı Yayınla"}</span>
         </h2>
-        <button
-          type="button"
-          disabled={drafting}
-          onClick={handleAiDraft}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
-        >
-          <Wand2 className="h-3.5 w-3.5" />
-          <span>{drafting ? "LiteLLM AI Taslak Üretiyor..." : "AI ile 900+ Kelime SEO Taslak Üret"}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {editingId && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <X className="h-3.5 w-3.5" />
+              <span>Yeni Yazı Moduna Dön</span>
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={drafting}
+            onClick={handleAiDraft}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+          >
+            <Wand2 className="h-3.5 w-3.5" />
+            <span>{drafting ? "LiteLLM AI Taslak Üretiyor..." : "AI ile 900+ Kelime SEO Taslak Üret"}</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -142,7 +243,7 @@ export function BlogStudioClient({
           </select>
         </div>
 
-        <div className="sm:col-span-2">
+        <div className={editingId ? "sm:col-span-1" : "sm:col-span-2"}>
           <label className={labelCls}>Yazı Başlığı (H1)</label>
           <input
             required
@@ -153,8 +254,40 @@ export function BlogStudioClient({
           />
         </div>
 
+        {editingId && (
+          <div>
+            <label className={labelCls}>URL Slug (/blog/...)</label>
+            <input
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              placeholder="whatsapp-business-sanal-numara"
+              className={`${inputCls} font-mono text-xs`}
+            />
+          </div>
+        )}
+
+        <div>
+          <label className={labelCls}>Google Meta Title (Opsiyonel — 48-60 kr)</label>
+          <input
+            value={metaTitle}
+            onChange={(e) => setMetaTitle(e.target.value)}
+            placeholder="Boş bırakılırsa H1 başlığı kullanılır"
+            className={inputCls}
+          />
+        </div>
+
+        <div>
+          <label className={labelCls}>Google Meta Description (Opsiyonel — 130-156 kr)</label>
+          <input
+            value={metaDescription}
+            onChange={(e) => setMetaDescription(e.target.value)}
+            placeholder="Boş bırakılırsa özet metin kullanılır"
+            className={inputCls}
+          />
+        </div>
+
         <div className="sm:col-span-2">
-          <label className={labelCls}>Kısa Özet &amp; Google Meta Description</label>
+          <label className={labelCls}>Kısa Özet (Kart &amp; Giriş Özeti)</label>
           <input
             required
             value={excerpt}
@@ -220,7 +353,13 @@ export function BlogStudioClient({
           className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
         >
           <Sparkles className="h-4 w-4" />
-          <span>{saving ? "Yayınlanıyor..." : "Yazıyı Yayınla & Sitemap'e Ekle"}</span>
+          <span>
+            {saving
+              ? "Kaydediliyor..."
+              : editingId
+                ? "Değişiklikleri Kaydet & Güncelle"
+                : "Yazıyı Yayınla & Sitemap'e Ekle"}
+          </span>
         </button>
       </div>
     </form>
@@ -252,6 +391,15 @@ export function BlogRowActions({ id, status }: { id: string; status: string }) {
 
   return (
     <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => router.push(`/admin/seo-blog?edit=${id}`)}
+        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+      >
+        <Edit3 className="h-3.5 w-3.5" />
+        <span>Düzenle</span>
+      </button>
       <button
         type="button"
         disabled={busy}

@@ -403,10 +403,10 @@ export function SeoControlCenterClient() {
 
   // Form states
   const [newKw, setNewKw] = useState("");
-  const [newKwCluster, setNewKwCluster] = useState("vibratorler");
+  const [newKwCluster, setNewKwCluster] = useState("whatsapp");
   const [newKwTrack, setNewKwTrack] = useState("CATALOG_DRIVEN");
   const [newCompDomain, setNewCompDomain] = useState("");
-  const [newCompLabel, setNewCompLabel] = useState("Büyük Niş Rakip");
+  const [newCompLabel, setNewCompLabel] = useState("SMS Onay Rakibi");
   const [kwSortBy, setKwSortBy] = useState<
     "monthlySearchVolume" | "opportunityScore" | "currentPosition" | "traffic" | "createdAt"
   >("monthlySearchVolume");
@@ -415,7 +415,7 @@ export function SeoControlCenterClient() {
   const [reportDays, setReportDays] = useState(30);
   const [prPlatform, setPrPlatform] = useState<"R10" | "MEDIUM" | "SUBSTACK" | "WHITEPRESS" | "COLLABORATOR">("R10");
   const [blSourceUrl, setBlSourceUrl] = useState("");
-  const [blTargetUrl, setBlTargetUrl] = useState("https://onaytrk-sms-onay-onayturk-t1rwl8-370765-169-58-50-200.sslip.io");
+  const [blTargetUrl, setBlTargetUrl] = useState("");
   const [blPlatform, setBlPlatform] = useState("R10");
   const [oppOpen, setOppOpen] = useState<string | null>(null);
   const [oppFilter, setOppFilter] = useState<"ACTIVE" | "ALL">("ACTIVE");
@@ -1394,66 +1394,44 @@ export function SeoControlCenterClient() {
               </p>
             )}
 
-            {/* Admin Şalterli & Oranı Ayarlanabilir Gizli Yorum Teşvik Kuponu */}
+            {/* Hızlı Servis & Programatik Koleksiyon SEO Zenginleştirici */}
             <div className="mt-4 rounded-xl border border-[#E9D7FE] bg-[#F9F5FF] p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold text-[#53389E]">⭐⭐⭐⭐⭐ Yorum Teşvik Kuponu (Google Yıldız Çarkı)</p>
-                  <p className="text-[11px] text-[#6941C6]">
-                    Anonim yorum bırakan müşteriye otomatik tanımlanacak kupon şalteri ve yüzdesi
-                  </p>
-                </div>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#53389E]">
-                  <input
-                    type="checkbox"
-                    checked={reviewForm.enabled}
-                    onChange={(e) => setReviewForm((p) => ({ ...p, enabled: e.target.checked }))}
-                    className="h-4 w-4 accent-[#6941C6]"
-                  />
-                  <span>{reviewForm.enabled ? "AÇIK" : "KAPALI"}</span>
-                </label>
+              <div>
+                <p className="text-xs font-bold text-[#53389E]">⚡ Hızlı Servis &amp; Koleksiyon Vitrin Zenginleştirici</p>
+                <p className="text-[11px] text-[#6941C6]">
+                  Gece vardiyasını beklemeden öncelikli servis sayfalarına özgün AI SEO rehberi yazdırın veya /koleksiyon vitrinlerini üretin.
+                </p>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="text-xs text-[#344054]">
-                  İndirim Oranı (%):
-                  <input
-                    type="number"
-                    min={1}
-                    max={50}
-                    value={reviewForm.discountPercent}
-                    onChange={(e) =>
-                      setReviewForm((p) => ({ ...p, discountPercent: Number(e.target.value || 10) }))
-                    }
-                    className="ml-2 w-20 rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1 text-xs font-bold"
-                  />
-                </label>
-                <label className="text-xs text-[#344054]">
-                  Geçerlilik (Gün):
-                  <input
-                    type="number"
-                    min={3}
-                    max={180}
-                    value={reviewForm.validDays}
-                    onChange={(e) =>
-                      setReviewForm((p) => ({ ...p, validDays: Number(e.target.value || 30) }))
-                    }
-                    className="ml-2 w-20 rounded-lg border border-[#D0D5DD] bg-white px-2.5 py-1 text-xs font-bold"
-                  />
-                </label>
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={busy !== null}
                   onClick={() =>
                     runAction(
-                      "save_config",
-                      { config: cfgForm, reviewReward: reviewForm },
-                      `Yorum ödül kuponu kaydedildi (${reviewForm.enabled ? `%${reviewForm.discountPercent} Aktif` : "Kapalı"}).`
+                      "enrich_services_now",
+                      { limit: 6 },
+                      "6 öncelikli servis sayfası özgün AI SEO rehberi, meta ve FAQPage şeması ile zenginleştirildi."
                     )
                   }
-                  className="ml-auto inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#6941C6] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#53389E]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#6941C6] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#53389E] disabled:opacity-50"
                 >
-                  <Save className="h-3.5 w-3.5" />
-                  <span>Kaydet</span>
+                  {busy === "enrich_services_now" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                  <span>6 Servis Sayfasını Zenginleştir (AI)</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={busy !== null}
+                  onClick={() =>
+                    runAction(
+                      "seed_collections_now",
+                      { maxToCreate: 4 },
+                      "Programatik /koleksiyon vitrin sayfaları oluşturuldu ve Sitemap'e eklendi."
+                    )
+                  }
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#344054] hover:bg-[#F9FAFB] disabled:opacity-50"
+                >
+                  {busy === "seed_collections_now" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Layers className="h-3.5 w-3.5 text-[#6941C6]" />}
+                  <span>Koleksiyon Vitrinlerini Üret</span>
                 </button>
               </div>
             </div>
@@ -1674,7 +1652,7 @@ export function SeoControlCenterClient() {
                 <input
                   value={newKw}
                   onChange={(e) => setNewKw(e.target.value)}
-                  placeholder="Örn: sessiz su geçirmez vibratör"
+                  placeholder="Örn: whatsapp business sanal numara alma"
                   className="mt-1 w-64 rounded-lg border border-[#D0D5DD] px-3 py-1.5 text-xs"
                 />
               </div>
@@ -2732,7 +2710,7 @@ export function SeoControlCenterClient() {
                   value={ruleContent}
                   onChange={(e) => setRuleContent(e.target.value)}
                   rows={2}
-                  placeholder="33 modelin tamamına otomatik enjekte edilecek kural açıklaması..."
+                  placeholder="Bağlı yapay zeka modellerinin tamamına otomatik enjekte edilecek kural açıklaması..."
                   className="sm:col-span-3 rounded-lg border border-[#D0D5DD] px-3 py-2 text-xs"
                 />
                 <button

@@ -13,7 +13,7 @@ export default function KvkkPage() {
     sections: [
       {
         title: "1. Veri Sorumlusu",
-        body: "6698 sayılı Kişisel Verilerin Korunması Kanunu ('KVKK') uyarınca, İngiltere'de kayıtlı olan Webmetri Digital Solutions Ltd (SMSAL) olarak kişisel verilerinizin güvenliğine büyük önem veriyoruz. Firmamız, platformumuz (smsal.com) üzerinden gerçekleştirdiğiniz işlemler ve sunduğunuz veriler kapsamında 'Veri Sorumlusu' sıfatıyla hareket etmektedir."
+        body: "6698 sayılı Kişisel Verilerin Korunması Kanunu ('KVKK') uyarınca, İngiltere'de kayıtlı olan Webmetri Digital Solutions Ltd (OnayTR) olarak kişisel verilerinizin güvenliğine büyük önem veriyoruz. Firmamız, platformumuz (onaytr.com) üzerinden gerçekleştirdiğiniz işlemler ve sunduğunuz veriler kapsamında 'Veri Sorumlusu' sıfatıyla hareket etmektedir."
       },
       {
         title: "2. İşlenen Kişisel Verileriniz ve Toplama Amacı",
@@ -29,7 +29,7 @@ export default function KvkkPage() {
       },
       {
         title: "5. Veri Sahibinin Hakları ve Başvuru",
-        body: "KVKK'nın 11. maddesi uyarınca SMSAL'ye başvurarak; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme, işlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme, verilerinizin silinmesini veya yok edilmesini isteme haklarına sahipsiniz. Haklarınızı kullanmak için sitemizdeki destek talebi panelini kullanabilir veya doğrudan destek@smsal.com / info@smsal.com e-posta adresleri üzerinden bizimle iletişime geçebilirsiniz."
+        body: "KVKK'nın 11. maddesi uyarınca OnayTR'ye başvurarak; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme, işlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme, verilerinizin silinmesini veya yok edilmesini isteme haklarına sahipsiniz. Haklarınızı kullanmak için sitemizdeki destek talebi panelini kullanabilir veya doğrudan destek@onaytr.com / info@onaytr.com e-posta adresleri üzerinden bizimle iletişime geçebilirsiniz."
       }
     ]
   };
@@ -41,7 +41,7 @@ export default function KvkkPage() {
     sections: [
       {
         title: "1. Data Controller",
-        body: "Pursuant to the Law on Protection of Personal Data (KVKK) and GDPR, Webmetri Digital Solutions Ltd (SMSAL), registered in the United Kingdom, acts as the 'Data Controller' for the personal data obtained during your use of our platform (smsal.com). We attach the utmost importance to the security of your personal data."
+        body: "Pursuant to the Law on Protection of Personal Data (KVKK) and GDPR, Webmetri Digital Solutions Ltd (OnayTR), registered in the United Kingdom, acts as the 'Data Controller' for the personal data obtained during your use of our platform (onaytr.com). We attach the utmost importance to the security of your personal data."
       },
       {
         title: "2. Processed Data and Purpose",
@@ -57,7 +57,7 @@ export default function KvkkPage() {
       },
       {
         title: "5. Rights of the Data Subject",
-        body: "Under data protection regulations, you have the right to apply to SMSAL to learn whether your personal data is processed, request information if processed, learn the purpose of processing, and request the deletion or destruction of your data. To exercise your rights, you can open a support ticket on the dashboard or email us directly at destek@smsal.com or info@smsal.com."
+        body: "Under data protection regulations, you have the right to apply to OnayTR to learn whether your personal data is processed, request information if processed, learn the purpose of processing, and request the deletion or destruction of your data. To exercise your rights, you can open a support ticket on the dashboard or email us directly at destek@onaytr.com or info@onaytr.com."
       }
     ]
   };
@@ -69,7 +69,7 @@ export default function KvkkPage() {
     sections: [
       {
         title: "1. Məlumat Məsul Şəxs",
-        body: "Fərdi Məlumatların Qorunması Qanunu (KVKK) və GDPR-a əsasən, Böyük Britaniyada qeydiyyatdan keçmiş Webmetri Digital Solutions Ltd (SMSAL) platformamız (smsal.com) üzərindən əldə edilən fərdi məlumatlarınızın təhlükəsizliyinə böyük önəm verir. Firmamız 'Məlumat Məsul Şəxs' statusunda çıxış edir."
+        body: "Fərdi Məlumatların Qorunması Qanunu (KVKK) və GDPR-a əsasən, Böyük Britaniyada qeydiyyatdan keçmiş Webmetri Digital Solutions Ltd (OnayTR) platformamız (onaytr.com) üzərindən əldə edilən fərdi məlumatlarınızın təhlükəsizliyinə böyük önəm verir. Firmamız 'Məlumat Məsul Şəxs' statusunda çıxış edir."
       },
       {
         title: "2. Emal Olunan Fərdi Məlumatlar və Məqsəd",
@@ -85,7 +85,7 @@ export default function KvkkPage() {
       },
       {
         title: "5. Məlumat Sahibinin Hüquqları və Müraciət",
-        body: "Qanunvericiliyə əsasən, SMSAL-ə müraciət edərək fərdi məlumatlarınızın emal edilib-edilmədiyini öyrənmək, emal edilmişdirsə məlumat tələb etmək, məlumatlarınızın silinməsini və ya məhv edilməsini istəmək hüququnuz var. Hüquqlarınızı istifadə etmək üçün sitemizdəki dəstək panelindən istifadə edə bilərsiniz və ya bilavasitə destek@smsal.com / info@smsal.com e-poçt ünvanlarına yaza bilərsiniz."
+        body: "Qanunvericiliyə əsasən, OnayTR-ə müraciət edərək fərdi məlumatlarınızın emal edilib-edilmədiyini öyrənmək, emal edilmişdirsə məlumat tələb etmək, məlumatlarınızın silinməsini və ya məhv edilməsini istəmək hüququnuz var. Hüquqlarınızı istifadə etmək üçün sitemizdəki dəstək panelindən istifadə edə bilərsiniz və ya bilavasitə destek@onaytr.com / info@onaytr.com e-poçt ünvanlarına yaza bilərsiniz."
       }
     ]
   };

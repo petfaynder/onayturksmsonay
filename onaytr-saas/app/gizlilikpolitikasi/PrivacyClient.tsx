@@ -13,11 +13,11 @@ export default function PrivacyPage() {
     sections: [
       {
         title: "1. Veri Toplama ve İşleme",
-        body: "SMSAL platformunu kullanırken, hesabınızın güvenliğini sağlamak, sipariş süreçlerini yönetmek ve dolandırıcılığı önlemek adına aşağıdaki verileri topluyoruz: Hesabınızı oluştururken verdiğiniz e-posta adresi, giriş şifrenizin kriptolanmış tuzlu hash (salted hash) hali, sisteme giriş yaptığınız IP adresleri ve giriş logları, API üzerinden atılan isteklerin teknik logları. Ödeme süreçleri PayTR, Shopier veya Oxapay gibi lisanslı ve güvenli ödeme sağlayıcıları tarafından yürütülür; kredi/banka kartı bilgileriniz hiçbir şekilde bizim sunucularımızda saklanmaz veya işlenmez."
+        body: "OnayTR platformunu kullanırken, hesabınızın güvenliğini sağlamak, sipariş süreçlerini yönetmek ve dolandırıcılığı önlemek adına aşağıdaki verileri topluyoruz: Hesabınızı oluştururken verdiğiniz e-posta adresi, giriş şifrenizin kriptolanmış tuzlu hash (salted hash) hali, sisteme giriş yaptığınız IP adresleri ve giriş logları, API üzerinden atılan isteklerin teknik logları. Ödeme süreçleri PayTR, Shopier veya Oxapay gibi lisanslı ve güvenli ödeme sağlayıcıları tarafından yürütülür; kredi/banka kartı bilgileriniz hiçbir şekilde bizim sunucularımızda saklanmaz veya işlenmez."
       },
       {
         title: "2. SMS ve Sanal Numara Verilerinin Korunması",
-        body: "SMSAL, gizliliğinizi en üst düzeyde korumayı taahhüt eder. Satın aldığınız veya kiraladığınız numaralar ve bu numaralara gelen doğrulama SMS kodları geçicidir. Gelen SMS kodlarının içerikleri ve yönlendirilen sanal numara bilgiği, doğrulama işlemi başarıyla tamamlandığı anda veya 10-20 dakikalık zaman aşımı süresi dolduğunda veritabanımızdan kalıcı ve geri döndürülemez şekilde silinir. Bu veriler hiçbir log dosyasında veya yedekte tutulmaz."
+        body: "OnayTR, gizliliğinizi en üst düzeyde korumayı taahhüt eder. Satın aldığınız veya kiraladığınız numaralar ve bu numaralara gelen doğrulama SMS kodları geçicidir. Gelen SMS kodlarının içerikleri ve yönlendirilen sanal numara bilgiği, doğrulama işlemi başarıyla tamamlandığı anda veya 10-20 dakikalık zaman aşımı süresi dolduğunda veritabanımızdan kalıcı ve geri döndürülemez şekilde silinir. Bu veriler hiçbir log dosyasında veya yedekte tutulmaz."
       },
       {
         title: "3. Çerez (Cookie) Politikası",
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       },
       {
         title: "5. Üçüncü Şahıslarla Paylaşım",
-        body: "SMSAL, kullanıcılarının kişisel verilerini, e-posta adreslerini veya işlem geçmişlerini hiçbir koşulda reklam, pazarlama ya da ticari amaçlarla üçüncü şahıslara veya kurumlara satmaz, kiralamaz veya paylaşmaz. Verileriniz, yalnızca yasal mercilerden (mahkeme, savcılık vb.) gelen resmi ve yasal olarak zorunlu talepler doğrultusunda ilgili makamlarla paylaşılabilir."
+        body: "OnayTR, kullanıcılarının kişisel verilerini, e-posta adreslerini veya işlem geçmişlerini hiçbir koşulda reklam, pazarlama ya da ticari amaçlarla üçüncü şahıslara veya kurumlara satmaz, kiralamaz veya paylaşmaz. Verileriniz, yalnızca yasal mercilerden (mahkeme, savcılık vb.) gelen resmi ve yasal olarak zorunlu talepler doğrultusunda ilgili makamlarla paylaşılabilir."
       },
       {
         title: "6. Veri Saklama Süreleri ve Kullanıcı Hakları",
@@ -45,11 +45,11 @@ export default function PrivacyPage() {
     sections: [
       {
         title: "1. Data Collection and Processing",
-        body: "When using the SMSAL platform, we collect the following data to ensure account security, manage order processes, and prevent fraud: The email address provided during registration, encrypted salted hash of your login password, IP addresses and access logs, and technical logs of requests sent via API. Payment transactions are processed securely by licensed payment processors like PayTR, Shopier, or Oxapay; your credit/debit card information is never stored or processed on our servers."
+        body: "When using the OnayTR platform, we collect the following data to ensure account security, manage order processes, and prevent fraud: The email address provided during registration, encrypted salted hash of your login password, IP addresses and access logs, and technical logs of requests sent via API. Payment transactions are processed securely by licensed payment processors like PayTR, Shopier, or Oxapay; your credit/debit card information is never stored or processed on our servers."
       },
       {
         title: "2. Protection of SMS and Virtual Number Data",
-        body: "SMSAL is committed to protecting your privacy at the highest level. The virtual numbers purchased or rented and the verification SMS codes received on these numbers are temporary. The contents of incoming SMS codes and virtual number details are permanently and irreversibly deleted from our database as soon as the transaction is completed or upon the 10-20 minute timeout. This data is not stored in any log files or backups."
+        body: "OnayTR is committed to protecting your privacy at the highest level. The virtual numbers purchased or rented and the verification SMS codes received on these numbers are temporary. The contents of incoming SMS codes and virtual number details are permanently and irreversibly deleted from our database as soon as the transaction is completed or upon the 10-20 minute timeout. This data is not stored in any log files or backups."
       },
       {
         title: "3. Cookie Policy",
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
       },
       {
         title: "5. Sharing with Third Parties",
-        body: "SMSAL does not sell, rent, or share its users' personal data, email addresses, or transaction histories with third parties or advertising agencies under any circumstances. Your data may only be shared with relevant authorities pursuant to official and legally binding requests from judicial or governmental bodies (courts, prosecutors, etc.)."
+        body: "OnayTR does not sell, rent, or share its users' personal data, email addresses, or transaction histories with third parties or advertising agencies under any circumstances. Your data may only be shared with relevant authorities pursuant to official and legally binding requests from judicial or governmental bodies (courts, prosecutors, etc.)."
       },
       {
         title: "6. Data Retention and User Rights",
@@ -77,11 +77,11 @@ export default function PrivacyPage() {
     sections: [
       {
         title: "1. Məlumatların Toplanması və Emalı",
-        body: "SMSAL platformasından istifadə edərkən hesab təhlükəsizliyini təmin etmək, sifariş proseslərini idarə etmək və dələduzluğun qarşısını almaq üçün aşağıdakı məlumatları toplayırıq: Qeydiyyat zamanı təqdim etdiyiniz e-poçt ünvanı, şifrənizin kriptoqrafik duzlu hash (salted hash) forması, sistemə daxil olduğunuz IP ünvanları və giriş qeydləri (loglar), API üzərindən göndərilən sorğuların texniki logları. Ödəniş prosesləri PayTR, Shopier və ya Oxapay kimi lisenziyalı ödəniş sistemləri vasitəsilə həyata keçirilir; kart məlumatlarınız heç bir halda serverlərimizdə saxlanılmır."
+        body: "OnayTR platformasından istifadə edərkən hesab təhlükəsizliyini təmin etmək, sifariş proseslərini idarə etmək və dələduzluğun qarşısını almaq üçün aşağıdakı məlumatları toplayırıq: Qeydiyyat zamanı təqdim etdiyiniz e-poçt ünvanı, şifrənizin kriptoqrafik duzlu hash (salted hash) forması, sistemə daxil olduğunuz IP ünvanları və giriş qeydləri (loglar), API üzərindən göndərilən sorğuların texniki logları. Ödəniş prosesləri PayTR, Shopier və ya Oxapay kimi lisenziyalı ödəniş sistemləri vasitəsilə həyata keçirilir; kart məlumatlarınız heç bir halda serverlərimizdə saxlanılmır."
       },
       {
         title: "2. SMS və Virtual Nömrə Məlumatlarının Qorunması",
-        body: "SMSAL məxfiliyinizi ən yüksək səviyyədə qorumağı öhdəsinə götürür. Satın aldığınız və ya icarəyə götürdüyünüz nömrələr və onlara gələn SMS təsdiq kodları müvəqqətdir. Gələn SMS kodlarının məzmunu və nömrə məlumatları əməliyyat uğurla tamamlandıqda və ya 10-20 dəqiqəlik gözləmə müddəti bitdikdə verilənlər bazasından daimi olaraq silinir və heç bir log/yedək faylında saxlanılmır."
+        body: "OnayTR məxfiliyinizi ən yüksək səviyyədə qorumağı öhdəsinə götürür. Satın aldığınız və ya icarəyə götürdüyünüz nömrələr və onlara gələn SMS təsdiq kodları müvəqqətdir. Gələn SMS kodlarının məzmunu və nömrə məlumatları əməliyyat uğurla tamamlandıqda və ya 10-20 dəqiqəlik gözləmə müddəti bitdikdə verilənlər bazasından daimi olaraq silinir və heç bir log/yedək faylında saxlanılmır."
       },
       {
         title: "3. Çərəz (Cookie) Siyasəti",
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
       },
       {
         title: "5. Üçüncü Tərəflərlə Paylaşım",
-        body: "SMSAL istifadəçilərinin fərdi məlumatlarını, e-poçt ünvanlarını və ya əməliyyat tarixçələrini heç bir halda reklam və ya kommersiya məqsədilə üçüncü tərəflərə satmır, kirayə vermir və ya paylaşmır. Məlumatlarınız yalnız rəsmi hüquqi sorğular (məhkəmə, prokurorluq və s.) əsasında səlahiyyətli orqanlarla paylaşıla bilər."
+        body: "OnayTR istifadəçilərinin fərdi məlumatlarını, e-poçt ünvanlarını və ya əməliyyat tarixçələrini heç bir halda reklam və ya kommersiya məqsədilə üçüncü tərəflərə satmır, kirayə vermir və ya paylaşmır. Məlumatlarınız yalnız rəsmi hüquqi sorğular (məhkəmə, prokurorluq və s.) əsasında səlahiyyətli orqanlarla paylaşıla bilər."
       },
       {
         title: "6. Məlumatların Saxlanma Müddəti və İstifadəçi Hüquqları",

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import prisma from "@/lib/db";
 import { ensureInitialBlogsSeeded } from "@/lib/blog-service";
@@ -78,8 +78,10 @@ export default async function AdminSeoBlogPage() {
         </div>
       </div>
 
-      {/* Yeni Blog Yazısı Formu */}
-      <BlogStudioClient categories={blogCategories.map((c) => ({ id: c.id, name: c.name }))} />
+      {/* Yeni / Düzenleme Blog Yazısı Formu */}
+      <Suspense fallback={<div className="rounded-2xl border border-slate-200 bg-white p-6 text-xs text-slate-500">Editör yükleniyor...</div>}>
+        <BlogStudioClient categories={blogCategories.map((c) => ({ id: c.id, name: c.name }))} />
+      </Suspense>
 
       {/* Mevcut Blog Yazıları */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">

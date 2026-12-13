@@ -151,7 +151,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
     setBaseUrl(`${window.location.protocol}//${window.location.host}`);
   }, []);
 
-  const getBaseUrl = () => baseUrl || 'https://smsal.com';
+  const getBaseUrl = () => baseUrl || 'https://onaytr.com';
 
   const currentTokenPlaceholder = apiToken || "YOUR_API_TOKEN";
 

@@ -34,7 +34,7 @@ export default function DashboardLayout({
     return (
       <div className={`min-h-screen flex flex-col items-center justify-center ${isDark ? 'bg-[#0B121F] text-white' : 'bg-slate-50 text-slate-800'}`}>
         <Loader2 className="h-10 w-10 text-[#4648d4] animate-spin mb-4" />
-        <span className="text-sm font-bold tracking-widest uppercase">SMSAL</span>
+        <span className="text-sm font-bold tracking-widest uppercase">OnayTR</span>
       </div>
     );
   }

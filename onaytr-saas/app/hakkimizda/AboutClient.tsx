@@ -36,10 +36,10 @@ export default function AboutPage() {
           </h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium">
             {language === 'tr'
-              ? 'SMSAL, kullanıcıların dijital platformlarda kişisel bilgilerini koruyarak güvenle onay almalarını sağlayan yeni nesil bir telekomünikasyon altyapısıdır.'
+              ? 'OnayTR, kullanıcıların dijital platformlarda kişisel bilgilerini koruyarak güvenle onay almalarını sağlayan yeni nesil bir telekomünikasyon altyapısıdır.'
               : language === 'az'
-              ? 'SMSAL, istifadəçilərin rəqəmsal platformalarda şəxsi məlumatlarını qoruyaraq etibarlı şəkildə təsdiqləmə almalarını təmin edən yeni nəsil telekommunikasiya infrastrukturudur.'
-              : 'SMSAL is a next-generation telecommunication infrastructure that enables users to securely verify accounts on digital platforms while protecting personal data.'}
+              ? 'OnayTR, istifadəçilərin rəqəmsal platformalarda şəxsi məlumatlarını qoruyaraq etibarlı şəkildə təsdiqləmə almalarını təmin edən yeni nəsil telekommunikasiya infrastrukturudur.'
+              : 'OnayTR is a next-generation telecommunication infrastructure that enables users to securely verify accounts on digital platforms while protecting personal data.'}
           </p>
         </div>
 
@@ -117,10 +117,10 @@ export default function AboutPage() {
           <div className="space-y-4 text-slate-600 dark:text-slate-400 text-xs font-semibold leading-relaxed">
             <p>
               {language === 'tr'
-                ? 'Teknoloji dünyasının hızla büyüdüğü ve veri güvenliğinin her zamankinden daha kritik hale geldiği günümüzde, kullanıcılarımızın kişisel gizliliğini korumak en temel önceliğimizdir. SMSAL olarak, dijital platformlardaki kimlik doğrulama süreçlerini en sade, en hızlı ve en güvenli hale getirmek için yenilikçi teknolojiler üretiyoruz.'
+                ? 'Teknoloji dünyasının hızla büyüdüğü ve veri güvenliğinin her zamankinden daha kritik hale geldiği günümüzde, kullanıcılarımızın kişisel gizliliğini korumak en temel önceliğimizdir. OnayTR olarak, dijital platformlardaki kimlik doğrulama süreçlerini en sade, en hızlı ve en güvenli hale getirmek için yenilikçi teknolojiler üretiyoruz.'
                 : language === 'az'
-                ? 'Rəqəmsal dünyanın sürətlə böyüdüyü və məlumat təhlükəsizliyinin hər zamankindən daha vacib olduğu günümüzdə, istifadəçilərimizin şəxsi məxfiliyini qorumaq ən əsas hədəfimizdir. SMSAL olaraq, platformalarda şəxsiyyət təsdiqləmə proseslərini ən sadə, ən sürətli və ən təhlükəsiz etmək üçün innovativ həllər yaradırıq.'
-                : 'In today\'s rapidly evolving digital world where data privacy has become more critical than ever, protecting our users\' personal privacy is our topmost priority. At SMSAL, we produce innovative technologies to make authentication processes on digital platforms simple, lightning-fast, and completely secure.'}
+                ? 'Rəqəmsal dünyanın sürətlə böyüdüyü və məlumat təhlükəsizliyinin hər zamankindən daha vacib olduğu günümüzdə, istifadəçilərimizin şəxsi məxfiliyini qorumaq ən əsas hədəfimizdir. OnayTR olaraq, platformalarda şəxsiyyət təsdiqləmə proseslərini ən sadə, ən sürətli və ən təhlükəsiz etmək üçün innovativ həllər yaradırıq.'
+                : 'In today\'s rapidly evolving digital world where data privacy has become more critical than ever, protecting our users\' personal privacy is our topmost priority. At OnayTR, we produce innovative technologies to make authentication processes on digital platforms simple, lightning-fast, and completely secure.'}
             </p>
             <div className="grid sm:grid-cols-2 gap-3 pt-4">
               <div className="flex items-center gap-2 text-slate-700 dark:text-slate-350">

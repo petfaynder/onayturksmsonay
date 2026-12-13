@@ -88,7 +88,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async (req) => {
             }
 
             const totp = new OTPAuth.TOTP({
-              issuer: 'SMSAL',
+              issuer: 'OnayTR',
               label: user.email,
               algorithm: 'SHA1',
               digits: 6,

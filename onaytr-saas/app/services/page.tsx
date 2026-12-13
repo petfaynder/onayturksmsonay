@@ -3,9 +3,28 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { Search, Sparkles, Globe, Loader2, ArrowRight, Smartphone } from 'lucide-react';
+import { Search, Sparkles, Globe, Loader2, ArrowRight, Smartphone, Layers } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageProvider';
 import { getCountryFlagCode } from '@/lib/utils/icons';
+
+const LEGACY_SERVICE_SLUGS: Record<string, string> = {
+  whatsapp: "whatsapp-numara-alma",
+  telegram: "telegram-numara-alma",
+  google: "google-numara-alma",
+  instagram: "instagram-sms-onay",
+  facebook: "facebook-sms-onay",
+  twitter: "twitter-sms-onay",
+  discord: "discord-numara-alma",
+  openai: "openai-numara-alma",
+  tiktok: "tiktok-numara-alma",
+  tinder: "tinder-numara-alma",
+  claudeai: "claude-sms-onay",
+};
+
+function getServiceSeoHref(code: string): string {
+  const clean = code.toLowerCase().replace(/[^a-z0-9-]/g, "");
+  return `/${LEGACY_SERVICE_SLUGS[clean] || `${clean}-sms-onay`}`;
+}
 
 // Mapping country provider codes to human-readable names for languages when translation keys are missing
 const countryNamesMap: Record<string, Record<string, string>> = {
@@ -173,11 +192,26 @@ export default function ServicesPage() {
           </h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium max-w-xl text-base">
             {language === 'tr' 
-              ? 'SMSAL üzerinden sunulan tüm aktif uygulamaları, ülke stoklarını ve başlangıç fiyatlarını anlık olarak inceleyebilirsiniz.' 
+              ? 'OnayTR üzerinden sunulan tüm aktif uygulamaları, ülke stoklarını ve başlangıç fiyatlarını anlık olarak inceleyebilirsiniz.' 
               : language === 'az'
-              ? 'SMSAL üzərindən təqdim olunan bütün aktiv tətbiqləri, ölkə stoklarını və başlanğıc qiymətlərini anlıq olaraq nəzərdən keçirə bilərsiniz.'
-              : 'View all active apps, country stock availability, and starting prices provided by SMSAL in real time.'}
+              ? 'OnayTR üzərindən təqdim olunan bütün aktiv tətbiqləri, ölkə stoklarını və başlanğıc qiymətlərini anlıq olaraq nəzərdən keçirə bilərsiniz.'
+              : 'View all active apps, country stock availability, and starting prices provided by OnayTR in real time.'}
           </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs font-bold">
+            <Link
+              href="/koleksiyon"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[#4648d4] hover:border-[#4648d4] transition-all shadow-xs"
+            >
+              <Layers className="h-3.5 w-3.5" />
+              <span>Özel Servis Koleksiyonları</span>
+            </Link>
+            <Link
+              href="/numara-kiralama"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#4648d4] transition-all shadow-xs"
+            >
+              <span>Süreli Sanal Numara Kiralama →</span>
+            </Link>
+          </div>
         </div>
 
         {isLoading ? (
@@ -280,7 +314,12 @@ export default function ServicesPage() {
                           
                           {/* Application Column */}
                           <td className="p-5 text-sm font-bold text-slate-800 dark:text-white">
-                            {getServiceName(row.service)}
+                            <Link
+                              href={getServiceSeoHref(row.service)}
+                              className="hover:text-[#4648d4] hover:underline transition-colors"
+                            >
+                              {getServiceName(row.service)}
+                            </Link>
                           </td>
                           
                           {/* Country Column */}

@@ -101,7 +101,7 @@ export async function GET(req: NextRequest) {
   }
 
   const bom = "\uFEFF"; // UTF-8 BOM for Excel
-  const filename = `smsal-${type}-${new Date().toISOString().split("T")[0]}.csv`;
+  const filename = `onaytr-${type}-${new Date().toISOString().split("T")[0]}.csv`;
 
   return new NextResponse(bom + csvContent, {
     headers: {

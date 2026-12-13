@@ -28,12 +28,12 @@ export default function Footer() {
           </Link>
           <p className="text-white/50 text-[14.5px] leading-relaxed font-sans">{t('lp_footer_desc')}</p>
           <div className="flex gap-4">
-            <a className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-[#4648d4] transition-all" href="#">
+            <Link aria-label="Global Servis Kataloğu" className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-[#4648d4] transition-all" href="/services">
               <Globe className="w-5 h-5 text-white" />
-            </a>
-            <a className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-[#4648d4] transition-all" href="#">
+            </Link>
+            <Link aria-label="İletişim ve Destek" className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-[#4648d4] transition-all" href="/iletisim">
               <Send className="w-5 h-5 text-white" />
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -45,6 +45,7 @@ export default function Footer() {
             <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold flex items-center gap-2" href="/telegram-numara-alma"><span className="w-1.5 h-1.5 bg-[#4648d4] rounded-full"></span> {t('lp_footer_telegram')}</Link></li>
             <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold flex items-center gap-2" href="/claude-sms-onay"><span className="w-1.5 h-1.5 bg-[#4648d4] rounded-full"></span> {t('lp_footer_claude')}</Link></li>
             <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold flex items-center gap-2" href="/numara-kiralama"><span className="w-1.5 h-1.5 bg-[#4648d4] rounded-full"></span> {t('lp_footer_rent')}</Link></li>
+            <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold flex items-center gap-2" href="/koleksiyon"><span className="w-1.5 h-1.5 bg-[#4648d4] rounded-full"></span> Özel Koleksiyonlar</Link></li>
             <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold flex items-center gap-2" href="/services"><span className="w-1.5 h-1.5 bg-[#4648d4] rounded-full"></span> {t('lp_nav_services')}</Link></li>
           </ul>
         </div>
@@ -56,6 +57,7 @@ export default function Footer() {
             <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold" href="/hakkimizda">{t('lp_footer_about')}</Link></li>
             <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold" href="/iletisim">{t('lp_footer_contact')}</Link></li>
             <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold" href="/blog">{t('nav_blog')}</Link></li>
+            <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold" href="/help">Yardım &amp; SSS</Link></li>
             <li><Link className="text-white/50 hover:text-[#4648d4] transition-colors text-[14.5px] font-semibold" href="/api-docs">{t('lp_footer_api_doc')}</Link></li>
           </ul>
         </div>

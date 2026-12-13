@@ -8,18 +8,24 @@ import { auth } from '@/auth';
 
 export const dynamic = 'force-dynamic';
 
+interface RawPricingCache {
+  fiveSim: any;
+  heroSms: any;
+  exchangeRate: number;
+}
+
 declare const globalThis: {
-  cachedRawPrices: {
-    fiveSim: any;
-    heroSms: any;
-    exchangeRate: number;
-  } | null;
+  cachedRawPrices: RawPricingCache | null;
   cachedProcessedPricing: Map<string, { timestamp: number; data: any }> | undefined;
   lastFetchTime: number;
+  inflightRawPricingPromise: Promise<RawPricingCache> | null | undefined;
+  providerAuthCooldownUntil: Map<string, number> | undefined;
 } & typeof global;
 
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes cache for raw provider calls
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes fresh cache for raw provider calls
+const STALE_MAX_MS = 30 * 60 * 1000; // Serve stale up to 30 minutes while refreshing in background
 const PROCESSED_CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes cache for tier pricing results
+const AUTH_ERROR_COOLDOWN_MS = 10 * 60 * 1000; // 10 min circuit-breaker on BAD_KEY / 401 / 403
 
 interface PriceLine {
   provider: '5sim' | 'herosms';
@@ -30,10 +36,117 @@ interface PriceLine {
   profitTry: number;
 }
 
+function isProviderInAuthCooldown(name: string): boolean {
+  if (!globalThis.providerAuthCooldownUntil) {
+    globalThis.providerAuthCooldownUntil = new Map();
+  }
+  const until = globalThis.providerAuthCooldownUntil.get(name);
+  if (!until) return false;
+  if (Date.now() >= until) {
+    globalThis.providerAuthCooldownUntil.delete(name);
+    return false;
+  }
+  return true;
+}
+
+function recordProviderError(name: string, message: string) {
+  if (/BAD_KEY|Unauthorized|401|403|NO_KEY/i.test(message)) {
+    if (!globalThis.providerAuthCooldownUntil) {
+      globalThis.providerAuthCooldownUntil = new Map();
+    }
+    globalThis.providerAuthCooldownUntil.set(name, Date.now() + AUTH_ERROR_COOLDOWN_MS);
+    console.warn(`[pricing] ${name} kimlik doğrulama hatası (${message.slice(0, 80)}); 10 dk devre kesiciye alındı.`);
+  } else {
+    console.error(`[pricing] ${name} fetch failed:`, message.slice(0, 140));
+  }
+}
+
+async function fetchRawProviderPrices(): Promise<RawPricingCache> {
+  if (globalThis.inflightRawPricingPromise) {
+    return globalThis.inflightRawPricingPromise;
+  }
+
+  const promise = (async (): Promise<RawPricingCache> => {
+    const prev = globalThis.cachedRawPrices;
+    let rawPrices5sim: any = prev?.fiveSim || {};
+    let rawPricesHerosms: any = prev?.heroSms || {};
+    let exchangeRate = prev?.exchangeRate || 50.0;
+
+    try {
+      const providers = await prisma.apiProvider.findMany({
+        where: { isActive: true },
+      });
+
+      const fiveSimDb = providers.find((p) => p.name === '5sim');
+      const heroSmsDb = providers.find((p) => p.name === 'herosms');
+
+      const tasks: Promise<void>[] = [];
+
+      if (fiveSimDb && fiveSimDb.apiKey && !isProviderInAuthCooldown('5sim')) {
+        tasks.push(
+          (async () => {
+            try {
+              const fiveSim = new FiveSimProvider(fiveSimDb.apiKey);
+              const fetched = await fiveSim.getPrices();
+              if (fetched && typeof fetched === 'object') {
+                rawPrices5sim = fetched;
+              }
+            } catch (err: any) {
+              recordProviderError('5sim', err?.message || String(err));
+            }
+          })()
+        );
+      }
+
+      if (heroSmsDb && heroSmsDb.apiKey && !isProviderInAuthCooldown('herosms')) {
+        tasks.push(
+          (async () => {
+            try {
+              const heroSms = new HeroSmsProvider(heroSmsDb.apiKey);
+              const fetched = await heroSms.getPrices();
+              if (fetched && typeof fetched === 'object') {
+                rawPricesHerosms = fetched;
+              }
+            } catch (err: any) {
+              recordProviderError('herosms', err?.message || String(err));
+            }
+          })()
+        );
+      }
+
+      tasks.push(
+        (async () => {
+          try {
+            exchangeRate = await ECCEngine.getUsdToTryRate();
+          } catch {
+            // keep previous exchangeRate
+          }
+        })()
+      );
+
+      await Promise.all(tasks);
+
+      const snapshot: RawPricingCache = {
+        fiveSim: rawPrices5sim,
+        heroSms: rawPricesHerosms,
+        exchangeRate,
+      };
+      globalThis.cachedRawPrices = snapshot;
+      globalThis.lastFetchTime = Date.now();
+      return snapshot;
+    } finally {
+      globalThis.inflightRawPricingPromise = null;
+    }
+  })();
+
+  globalThis.inflightRawPricingPromise = promise;
+  return promise;
+}
+
 export async function GET() {
   try {
     const now = Date.now();
-    
+
     // 1. Resolve user tier & role first to check processed cache
     const session = await auth();
     let userTier = 'BRONZE';
@@ -42,7 +155,7 @@ export async function GET() {
     if (session?.user?.email) {
       const dbUser = await prisma.user.findUnique({
         where: { email: session.user.email },
-        select: { role: true, tierLevel: true }
+        select: { role: true, tierLevel: true },
       });
       if (dbUser) {
         userTier = dbUser.tierLevel;
@@ -55,116 +168,68 @@ export async function GET() {
       globalThis.cachedProcessedPricing = new Map();
     }
     const cachedProcessed = globalThis.cachedProcessedPricing.get(cacheKey);
-    if (cachedProcessed && (now - cachedProcessed.timestamp < PROCESSED_CACHE_TTL_MS)) {
+    if (cachedProcessed && now - cachedProcessed.timestamp < PROCESSED_CACHE_TTL_MS) {
       return NextResponse.json(cachedProcessed.data, {
         headers: {
           'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-          'Pragma': 'no-cache',
-          'Expires': '0',
-        }
+          Pragma: 'no-cache',
+          Expires: '0',
+        },
       });
     }
 
-    // Initialize global cache variables if they don't exist
     if (globalThis.cachedRawPrices === undefined) {
       globalThis.cachedRawPrices = null;
       globalThis.lastFetchTime = 0;
     }
 
-    // 2. Fetch raw prices (either from global raw cache or live APIs)
-    let rawPrices5sim: any = {};
-    let rawPricesHerosms: any = {};
-    let exchangeRate = 50.0;
+    const age = now - (globalThis.lastFetchTime || 0);
+    let rawSnapshot: RawPricingCache;
 
-    const cacheValid = globalThis.cachedRawPrices && (now - globalThis.lastFetchTime < CACHE_TTL_MS);
-
-    if (cacheValid && globalThis.cachedRawPrices) {
-      rawPrices5sim = globalThis.cachedRawPrices.fiveSim;
-      rawPricesHerosms = globalThis.cachedRawPrices.heroSms;
-      exchangeRate = globalThis.cachedRawPrices.exchangeRate;
+    if (globalThis.cachedRawPrices && age < CACHE_TTL_MS) {
+      rawSnapshot = globalThis.cachedRawPrices;
+    } else if (globalThis.cachedRawPrices && age < STALE_MAX_MS) {
+      // Stale-while-revalidate: serve immediately and refresh in background
+      rawSnapshot = globalThis.cachedRawPrices;
+      fetchRawProviderPrices().catch(() => {});
     } else {
-      // Get Active Providers
-      const providers = await prisma.apiProvider.findMany({
-        where: { isActive: true }
-      });
-
-      const fiveSimDb = providers.find(p => p.name === '5sim');
-      const heroSmsDb = providers.find(p => p.name === 'herosms');
-
-      const fetchPromises: Promise<any>[] = [];
-
-      if (fiveSimDb) {
-        fetchPromises.push(
-          (async () => {
-            try {
-              const fiveSim = new FiveSimProvider(fiveSimDb.apiKey);
-              rawPrices5sim = await fiveSim.getPrices();
-            } catch (err: any) {
-              console.error('5sim pricing fetch failed:', err.message);
-            }
-          })()
-        );
-      }
-
-      if (heroSmsDb) {
-        fetchPromises.push(
-          (async () => {
-            try {
-              const heroSms = new HeroSmsProvider(heroSmsDb.apiKey);
-              rawPricesHerosms = await heroSms.getPrices();
-            } catch (err: any) {
-              console.error('HeroSMS pricing fetch failed:', err.message);
-            }
-          })()
-        );
-      }
-
-      await Promise.all(fetchPromises);
-      exchangeRate = await ECCEngine.getUsdToTryRate();
-
-      // Save to global raw cache
-      globalThis.cachedRawPrices = {
-        fiveSim: rawPrices5sim,
-        heroSms: rawPricesHerosms,
-        exchangeRate
-      };
-      globalThis.lastFetchTime = now;
+      rawSnapshot = await fetchRawProviderPrices();
     }
 
-    const globalMargin = await ECCEngine.getGlobalMargin();
-    const userTierDiscount = await ECCEngine.getTierDiscount(userRole, userTier);
+    const { fiveSim: rawPrices5sim, heroSms: rawPricesHerosms, exchangeRate } = rawSnapshot;
 
-    // 3. Process through ECC Engine and Filter by Active DB Settings
-    const forceProviderSetting = await prisma.systemSetting.findFirst({
-      where: { key: 'FORCE_PROVIDER' }
-    });
-    const forceProvider = forceProviderSetting?.value || 'auto'; // 'auto' | '5sim' | 'herosms'
-    
-    // Fetch active countries and services from DB
-    const activeCountries = await prisma.country.findMany({ where: { isActive: true } });
-    const activeServices = await prisma.service.findMany({ where: { isActive: true } });
+    const [globalMargin, userTierDiscount, forceProviderSetting, activeCountries, activeServices, activeProviders] =
+      await Promise.all([
+        ECCEngine.getGlobalMargin(),
+        ECCEngine.getTierDiscount(userRole, userTier),
+        prisma.systemSetting.findFirst({ where: { key: 'FORCE_PROVIDER' } }),
+        prisma.country.findMany({ where: { isActive: true } }),
+        prisma.service.findMany({ where: { isActive: true } }),
+        prisma.apiProvider.findMany({ where: { isActive: true } }),
+      ]);
 
-    // Build fast lookup maps
-    const activeCountryMap = new Map(activeCountries.map(c => [c.providerCode, c]));
-    const activeServiceMap = new Map(activeServices.map(s => [s.providerCode, s]));
+    const forceProvider = forceProviderSetting?.value || 'auto';
+    const has5sim = activeProviders.some((p) => p.name === '5sim');
+    const hasHeroSms = activeProviders.some((p) => p.name === 'herosms');
 
-    const appsMap = new Map<string, { count: number, minPrice: number }>();
+    const appsMap = new Map<string, { count: number; minPrice: number }>();
     const countriesMap = new Map<string, any>();
     const formattedData: any = {};
 
-    // Helper to extract prices safely from HeroSMS response
-    const parseHeroSmsProduct = (heroCountryId: number, heroServiceCode: string): { operator: string, cost: number, count: number }[] => {
-      const countryData = rawPricesHerosms[heroCountryId];
+    const parseHeroSmsProduct = (
+      heroCountryId: number,
+      heroServiceCode: string
+    ): { operator: string; cost: number; count: number }[] => {
+      const countryData = rawPricesHerosms?.[heroCountryId];
       if (!countryData) return [];
       const serviceData = countryData[heroServiceCode];
       if (!serviceData) return [];
 
-      const results: { operator: string, cost: number, count: number }[] = [];
+      const results: { operator: string; cost: number; count: number }[] = [];
 
       if (typeof serviceData.cost === 'number' && typeof serviceData.count === 'number') {
         results.push({ operator: 'any', cost: serviceData.cost, count: serviceData.count });
       } else {
-        // If it is grouped by operator (like virtual34, etc.)
         for (const [op, opData] of Object.entries(serviceData)) {
           if (opData && typeof opData === 'object') {
             const cost = (opData as any).cost ?? (opData as any).price;
@@ -180,90 +245,77 @@ export async function GET() {
       return results;
     };
 
-    // Fetch Providers keys just to verify they exist in this dynamic block
-    const activeProviders = await prisma.apiProvider.findMany({
-      where: { isActive: true }
-    });
-    const has5sim = activeProviders.some(p => p.name === '5sim');
-    const hasHeroSms = activeProviders.some(p => p.name === 'herosms');
-
-    // Build combined lists
     for (const dbCountry of activeCountries) {
-      const countryCode = dbCountry.providerCode; // e.g. "russia"
+      const countryCode = dbCountry.providerCode;
       formattedData[countryCode] = {};
 
       let countryTotalCount = 0;
       let countryMinPrice = Infinity;
       let countryMaxPrice = 0;
 
+      const country5sim = has5sim ? rawPrices5sim?.[countryCode] : undefined;
+      const heroCountryId = hasHeroSms ? SYSTEM_TO_HEROSMS_COUNTRY[countryCode] : undefined;
+
       for (const dbService of activeServices) {
-        const serviceCode = dbService.providerCode; // e.g. "whatsapp"
+        const serviceCode = dbService.providerCode;
         const lines: PriceLine[] = [];
 
-        // --- 5SIM LINE PROCESSING ---
-        if (has5sim && rawPrices5sim[countryCode]?.[serviceCode]) {
-          const operators5sim = rawPrices5sim[countryCode][serviceCode];
+        if (country5sim?.[serviceCode]) {
+          const operators5sim = country5sim[serviceCode];
+          const baseMargin = dbService.margin5sim ?? dbCountry.margin5sim ?? globalMargin;
           for (const [operator, data] of Object.entries(operators5sim as Record<string, any>)) {
             if (data && typeof data.count === 'number' && data.count > 0 && typeof data.cost === 'number') {
-              const baseMargin = dbService.margin5sim ?? dbCountry.margin5sim ?? globalMargin;
               const costTry = data.cost * exchangeRate;
               const sellTry = ECCEngine.calculateFinalPrice(costTry, baseMargin, userTierDiscount);
-              const profitTry = sellTry - costTry;
-
               lines.push({
                 provider: '5sim',
                 operator,
                 count: data.count,
                 costUsd: data.cost,
                 priceTry: sellTry,
-                profitTry
+                profitTry: sellTry - costTry,
               });
             }
           }
         }
 
-        // --- HEROSMS LINE PROCESSING ---
-        const heroCountryId = SYSTEM_TO_HEROSMS_COUNTRY[countryCode];
-        const heroServiceCode = SYSTEM_TO_HEROSMS_SERVICE[serviceCode];
-        if (hasHeroSms && heroCountryId !== undefined && heroServiceCode) {
-          const heroOperators = parseHeroSmsProduct(heroCountryId, heroServiceCode);
-          for (const op of heroOperators) {
-            if (op.count > 0) {
-              const baseMargin = dbService.marginHerosms ?? dbCountry.marginHerosms ?? globalMargin;
-              const costTry = op.cost * exchangeRate;
-              const sellTry = ECCEngine.calculateFinalPrice(costTry, baseMargin, userTierDiscount);
-              const profitTry = sellTry - costTry;
-
-              lines.push({
-                provider: 'herosms',
-                operator: op.operator,
-                count: op.count,
-                costUsd: op.cost,
-                priceTry: sellTry,
-                profitTry
-              });
+        if (heroCountryId !== undefined) {
+          const heroServiceCode = SYSTEM_TO_HEROSMS_SERVICE[serviceCode];
+          if (heroServiceCode) {
+            const heroOperators = parseHeroSmsProduct(heroCountryId, heroServiceCode);
+            const baseMargin = dbService.marginHerosms ?? dbCountry.marginHerosms ?? globalMargin;
+            for (const op of heroOperators) {
+              if (op.count > 0) {
+                const costTry = op.cost * exchangeRate;
+                const sellTry = ECCEngine.calculateFinalPrice(costTry, baseMargin, userTierDiscount);
+                lines.push({
+                  provider: 'herosms',
+                  operator: op.operator,
+                  count: op.count,
+                  costUsd: op.cost,
+                  priceTry: sellTry,
+                  profitTry: sellTry - costTry,
+                });
+              }
             }
           }
         }
 
-        // Filter and compile
-        let activeLines = lines.filter(l => l.count > 0);
+        let activeLines = lines;
         if (forceProvider === '5sim') {
-          activeLines = activeLines.filter(l => l.provider === '5sim');
+          activeLines = activeLines.filter((l) => l.provider === '5sim');
         } else if (forceProvider === 'herosms') {
-          activeLines = activeLines.filter(l => l.provider === 'herosms');
+          activeLines = activeLines.filter((l) => l.provider === 'herosms');
         }
 
         if (activeLines.length === 0) continue;
 
-        // Sort by price ascending (cheapest first) so UI shows best deals first
         activeLines.sort((a, b) => a.priceTry - b.priceTry);
 
         const totalProductCount = activeLines.reduce((acc, curr) => acc + curr.count, 0);
         const cheapestLine = activeLines[0];
         const minPrice = Number(cheapestLine.priceTry.toFixed(2));
 
-        // Build operators map: each line gets its own entry, keyed by provider+operator (strip wholesale costUsd/profitTry)
         const operatorsMap: Record<string, { count: number; priceTry: number; provider: string; operator: string }> = {};
         for (const line of activeLines) {
           const key = `${line.provider}__${line.operator}`;
@@ -271,27 +323,24 @@ export async function GET() {
             count: line.count,
             priceTry: Number(line.priceTry.toFixed(2)),
             provider: line.provider,
-            operator: line.operator
+            operator: line.operator,
           };
         }
 
-        // Return all operators (all price tiers) sorted cheapest-first without exposing wholesale costs
         formattedData[countryCode][serviceCode] = {
           operators: operatorsMap,
           minPrice,
           totalCount: totalProductCount,
         };
 
-        // Update country stats
         countryTotalCount += totalProductCount;
         if (minPrice < countryMinPrice) countryMinPrice = minPrice;
         if (minPrice > countryMaxPrice) countryMaxPrice = minPrice;
 
-        // Update global Apps stats
         const existingApp = appsMap.get(serviceCode) || { count: 0, minPrice: Infinity };
         appsMap.set(serviceCode, {
           count: existingApp.count + totalProductCount,
-          minPrice: Math.min(existingApp.minPrice, minPrice)
+          minPrice: Math.min(existingApp.minPrice, minPrice),
         });
       }
 
@@ -301,24 +350,28 @@ export async function GET() {
           code: countryCode,
           count: countryTotalCount,
           minPrice: countryMinPrice,
-          maxPrice: countryMaxPrice
+          maxPrice: countryMaxPrice,
         });
       }
     }
 
-    const serviceSortOrder = new Map(activeServices.map(s => [s.providerCode, s.sortOrder]));
+    const serviceSortOrder = new Map(activeServices.map((s) => [s.providerCode, s.sortOrder]));
 
     const result = {
       exchangeRate,
-      globalMargin: userTierDiscount, // return the resolved tier discount to the user client
-      apps: Array.from(appsMap.entries()).map(([name, data]) => ({ name, ...data })).sort((a, b) => {
-        const orderA = serviceSortOrder.get(a.name) ?? 9999;
-        const orderB = serviceSortOrder.get(b.name) ?? 9999;
-        if (orderA !== orderB) return orderA - orderB;
-        return b.count - a.count;
-      }),
-      countries: Array.from(countriesMap.values()).sort((a, b) => b.count - a.count).slice(0, 250),
-      detailedPricing: formattedData
+      globalMargin: userTierDiscount,
+      apps: Array.from(appsMap.entries())
+        .map(([name, data]) => ({ name, ...data }))
+        .sort((a, b) => {
+          const orderA = serviceSortOrder.get(a.name) ?? 9999;
+          const orderB = serviceSortOrder.get(b.name) ?? 9999;
+          if (orderA !== orderB) return orderA - orderB;
+          return b.count - a.count;
+        }),
+      countries: Array.from(countriesMap.values())
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 250),
+      detailedPricing: formattedData,
     };
 
     if (globalThis.cachedProcessedPricing) {
@@ -328,11 +381,10 @@ export async function GET() {
     return NextResponse.json(result, {
       headers: {
         'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0',
-      }
+        Pragma: 'no-cache',
+        Expires: '0',
+      },
     });
-
   } catch (error: any) {
     console.error('Pricing API Error:', error);
     return NextResponse.json({ error: 'Failed to fetch pricing' }, { status: 500 });

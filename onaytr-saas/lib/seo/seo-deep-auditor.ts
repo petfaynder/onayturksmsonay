@@ -1,7 +1,7 @@
 import prisma from "@/lib/db";
 import { checkAmuraSeoCompliance, wb } from "@/lib/ai/seo-compliance";
 import { extractJsonFromAiText, runAmuraAI } from "@/lib/ai/amura-ai-engine";
-import { buildServiceSeoSlug, invalidateServerCache } from "@/lib/seo-utils";
+import { buildServiceSeoSlug, formatServiceDisplayName, getBrandName, invalidateServerCache } from "@/lib/seo-utils";
 
 export interface DeepAuditResult {
   auditRunId: string;
@@ -50,6 +50,18 @@ export function metaDescFromText(raw: string | null | undefined, fallback: strin
   return fallback.slice(0, max);
 }
 
+function buildBaselineServiceGuideHtml(displayName: string, brandName: string): string {
+  return `<h2>${displayName} Sanal Numara Alma ve Anlık SMS Onay Süreci</h2>
+<p>Kişisel cep telefonu hattınızı iş hesaplarında, çoklu profil kurulumlarında veya açık dijital platformlarda paylaşmak istemediğinizde <strong>${displayName} sanal numara</strong> altyapısı güvenli ve pratik bir doğrulama katmanı sunar. ${brandName} paneli üzerinden tahsis edilen tek kullanımlık numaralar 150'den fazla ülkenin fiziksel GSM operatör havuzundan anlık olarak atanır ve gönderilen OTP doğrulama kodu saniyeler içinde canlı sipariş ekranınıza düşer.</p>
+<p>Doğrulama başarı oranını en üst seviyede tutmak için özellikle <strong>İngiltere (+44)</strong>, <strong>Hollanda (+31)</strong>, <strong>Almanya (+49)</strong> ve <strong>Polonya (+48)</strong> şebeke hatları tercih edilebilir. Herhangi bir operatör yoğunluğu nedeniyle 3 dakika içinde SMS ulaşmazsa siparişinizi tek tıkla iptal edebilir ve kesintisiz otomatik bakiye iadesi güvencesiyle farklı bir ülke numarasını anında deneyebilirsiniz.</p>
+<h2>${displayName} Hesap Güvenliği ve Ülke Seçim İpuçları</h2>
+<ul>
+  <li><strong>Uygulamayı Hazır Tutun:</strong> Numarayı tahsis etmeden hemen önce ${displayName} kayıt veya telefon doğrulama ekranını açarak zaman aşımı riskini ortadan kaldırın.</li>
+  <li><strong>İki Adımlı Doğrulama (2FA):</strong> SMS onay kodunu girip hesabınızı aktif ettikten sonra uygulama içi güvenlik ayarlarından 2FA parolasını veya kurtarma e-postasını tanımlayın.</li>
+  <li><strong>Süreli Kiralama Seçeneği:</strong> Aynı numaraya günler veya haftalar boyunca tekrar doğrulama mesajı almanız gereken kurumsal senaryolarda <a href='/numara-kiralama'>sanal numara kiralama</a> modülünü kullanın.</li>
+</ul>`;
+}
+
 /**
  * YEREL DERİN TEKNİK SEO TARAYICI & KAYNAKTA OTONOM ONARICI (MySQL + SSR)
  */
@@ -60,7 +72,8 @@ export async function runDeepTechnicalSeoAudit(options?: {
 }): Promise<DeepAuditResult> {
   const triggerSource = options?.triggerSource || "DAILY_CRON";
   const autoRepair = options?.autoRepair !== false;
-  const maxRepairs = options?.maxRepairs ?? 15;
+  const maxRepairs = options?.maxRepairs ?? 25;
+  const brandName = await getBrandName();
 
   const [services, collections, blogs, open404s, redirects] = await Promise.all([
     prisma.service.findMany({
@@ -82,25 +95,29 @@ export async function runDeepTechnicalSeoAudit(options?: {
 
   const issues: DetectedIssue[] = [];
   const seenTitles = new Map<string, string>();
-  const pagesScanned = services.length + collections.length + blogs.length + 5;
+  const pagesScanned = services.length + collections.length + blogs.length + 6;
 
   // 1. SERVİS SEO SAYFALARI DENETİMİ (En öncelikli 50 aktif servis)
   for (const svc of services) {
     const slug = buildServiceSeoSlug(svc.providerCode, svc.slug);
     const url = `/${slug}`;
+    const displayName = formatServiceDisplayName(svc.name, svc.providerCode);
     const title = (svc.metaTitle || "").trim();
     const desc = (svc.metaDescription || "").trim();
+    const startsLowercase = Boolean(title && /^[a-zçğıöşü]/.test(title));
 
-    if (!title) {
+    if (!title || startsLowercase) {
       issues.push({
         targetUrl: url,
         entityType: "SERVICE",
         entityId: svc.id,
         dimension: "META",
-        issueCode: "META_TITLE_MISSING",
+        issueCode: !title ? "META_TITLE_MISSING" : "META_TITLE_CASE",
         severity: "WARNING",
-        message: `${svc.name} servisinde özel metaTitle tanımlı değil.`,
-        beforeValue: svc.name,
+        message: !title
+          ? `${displayName} servisinde özel metaTitle tanımlı değil.`
+          : `${displayName} metaTitle küçük harfle başlıyor ("${title}").`,
+        beforeValue: title || svc.name,
       });
     } else {
       const normTitle = title.toLocaleLowerCase("tr-TR");
@@ -129,7 +146,7 @@ export async function runDeepTechnicalSeoAudit(options?: {
         issueCode: !desc ? "META_DESC_MISSING" : "META_DESC_LENGTH",
         severity: !desc ? "WARNING" : "INFO",
         message: !desc
-          ? `${svc.name} servisinde metaDescription eksik.`
+          ? `${displayName} servisinde metaDescription eksik.`
           : `Meta açıklama uzunluğu (${desc.length} kr) ideal 110-160 kr aralığı dışında.`,
         beforeValue: desc,
       });
@@ -144,7 +161,7 @@ export async function runDeepTechnicalSeoAudit(options?: {
         dimension: "CONTENT",
         issueCode: "THIN_CONTENT",
         severity: "INFO",
-        message: `${svc.name} sayfasında özel SEO rehber metni eksik (${wc} kelime — hedef >= 120 kelime).`,
+        message: `${displayName} sayfasında özel SEO rehber metni eksik (${wc} kelime — hedef >= 120 kelime).`,
       });
     }
 
@@ -156,7 +173,7 @@ export async function runDeepTechnicalSeoAudit(options?: {
         dimension: "SCHEMA",
         issueCode: "SERVICE_FAQ_SCHEMA_MISSING",
         severity: "INFO",
-        message: `${svc.name} servisinde özelleştirilmiş FAQPage şema verisi eksik.`,
+        message: `${displayName} servisinde özelleştirilmiş FAQPage şema verisi eksik.`,
       });
     }
 
@@ -252,9 +269,11 @@ export async function runDeepTechnicalSeoAudit(options?: {
     }
   }
 
-  // 4. KAYNAKTA OTONOM ONARIM
+  // 4. KAYNAKTA OTONOM ONARIM (Servis başına tek atomik onarım + tüm kardeş kusurları işaretleme)
   let autoFixedCount = 0;
+  let repairedUnits = 0;
   const fixedMap = new Map<number, { fixedValue: string }>();
+  const repairedServiceIds = new Set<string>();
 
   const sanitizeIllegalText = (raw: string): string =>
     raw
@@ -269,8 +288,11 @@ export async function runDeepTechnicalSeoAudit(options?: {
       .sort((a, b) => a.rank - b.rank)
       .map((x) => x.idx);
 
+    let aiFaqBudget = 5; // Limit live AI calls inside synchronous audit so HTTP response finishes within a few seconds
+
     for (const i of orderedIndices) {
-      if (autoFixedCount >= maxRepairs) break;
+      if (repairedUnits >= maxRepairs) break;
+      if (fixedMap.has(i)) continue;
       const iss = issues[i];
       try {
         if (iss.dimension === "COMPLIANCE" && iss.entityId && iss.entityType === "BLOG") {
@@ -294,55 +316,84 @@ export async function runDeepTechnicalSeoAudit(options?: {
               });
               fixedMap.set(i, { fixedValue: "Riskli ifade güvenli kurumsal SaaS diline çevrildi" });
               autoFixedCount++;
+              repairedUnits++;
             }
           }
         } else if (
-          (iss.issueCode === "META_TITLE_MISSING" ||
-            iss.issueCode === "META_DESC_MISSING" ||
-            iss.issueCode === "DUPLICATE_META_TITLE") &&
+          iss.entityType === "SERVICE" &&
           iss.entityId &&
-          iss.entityType === "SERVICE"
+          !repairedServiceIds.has(iss.entityId) &&
+          [
+            "META_TITLE_MISSING",
+            "META_TITLE_CASE",
+            "META_DESC_MISSING",
+            "META_DESC_LENGTH",
+            "DUPLICATE_META_TITLE",
+            "SERVICE_FAQ_SCHEMA_MISSING",
+            "THIN_CONTENT",
+          ].includes(iss.issueCode)
         ) {
           const svc = services.find((s) => s.id === iss.entityId);
           if (svc) {
+            repairedServiceIds.add(svc.id);
             const cleanSlug = buildServiceSeoSlug(svc.providerCode, svc.slug);
-            const newTitle = `${svc.name} Sanal Numara Alma & SMS Onay | OnayTR`.slice(0, 62);
+            const displayName = formatServiceDisplayName(svc.name, svc.providerCode);
+            const newTitle = `${displayName} Sanal Numara Alma & SMS Onay | ${brandName}`.slice(0, 62);
+            const existingDesc = (svc.metaDescription || "").trim();
             const newDesc =
-              svc.metaDescription ||
-              `${svc.name} hesabı için anında tek kullanımlık sanal numara alın ve SMS doğrulama kodunu saniyeler içinde görüntüleyin. Kod gelmezse otomatik bakiye iadesi.`.slice(
-                0,
-                158
-              );
+              existingDesc.length >= 110 && existingDesc.length <= 165 && !/^[a-zçğıöşü]/.test(existingDesc)
+                ? existingDesc
+                : `${displayName} hesabı için anında tek kullanımlık sanal numara alın ve SMS doğrulama kodunu saniyeler içinde görüntüleyin. Kod gelmezse otomatik iade.`.slice(
+                    0,
+                    158
+                  );
+
+            const nextSeoDesc =
+              wordCount(svc.seoDescription || "") >= 100
+                ? svc.seoDescription
+                : buildBaselineServiceGuideHtml(displayName, brandName);
+
             let nextFaq = svc.faqJson;
             if (!Array.isArray(svc.faqJson) || (svc.faqJson as unknown[]).length < 2) {
-              const aiFaq = await runAmuraAI({
-                playbookKey: "service_enrich",
-                roleOverride: "fast-model",
-                expectJson: true,
-                maxTokens: 700,
-                userPrompt: `"${svc.name}" SMS onay ve sanal numara alma servisi için kullanıcıların en çok sorduğu 3 gerçek soru ve kısa cevabı üret (kod gelme süresi, ülke seçimi, kod gelmezse otomatik bakiye iadesi). JSON: {"faqs":[{"q":"...","a":"..."}]}`,
-              });
-              const parsed = extractJsonFromAiText<{ faqs?: Array<{ q: string; a: string }> }>(aiFaq.text);
-              nextFaq =
-                parsed?.faqs && parsed.faqs.length >= 2
-                  ? parsed.faqs.slice(0, 4)
-                  : [
-                      {
-                        q: `${svc.name} SMS doğrulama kodu ne kadar sürede gelir?`,
-                        a: `${svc.name} doğrulama kodları genellikle numara tahsisinden sonraki 10 ila 60 saniye içinde panelinize ve varsa bağlı Telegram hesabınıza düşer.`,
-                      },
-                      {
-                        q: `${svc.name} onay kodu gelmezse bakiyem yanar mı?`,
-                        a: "Hayır. Süresi içinde SMS ulaşmayan veya iptal edilen siparişlerde tutar kesintisiz olarak hesabınıza otomatik iade edilir.",
-                      },
-                    ];
+              if (aiFaqBudget > 0) {
+                aiFaqBudget--;
+                const aiFaq = await runAmuraAI({
+                  playbookKey: "service_enrich",
+                  roleOverride: "fast-model",
+                  expectJson: true,
+                  maxTokens: 700,
+                  userPrompt: `"${displayName}" SMS onay ve sanal numara alma servisi için kullanıcıların en çok sorduğu 3 gerçek soru ve kısa cevabı üret (kod gelme süresi, ülke seçimi, kod gelmezse otomatik bakiye iadesi). JSON: {"faqs":[{"q":"...","a":"..."}]}`,
+                });
+                const parsed = extractJsonFromAiText<{ faqs?: Array<{ q: string; a: string }> }>(aiFaq.text);
+                if (parsed?.faqs && parsed.faqs.length >= 2) {
+                  nextFaq = parsed.faqs.slice(0, 4);
+                }
+              }
+              if (!Array.isArray(nextFaq) || (nextFaq as unknown[]).length < 2) {
+                nextFaq = [
+                  {
+                    q: `${displayName} SMS doğrulama kodu ne kadar sürede gelir?`,
+                    a: `${displayName} doğrulama kodları genellikle numara tahsisinden sonraki 5 ila 30 saniye içinde canlı panelinize ve bağlıysa Telegram hesabınıza düşer.`,
+                  },
+                  {
+                    q: `${displayName} onay kodu gelmezse bakiyem yanar mı?`,
+                    a: "Hayır. 3 dakika içinde SMS ulaşmayan siparişleri tek tıkla iptal edebilir veya süre sonunda otomatik iptal edilmesini bekleyebilirsiniz; tutar kesintisiz olarak bakiyenize iade edilir.",
+                  },
+                  {
+                    q: `${displayName} için hangi ülke sanal numaraları daha hızlı onay alır?`,
+                    a: `İngiltere (+44), Hollanda (+31), Almanya (+49) ve Polonya (+48) fiziksel SIM şebekeleri ${displayName} doğrulamasında en yüksek teslimat başarısına sahip ülkelerdir.`,
+                  },
+                ];
+              }
             }
+
             await prisma.service.update({
               where: { id: svc.id },
               data: {
                 slug: svc.slug || cleanSlug,
                 metaTitle: newTitle,
                 metaDescription: newDesc,
+                seoDescription: nextSeoDesc,
                 faqJson: nextFaq as object,
               },
             });
@@ -353,14 +404,38 @@ export async function runDeepTechnicalSeoAudit(options?: {
                 targetEntityId: svc.id,
                 targetUrl: iss.targetUrl,
                 templateKey: "deep_audit_service_meta_repair",
-                rationale: iss.message,
-                beforeJson: { metaTitle: svc.metaTitle, metaDescription: svc.metaDescription },
+                rationale: `${displayName} servis sayfasının eksik meta, SEO rehberi ve FAQPage şeması kaynakta tamamlandı.`,
+                beforeJson: {
+                  metaTitle: svc.metaTitle,
+                  metaDescription: svc.metaDescription,
+                  seoDescription: svc.seoDescription,
+                },
                 afterJson: { metaTitle: newTitle, metaDescription: newDesc },
                 evaluateAfter: new Date(Date.now() + 21 * 86400000),
               },
             });
-            fixedMap.set(i, { fixedValue: `${newTitle} | FAQ şeması tamamlandı` });
-            autoFixedCount++;
+
+            // Mark all repaired sibling issues for this service in fixedMap
+            for (let j = 0; j < issues.length; j++) {
+              const cand = issues[j];
+              if (
+                cand.entityType === "SERVICE" &&
+                cand.entityId === svc.id &&
+                [
+                  "META_TITLE_MISSING",
+                  "META_TITLE_CASE",
+                  "META_DESC_MISSING",
+                  "META_DESC_LENGTH",
+                  "DUPLICATE_META_TITLE",
+                  "SERVICE_FAQ_SCHEMA_MISSING",
+                  "THIN_CONTENT",
+                ].includes(cand.issueCode)
+              ) {
+                fixedMap.set(j, { fixedValue: `${newTitle} | Rehber & FAQPage şeması tamamlandı` });
+                autoFixedCount++;
+              }
+            }
+            repairedUnits++;
           }
         } else if (iss.issueCode === "DUPLICATE_H1_IN_BODY" && iss.entityId) {
           const post = blogs.find((b) => b.id === iss.entityId);
@@ -374,6 +449,7 @@ export async function runDeepTechnicalSeoAudit(options?: {
             });
             fixedMap.set(i, { fixedValue: "Gövdedeki <h1> etiketleri <h2> yapıldı" });
             autoFixedCount++;
+            repairedUnits++;
           }
         }
       } catch {
@@ -384,6 +460,7 @@ export async function runDeepTechnicalSeoAudit(options?: {
 
   if (autoFixedCount > 0) {
     invalidateServerCache("services:");
+    invalidateServerCache("seo:");
   }
 
   const openIssues = issues.filter((_, idx) => !fixedMap.has(idx));
