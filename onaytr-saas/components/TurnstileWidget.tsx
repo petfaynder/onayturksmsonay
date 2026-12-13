@@ -20,20 +20,19 @@ export default function TurnstileWidget({ onVerify, onExpire }: TurnstileWidgetP
   const [siteKey, setSiteKey] = useState<string | null>(null);
   const [scriptReady, setScriptReady] = useState(false);
 
-  // Fetch site key from DB via API
+  // Fetch site key from DB via API (only render widget when admin configured a real Turnstile key)
   useEffect(() => {
     fetch('/api/auth/turnstile-key')
       .then(res => res.json())
       .then(data => {
-        if (data.siteKey) {
-          setSiteKey(data.siteKey);
+        if (data?.siteKey && typeof data.siteKey === 'string' && data.siteKey.trim().length > 0) {
+          setSiteKey(data.siteKey.trim());
         } else {
-          // Fallback: test key
-          setSiteKey('1x00000000000000000000AA');
+          setSiteKey(null);
         }
       })
       .catch(() => {
-        setSiteKey('1x00000000000000000000AA');
+        setSiteKey(null);
       });
   }, []);
 

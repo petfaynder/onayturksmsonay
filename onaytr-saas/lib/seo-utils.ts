@@ -88,3 +88,61 @@ export function parseServiceCodeFromSlug(slug: string): string | null {
 export function invalidateServerCache(_tag?: string): void {
   // Force-dynamic SSR compatible cache invalidation hook
 }
+
+const KNOWN_BRAND_NAMES: Record<string, string> = {
+  whatsapp: "WhatsApp",
+  telegram: "Telegram",
+  google: "Google & Gmail",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  twitter: "Twitter (X)",
+  discord: "Discord",
+  openai: "ChatGPT & OpenAI",
+  chatgpt: "ChatGPT",
+  tiktok: "TikTok",
+  tinder: "Tinder",
+  claudeai: "Claude AI",
+  claude: "Claude AI",
+  netflix: "Netflix",
+  amazon: "Amazon",
+  spotify: "Spotify",
+  youtube: "YouTube",
+  linkedin: "LinkedIn",
+  github: "GitHub",
+  paypal: "PayPal",
+  ebay: "eBay",
+  apple: "Apple",
+  microsoft: "Microsoft",
+  steam: "Steam",
+  uber: "Uber",
+  snapchat: "Snapchat",
+  viber: "Viber",
+  signal: "Signal",
+  wechat: "WeChat",
+  line: "LINE",
+  yahoo: "Yahoo",
+  airbnb: "Airbnb",
+  binance: "Binance",
+  bybit: "Bybit",
+  coinbase: "Coinbase",
+  roblox: "Roblox",
+  blizzard: "Blizzard",
+  twitch: "Twitch",
+};
+
+export function formatServiceDisplayName(rawName?: string | null, providerCode?: string | null): string {
+  const code = (providerCode || rawName || "").trim().toLowerCase();
+  if (KNOWN_BRAND_NAMES[code]) return KNOWN_BRAND_NAMES[code];
+  const base = (rawName || providerCode || "").trim();
+  if (!base) return "Servis";
+  const low = base.toLowerCase();
+  if (KNOWN_BRAND_NAMES[low]) return KNOWN_BRAND_NAMES[low];
+  if (base === low) {
+    return base
+      .split(/[\s_-]+/)
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+  }
+  return base;
+}

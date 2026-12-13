@@ -1,5 +1,5 @@
 import prisma from "@/lib/db";
-import { buildServiceSeoSlug, getBrandName } from "@/lib/seo-utils";
+import { buildServiceSeoSlug, formatServiceDisplayName, getBrandName } from "@/lib/seo-utils";
 
 export interface PublicBlogItem {
   id: string;
@@ -608,7 +608,7 @@ export async function renderBlogHtmlWithServiceCards(rawHtml: string): Promise<s
   return rawHtml.replace(/\[service:([a-zA-Z0-9_-]+)\]/gi, (_full, rawCode: string) => {
     const code = rawCode.toLowerCase();
     const svc = svcMap.get(code);
-    const displayName = svc?.name || rawCode.charAt(0).toUpperCase() + rawCode.slice(1);
+    const displayName = formatServiceDisplayName(svc?.name, svc?.providerCode || code);
     const seoHref = `/${buildServiceSeoSlug(svc?.providerCode || code, svc?.slug)}`;
 
     return `<div class="not-prose my-8 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#0B1C30] via-[#102542] to-[#1a1c4b] text-white border border-indigo-400/25 shadow-xl">
@@ -619,13 +619,13 @@ export async function renderBlogHtmlWithServiceCards(rawHtml: string): Promise<s
             ${escapeHtml(brandName)} Aktif Fiziksel SIM • İade Garantili
           </div>
           <div class="text-lg sm:text-xl font-black tracking-tight text-white">${escapeHtml(displayName)} Sanal Numara &amp; Anlık SMS Onay</div>
-          <p class="text-xs text-slate-300 font-medium">150+ ülke operatörü • Ortalama 5 sn kod teslimatı • Kod gelmezse otomatik bakiye iadesi</p>
+          <p class="text-xs text-slate-300 font-medium" style="margin-bottom:0;">150+ ülke operatörü • Ortalama 5 sn kod teslimatı • Kod gelmezse otomatik bakiye iadesi</p>
         </div>
         <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-          <a href="${escapeHtml(seoHref)}" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold transition-all no-underline">
+          <a href="${escapeHtml(seoHref)}" class="onaytr-cta-btn px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold transition-all" style="color:#ffffff;text-decoration:none;">
             Ülke &amp; Fiyatlar
           </a>
-          <a href="/dashboard" class="px-5 py-2.5 rounded-xl bg-[#4648d4] hover:bg-[#585ae6] text-white text-xs font-black shadow-lg shadow-[#4648d4]/30 transition-all no-underline">
+          <a href="/dashboard" class="onaytr-cta-btn px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-black shadow-lg shadow-emerald-500/25 transition-all" style="color:#052e16;text-decoration:none;">
             Hemen Numara Al →
           </a>
         </div>

@@ -247,7 +247,7 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
                 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-6 [&_ul]:space-y-2
                 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-6 [&_ol]:space-y-2
                 [&_strong]:font-extrabold [&_strong]:text-slate-900 [&_strong]:dark:text-white
-                [&_a]:text-[#4648d4] [&_a]:dark:text-indigo-400 [&_a]:underline [&_a]:font-bold
+                [&_a:not(.onaytr-cta-btn)]:text-[#4648d4] [&_a:not(.onaytr-cta-btn)]:dark:text-indigo-400 [&_a:not(.onaytr-cta-btn)]:underline [&_a:not(.onaytr-cta-btn)]:font-bold
                 [&_table]:w-full [&_table]:border-collapse [&_table]:my-6 [&_table]:rounded-xl [&_table]:overflow-hidden
                 [&_th]:bg-slate-100 [&_th]:dark:bg-slate-800 [&_th]:p-3.5 [&_th]:text-left [&_th]:text-xs [&_th]:font-black [&_th]:text-slate-900 [&_th]:dark:text-white
                 [&_td]:p-3.5 [&_td]:border-t [&_td]:border-slate-200/80 [&_td]:dark:border-slate-800 [&_td]:text-xs"

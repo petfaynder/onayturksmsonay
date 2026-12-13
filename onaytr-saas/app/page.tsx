@@ -187,7 +187,7 @@ export default function LandingPage() {
       {/* ═══════════════════════════════════════════════════════════════════════
           MAIN CONTENT
       ═══════════════════════════════════════════════════════════════════════ */}
-      <main className="pt-20">
+      <div className="pt-20">
         
         {/* ─── Hero Section ─── */}
         <section className="relative min-h-[90vh] flex items-center px-6 md:px-24 max-w-[1440px] mx-auto micro-grid overflow-visible">
@@ -811,7 +811,7 @@ export default function LandingPage() {
                       <div className="w-3 h-3 rounded-full bg-[#f9e2af]"></div>
                       <div className="w-3 h-3 rounded-full bg-[#a6e3a1]"></div>
                     </div>
-                    <div className="text-[11px] font-mono text-white/40">sms_api_v2.py</div>
+                    <div className="text-[11px] font-mono text-white/40">onaytr_api_v1.py</div>
                     <div className="w-10"></div>
                   </div>
                   
@@ -938,7 +938,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-      </main>
+      </div>
 
       <script
         type="application/ld+json"

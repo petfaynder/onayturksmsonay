@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Award, ChevronRight, Smartphone } from "lucide-react";
 import prisma from "@/lib/db";
-import { buildServiceSeoSlug, getBrandName, getSiteBaseUrl } from "@/lib/seo-utils";
+import { buildServiceSeoSlug, formatServiceDisplayName, getBrandName, getSiteBaseUrl } from "@/lib/seo-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -150,7 +150,7 @@ export default async function SeoCollectionDetailPage({ params }: PageProps) {
                   </div>
                   <div>
                     <div className="text-sm font-black text-slate-900 dark:text-white group-hover:text-[#4648d4]">
-                      {svc.name}
+                      {formatServiceDisplayName(svc.name, svc.providerCode)}
                     </div>
                     <div className="text-[11px] font-semibold text-slate-500">Anlık SMS Onay • 150+ Ülke</div>
                   </div>

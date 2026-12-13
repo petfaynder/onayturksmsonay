@@ -76,7 +76,7 @@ export default function Navbar() {
       <div className="w-full py-8 flex justify-center relative z-50">
         <Link href="/" className="text-3xl font-black text-[#4648d4] tracking-tighter flex items-center gap-2 group">
           <div className="w-10 h-10 bg-[#4648d4] rounded-xl flex items-center justify-center text-white text-xl shadow-lg shadow-[#4648d4]/20 group-hover:scale-110 transition-transform">O</div>
-          <span className="bg-gradient-to-r from-[#0B1C30] to-[#4648d4] dark:from-white dark:to-slate-350 bg-clip-text text-transparent font-sans">SMSAL</span>
+          <span className="bg-gradient-to-r from-[#0B1C30] to-[#4648d4] dark:from-white dark:to-slate-350 bg-clip-text text-transparent font-sans">OnayTR</span>
         </Link>
       </div>
     );
@@ -90,7 +90,7 @@ export default function Navbar() {
           <div className="flex items-center gap-12">
             <Link href="/" className="text-2xl font-black text-[#4648d4] tracking-tighter flex items-center gap-2 group">
               <div className="w-9 h-9 bg-[#4648d4] rounded-xl flex items-center justify-center text-white text-lg shadow-md shadow-[#4648d4]/20 group-hover:scale-110 transition-transform">O</div>
-              <span className="bg-gradient-to-r from-[#0B1C30] to-[#4648d4] dark:from-white dark:to-slate-350 bg-clip-text text-transparent font-sans">SMSAL</span>
+              <span className="bg-gradient-to-r from-[#0B1C30] to-[#4648d4] dark:from-white dark:to-slate-350 bg-clip-text text-transparent font-sans">OnayTR</span>
             </Link>
             
             {/* Desktop Links */}

@@ -3,6 +3,7 @@ import { notFound, permanentRedirect, redirect } from "next/navigation";
 import prisma from "@/lib/db";
 import {
   buildServiceSeoSlug,
+  formatServiceDisplayName,
   getBrandName,
   getSiteBaseUrl,
   LEGACY_SERVICE_SLUG_TO_CODE,
@@ -119,7 +120,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const [brandName, baseUrl] = await Promise.all([getBrandName(), getSiteBaseUrl()]);
   const { service, canonicalSlug } = resolved;
-  const displayName = DISPLAY_NAMES[service.providerCode] || service.name;
+  const displayName = formatServiceDisplayName(service.name, service.providerCode);
 
   const title =
     service.metaTitle || `${displayName} Sanal Numara Alma & Anlık SMS Onay | ${brandName}`;
@@ -198,7 +199,7 @@ export default async function ServiceSeoPage({ params }: PageProps) {
       .catch(() => []),
   ]);
 
-  const displayName = DISPLAY_NAMES[service.providerCode] || service.name;
+  const displayName = formatServiceDisplayName(service.name, service.providerCode);
   const customFaqs = Array.isArray(service.faqJson)
     ? (service.faqJson as Array<{ q: string; a: string }>).filter((f) => f?.q && f?.a)
     : [];
@@ -207,7 +208,7 @@ export default async function ServiceSeoPage({ params }: PageProps) {
 
   const siblingServices = topServices.map((s) => ({
     slug: buildServiceSeoSlug(s.providerCode, s.slug),
-    name: DISPLAY_NAMES[s.providerCode] || s.name,
+    name: formatServiceDisplayName(s.name, s.providerCode),
   }));
 
   const jsonLd = {

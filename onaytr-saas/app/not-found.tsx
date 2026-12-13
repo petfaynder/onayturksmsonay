@@ -1,41 +1,11 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { permanentRedirect, redirect } from "next/navigation";
 import { ArrowRight, Compass, Home, Smartphone, BookOpen } from "lucide-react";
-import prisma from "@/lib/db";
+import NotFoundLoggerClient from "@/components/NotFoundLoggerClient";
 
-export default async function NotFoundPage() {
-  const hdrs = await headers();
-  const rawPath = (hdrs.get("x-url") || "").split("?")[0].trim();
-
-  if (rawPath && rawPath.startsWith("/") && rawPath.length <= 240 && !rawPath.startsWith("/_next")) {
-    const redir = await prisma.urlRedirect.findUnique({ where: { fromPath: rawPath } }).catch(() => null);
-    if (redir && redir.isActive && redir.toPath && redir.toPath !== rawPath) {
-      await prisma.urlRedirect
-        .update({ where: { id: redir.id }, data: { hitCount: { increment: 1 } } })
-        .catch(() => {});
-      if (redir.statusCode === 301 || redir.statusCode === 308) {
-        permanentRedirect(redir.toPath);
-      } else {
-        redirect(redir.toPath);
-      }
-    }
-
-    if (rawPath !== "/proxy-satin-al" && !/\.(ico|png|jpg|svg|map|js|css)$/i.test(rawPath)) {
-      const referer = hdrs.get("referer")?.slice(0, 480) || null;
-      const safePath = rawPath.slice(0, 190);
-      await prisma.notFoundLog
-        .upsert({
-          where: { path: safePath },
-          create: { path: safePath, lastRef: referer, hitCount: 1 },
-          update: { hitCount: { increment: 1 }, lastHitAt: new Date(), ...(referer ? { lastRef: referer } : {}) },
-        })
-        .catch(() => {});
-    }
-  }
-
+export default function NotFoundPage() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 pt-28 pb-16 relative overflow-hidden">
+      <NotFoundLoggerClient />
       <div className="max-w-2xl w-full glass-premium rounded-3xl p-8 md:p-12 text-center space-y-6 shadow-xl border border-slate-200/60 dark:border-slate-800">
         <div className="w-16 h-16 rounded-2xl bg-[#4648d4]/10 text-[#4648d4] flex items-center justify-center mx-auto">
           <Compass className="w-8 h-8" />
@@ -73,7 +43,7 @@ export default async function NotFoundPage() {
           >
             <BookOpen className="w-5 h-5 text-indigo-500 mb-2" />
             <div className="text-xs font-black text-slate-800 dark:text-white group-hover:text-[#4648d4]">Rehberler</div>
-            <div className="text-[11px] text-slate-500">Dijital gizlilik & ipuçları</div>
+            <div className="text-[11px] text-slate-500">Dijital gizlilik &amp; ipuçları</div>
           </Link>
         </div>
 

@@ -36,12 +36,12 @@
     "hash": "9020733729bae5935d95f35ff173e24e"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\app\\not-found.tsx": {
-    "mtime": 1797160524.4321723,
-    "hash": "2d286d9bba95e0196cc240873bdeeb2a"
+    "mtime": 1797162100.857741,
+    "hash": "f8c67d68ba0fce8351deff048082a484"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\app\\page.tsx": {
-    "mtime": 1797159598.9840593,
-    "hash": "37dce70cf9c1335aaaa76d53ea07621d"
+    "mtime": 1797162123.0215318,
+    "hash": "1558913139eec7253301d1a8416551b2"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\app\\robots.ts": {
     "mtime": 1797159441.1278958,
@@ -128,8 +128,8 @@
     "hash": "4b130ea57693425fed304239167c8fa8"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\app\\admin\\services\\page.tsx": {
-    "mtime": 1783877348.536572,
-    "hash": "cb5b1f86177fb3dc944d6f0320e0a8ce"
+    "mtime": 1797162123.5070927,
+    "hash": "6ef85ae6a6e521fa378888153ab784c4"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\app\\admin\\services\\[id]\\page.tsx": {
     "mtime": 1783968577.4685202,
@@ -428,8 +428,8 @@
     "hash": "42f6cdd2e533b2d5fdcaa1d1ced57116"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\app\\blog\\[slug]\\page.tsx": {
-    "mtime": 1797159847.2559419,
-    "hash": "b39dd6c4eaf7e6489efa202cf25e0dbf"
+    "mtime": 1797162099.2232814,
+    "hash": "03dfccddd7afcc69fe5003a6a7078955"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\app\\blog\\[slug]\\ReadingProgressBar.tsx": {
     "mtime": 1784495271.618261,
@@ -488,8 +488,8 @@
     "hash": "7736cbdf2f06a55c368dc721c85cfa17"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\app\\koleksiyon\\[slug]\\page.tsx": {
-    "mtime": 1797159846.3745842,
-    "hash": "a557ad5e1d6934c0fad324195a2454dd"
+    "mtime": 1797162123.9867034,
+    "hash": "70ccd18bb012353d32568c1cd9f5b559"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\app\\kullanimkosullari\\page.tsx": {
     "mtime": 1797159635.8510518,
@@ -544,8 +544,8 @@
     "hash": "9bca2255a0a34e948c2c010674df93b0"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\app\\[serviceSlug]\\page.tsx": {
-    "mtime": 1797159845.9405415,
-    "hash": "56356b69b9c4844c2bebe3d509f54762"
+    "mtime": 1797162099.8811882,
+    "hash": "e3b9d9814152d5b9d390c0c1a9294a88"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\app\\[serviceSlug]\\ServiceSeoClient.tsx": {
     "mtime": 1797159845.525831,
@@ -608,8 +608,8 @@
     "hash": "66d8359b9c4f6c50bba8e827a5bfc15b"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\components\\Footer.tsx": {
-    "mtime": 1797157626.1213331,
-    "hash": "26acae8e91e8693d14ec25feb399dd01"
+    "mtime": 1797162122.5457313,
+    "hash": "384cf2c9f25db0362a696c65720f27b7"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\components\\LanguageProvider.tsx": {
     "mtime": 1784493756.3211296,
@@ -624,8 +624,12 @@
     "hash": "1124606c03d9a419a11c10503b24691f"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\components\\Navbar.tsx": {
-    "mtime": 1785520309.5554807,
-    "hash": "d77e3d61d95799fed28e9c56ac1eb5bb"
+    "mtime": 1797162140.59805,
+    "hash": "3041012d1678d3357caf071cc672c91d"
+  },
+  "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\components\\NotFoundLoggerClient.tsx": {
+    "mtime": 1797162100.3626735,
+    "hash": "c9062ca65d0f063f1cd257cb53d61b12"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\components\\ProfileSettingsClient.tsx": {
     "mtime": 1784233072.3477342,
@@ -648,8 +652,8 @@
     "hash": "683733c79541a6f48a1a1aa464b4a6ae"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\components\\TurnstileWidget.tsx": {
-    "mtime": 1784129908.5782785,
-    "hash": "1e05825ac3517513e2f3e1fef80d4f6d"
+    "mtime": 1797162121.5775468,
+    "hash": "6fd27d2465686aa228901e139d5299c8"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\components\\TwoFACard.tsx": {
     "mtime": 1784233145.290938,
@@ -668,8 +672,8 @@
     "hash": "f50bb06fd605173ab1d99849fa740346"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\components\\admin\\SeoControlCenterClient.tsx": {
-    "mtime": 1797159939.4920192,
-    "hash": "edaed4902f63498453086a87f9779f04"
+    "mtime": 1797162141.8166058,
+    "hash": "fa0cf4bfbc08efb9dcc7689f8c8faa6d"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\lib\\apiAuth.ts": {
     "mtime": 1784230999.2509277,
@@ -680,8 +684,8 @@
     "hash": "be9bb47350a214a1f19a9117331aa0de"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\lib\\blog-service.ts": {
-    "mtime": 1797159542.4489322,
-    "hash": "7b5ca3c5fe862da9b40f4b6bc5d57929"
+    "mtime": 1797162098.5434973,
+    "hash": "bcd236f31704729ada31e8d974002505"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\lib\\db.ts": {
     "mtime": 1783799385.5628662,
@@ -708,8 +712,8 @@
     "hash": "f65c2803d536987baa78fe243ccf212b"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\lib\\seo-utils.ts": {
-    "mtime": 1797157915.5795715,
-    "hash": "aeef8f9820864572e5cded8ac736a25b"
+    "mtime": 1797162097.8467503,
+    "hash": "d1b9bc9f39c405a8e249bb7219042560"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\lib\\settings.ts": {
     "mtime": 1784129826.9292736,
@@ -724,8 +728,8 @@
     "hash": "8728dadcfc3e02b5180f4f616633c78a"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\lib\\translations.ts": {
-    "mtime": 1797157642.9709768,
-    "hash": "fb54f754d3662a4649a90ce39bfd7f0b"
+    "mtime": 1797162141.8171644,
+    "hash": "bb4b78be891afb3647a329082b6d9731"
   },
   "C:\\Users\\Tolga\\Desktop\\Proje Siteleri\\mobilonay\\onaytr-saas\\lib\\turnstile.ts": {
     "mtime": 1784129843.309235,

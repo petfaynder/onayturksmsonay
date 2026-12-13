@@ -50,25 +50,9 @@ export default async function AdminServicesPage({
           <p className="text-slate-500 mt-1">Sistemde satılacak servisleri ve özel kâr marjlarını yönetin.</p>
         </div>
         
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3 w-full xl:w-auto">
+        <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
           <BulkServiceActions />
-          
-          <div className="flex items-center gap-3">
-            <form className="relative flex-1 sm:flex-none" method="GET">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Search className="h-5 w-5 text-slate-400" />
-              </div>
-              <input
-                type="text"
-                name="search"
-                defaultValue={search}
-                placeholder="Servis Ara..."
-                className="w-full sm:w-48 pl-10 pr-4 py-2 bg-white/60 border border-white focus:border-teal-400 rounded-xl text-slate-800 outline-none shadow-sm"
-              />
-            </form>
-            
-            <SyncButton />
-          </div>
+          <SyncButton />
         </div>
       </div>
 

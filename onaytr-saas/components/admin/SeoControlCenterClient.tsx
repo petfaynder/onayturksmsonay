@@ -587,7 +587,7 @@ export function SeoControlCenterClient() {
           </div>
           <h1 className="text-2xl font-bold text-[#101828]">OnayTR SEO &amp; GEO Komuta Merkezi</h1>
           <p className="text-xs text-[#667085]">
-            150+ Kriterli Derin Teknik Denetçi • 4 Sağlayıcılı Yapay Zeka Konseyi • 21 Günlük Auto-Rollback • Sırsız Müşteri PDF Raporu
+            150+ Kriterli Derin Teknik Denetçi • 4 Sağlayıcılı Yapay Zeka Konseyi • 21 Günlük Auto-Rollback • Kurumsal Sunum PDF Raporu
           </p>
         </div>
 
@@ -707,7 +707,7 @@ export function SeoControlCenterClient() {
           { id: "COUNCIL" as TabId, label: "AI Konsey & Auto-Rollback", icon: Brain },
           { id: "REPORTS" as TabId, label: "AI Rapor Üretici (PDF)", icon: FileText },
           { id: "GEO_PR" as TabId, label: "GEO, Tedarik & PR Bekçisi", icon: Globe },
-          { id: "GOVERNANCE" as TabId, label: "33 Model, pgvector & Ayarlar", icon: Database },
+          { id: "GOVERNANCE" as TabId, label: "AI Modeller, pgvector & Ayarlar", icon: Database },
         ].map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
