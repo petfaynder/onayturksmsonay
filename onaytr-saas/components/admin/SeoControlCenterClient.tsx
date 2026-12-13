@@ -582,7 +582,10 @@ export function SeoControlCenterClient() {
               LiteLLM: {data.watchdog?.litellmReachable ? `${data.watchdog.registeredModelsCount} Model Aktif` : "Fallback"}
             </span>
             <span className="rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-[11px] font-semibold text-[#344054]">
-              pgvector: {data.watchdog?.pgvector.connected ? `${data.watchdog.pgvector.memoriesCount} Hafıza` : "Hazır Değil"}
+              pgvector:{" "}
+              {data.watchdog?.pgvector.connected
+                ? `${data.watchdog.pgvector.embeddingsCount} Vektör • ${data.watchdog.pgvector.memoriesCount} Hafıza`
+                : "Hazır Değil"}
             </span>
           </div>
           <h1 className="text-2xl font-bold text-[#101828]">OnayTR SEO &amp; GEO Komuta Merkezi</h1>
@@ -1424,7 +1427,7 @@ export function SeoControlCenterClient() {
                   onClick={() =>
                     runAction(
                       "seed_collections_now",
-                      { maxToCreate: 4 },
+                      { maxToCreate: 2 },
                       "Programatik /koleksiyon vitrin sayfaları oluşturuldu ve Sitemap'e eklendi."
                     )
                   }

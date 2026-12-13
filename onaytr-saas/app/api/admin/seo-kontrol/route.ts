@@ -337,7 +337,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "seed_collections_now") {
-      const maxToCreate = Math.min(4, Math.max(1, Number(body.maxToCreate || 4)));
+      const maxToCreate = Math.min(4, Math.max(1, Number(body.maxToCreate || 2)));
       const result = await ensureProgrammaticCollectionCreated(maxToCreate);
       return NextResponse.json({ ok: true, result });
     }
@@ -658,7 +658,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "reindex_pgvector") {
-      const result = await reIndexAllAmuraEmbeddings(250);
+      const result = await reIndexAllAmuraEmbeddings(250, 120);
       return NextResponse.json({ ok: result.ok, result, error: result.error });
     }
 

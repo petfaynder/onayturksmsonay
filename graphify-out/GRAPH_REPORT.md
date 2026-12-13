@@ -1,16 +1,16 @@
 # Graph Report - mobilonay  (2026-12-13)
 
 ## Corpus Check
-- 216 files · ~176,249 words
+- 216 files · ~176,328 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 997 nodes · 2143 edges · 81 communities (73 shown, 8 thin omitted)
+- 997 nodes · 2143 edges · 80 communities (73 shown, 7 thin omitted)
 - Extraction: 79% EXTRACTED · 21% INFERRED · 0% AMBIGUOUS · INFERRED: 446 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8da0ef55`
+- Built from commit: `ad8a00ea`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -58,16 +58,15 @@
 - [[_COMMUNITY_Community 41|Community 41]]
 - [[_COMMUNITY_Community 42|Community 42]]
 - [[_COMMUNITY_Community 44|Community 44]]
-- [[_COMMUNITY_Community 45|Community 45]]
-- [[_COMMUNITY_Community 50|Community 50]]
+- [[_COMMUNITY_Community 49|Community 49]]
+- [[_COMMUNITY_Community 52|Community 52]]
 - [[_COMMUNITY_Community 53|Community 53]]
 - [[_COMMUNITY_Community 54|Community 54]]
 - [[_COMMUNITY_Community 55|Community 55]]
-- [[_COMMUNITY_Community 56|Community 56]]
+- [[_COMMUNITY_Community 72|Community 72]]
 - [[_COMMUNITY_Community 73|Community 73]]
 - [[_COMMUNITY_Community 74|Community 74]]
-- [[_COMMUNITY_Community 75|Community 75]]
-- [[_COMMUNITY_Community 80|Community 80]]
+- [[_COMMUNITY_Community 79|Community 79]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `getSiteBaseUrl()` - 62 edges
@@ -91,7 +90,7 @@
 - `PATCH()` --calls--> `createAuditLog()`  [INFERRED]
   app/api/admin/users/route.ts → lib/audit.ts
 - `POST()` --calls--> `getSystemSetting()`  [INFERRED]
-  app/api/payment/oxapay/route.ts → lib/settings.ts
+  app/api/payment/paytr/route.ts → lib/settings.ts
 
 ## Hyperedges (group relationships)
 - **Multi-Provider Pricing & Margin Calculation Pipeline (5Sim + HeroSMS + ECCEngine)** — admin_service_detail_page, admin_page_admindashboard, settingsform_component, ecc_eccengine, fivesim_fivesimprovider, herosms_herosmsprovider, prisma_service, prisma_country [EXTRACTED 1.00]
@@ -110,7 +109,7 @@
 - **Developer API Token & Webhook Management Ecosystem** — developerclient_component, route_api_user_settings, route_api_user_settings_test_webhook, route_api_v1_public, apiauth_authenticateapirequest, schema_prisma_user [INFERRED 0.95]
 - **Dual-Surface Route-Aware UI Shell (Public Marketing vs User Dashboard)** — decision_log_route_separation, decision_log_dashboard_intactness, navbar_component, dashboardheader_component, meshbackground_component, footer_component, themeprovider_context, languageprovider_context [INFERRED 0.95]
 
-## Communities (81 total, 8 thin omitted)
+## Communities (80 total, 7 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.05
@@ -137,48 +136,48 @@ Cohesion: 0.08
 Nodes (11): DELETE(), GET(), getUser(), POST(), TurnstileWidget(), Console-Only Mock Contact Submission (Unpersisted), isPrivateOrReservedIp(), validateSafeExternalWebhookUrl() (+3 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.09
-Nodes (17): GET(), POST(), GET(), POST(), authenticateApiRequest(), updateUserTierAndSpend(), Prisma Order Model (PENDING, COMPLETED, CANCELLED), Prisma Service Catalog Model (+9 more)
+Cohesion: 0.1
+Nodes (17): GET(), POST(), POST(), GET(), POST(), authenticateApiRequest(), updateUserTierAndSpend(), Prisma Order Model (PENDING, COMPLETED, CANCELLED) (+9 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.09
 Nodes (6): useLanguage(), PrivacyPage(), RefundPage(), TermsPage(), KvkkPage(), PrivacyPage()
 
 ### Community 8 - "Community 8"
-Cohesion: 0.18
-Nodes (13): 10-Minute Provider Failure Auto-Block Circuit Breaker (>=50% fail in >=3 tries), Upfront Balance Deduction with Multi-Provider Fallback & Delta Settlement, ECCEngine, In-Memory globalThis Raw & Role-Tier Pricing Cache, fetchRawProviderPrices(), GET(), isProviderInAuthCooldown(), fetchRentRawPrices() (+5 more)
+Cohesion: 0.16
+Nodes (14): 10-Minute Provider Failure Auto-Block Circuit Breaker (>=50% fail in >=3 tries), Upfront Balance Deduction with Multi-Provider Fallback & Delta Settlement, ECCEngine, In-Memory globalThis Raw & Role-Tier Pricing Cache, fetchRawProviderPrices(), GET(), isProviderInAuthCooldown(), fetchRentRawPrices() (+6 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.14
-Nodes (7): countryCallingCodes Map, Customer SMS Delivery Webhook URL, HeroSMS Handler HTTP API (hero-sms.com), HeroSMS Country & Service Bidirectional Mappings, Dual NextAuth Session and X-Internal-Key V1 Auth Pattern, HeroSmsProvider, Aggregate RENT Order SMS Messages as JSON Instead of Completing on First SMS
+Cohesion: 0.1
+Nodes (11): POST /api/orders/buy, handleRegenerateToken(), showAlert(), showConfirm(), handleBuy(), handleCancel(), handleFinishOrder(), handleResendSms() (+3 more)
 
 ### Community 10 - "Community 10"
 Cohesion: 0.13
-Nodes (16): AdminSidebar (Admin Navigation Menu), AdminUserDetailClient (Admin User Balance, Tier, Role, Ban, History Manager), AdminUserRow (Admin Users Table Row), PATCH /api/admin/users (Admin User Balance, Role, Tier, Ban & Token API), NextAuth Configuration (Google OAuth, Credentials, Turnstile, TOTP 2FA), GET(), isAdmin(), RootLayout (GA4, Custom Scripts, Maintenance Gate, Providers) (+8 more)
+Nodes (17): BalancePage(), RootLayout generateMetadata (DB-Driven SEO Metadata), sendSystemEmail(), generateReferralCode(), getSystemSetting(), verifyTurnstileToken(), sendWebhookNotification(), POST() (+9 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.11
-Nodes (13): POST /api/orders/buy, POST /api/orders/rent, handleRegenerateToken(), showAlert(), showConfirm(), handleBuy(), handleCancel(), handleFinishOrder() (+5 more)
+Cohesion: 0.13
+Nodes (16): AdminSidebar (Admin Navigation Menu), AdminUserDetailClient (Admin User Balance, Tier, Role, Ban, History Manager), AdminUserRow (Admin Users Table Row), PATCH /api/admin/users (Admin User Balance, Role, Tier, Ban & Token API), NextAuth Configuration (Google OAuth, Credentials, Turnstile, TOTP 2FA), GET(), isAdmin(), RootLayout (GA4, Custom Scripts, Maintenance Gate, Providers) (+8 more)
 
 ### Community 12 - "Community 12"
+Cohesion: 0.14
+Nodes (4): countryCallingCodes Map, HeroSMS Handler HTTP API (hero-sms.com), HeroSMS Country & Service Bidirectional Mappings, HeroSmsProvider
+
+### Community 13 - "Community 13"
 Cohesion: 0.11
 Nodes (23): GET/POST /api/favorites, GET /api/me, POST /api/orders/cancel, GET /api/orders/check, POST /api/orders/finish, GET /api/orders, POST /api/orders/resend, GET /api/pricing (+15 more)
 
-### Community 13 - "Community 13"
-Cohesion: 0.15
-Nodes (4): POST(), 3-Minute Minimum Cooldown Before Order Cancellation, FiveSimProvider, Prisma Model: Order
-
 ### Community 14 - "Community 14"
-Cohesion: 0.17
-Nodes (13): BalancePage(), RootLayout generateMetadata (DB-Driven SEO Metadata), sendSystemEmail(), getSystemSetting(), verifyTurnstileToken(), sendWebhookNotification(), Prisma SystemSetting Model, POST() (+5 more)
+Cohesion: 0.18
+Nodes (6): 3-Minute Minimum Cooldown Before Order Cancellation, Customer SMS Delivery Webhook URL, Dual NextAuth Session and X-Internal-Key V1 Auth Pattern, FiveSimProvider, Prisma Model: Order, Aggregate RENT Order SMS Messages as JSON Instead of Completing on First SMS
 
 ### Community 15 - "Community 15"
-Cohesion: 0.19
-Nodes (9): POST(), Oxapay Merchant REST API (api.oxapay.com), Shopier Payment Gateway (shopier-api), POST(), Prisma Model: SystemSetting, Prisma Model: Transaction, Prisma Model: User, POST() (+1 more)
-
-### Community 16 - "Community 16"
 Cohesion: 0.17
 Nodes (8): getAdmin(), POST(), invalidateSettingsCache(), Prisma ApiProvider Model (5sim & HeroSMS Credentials, Priority, isActive), Prisma SystemSetting Model (Dynamic Key-Value Config Store), Bulk Price Default Margin Update Writes SystemSetting Without Calling invalidateSettingsCache, System Settings In-Memory TTL Cache (60s), POST()
+
+### Community 16 - "Community 16"
+Cohesion: 0.21
+Nodes (8): POST(), Oxapay Merchant REST API (api.oxapay.com), Shopier Payment Gateway (shopier-api), Prisma Model: SystemSetting, Prisma Model: Transaction, Prisma Model: User, POST(), PayTR & Shopier HMAC Payment Callback Subsystem
 
 ### Community 17 - "Community 17"
 Cohesion: 0.17
@@ -196,29 +195,33 @@ Nodes (16): AppLayoutWrapper (Public Navbar/Footer vs App Shell Switcher), Dashb
 Cohesion: 0.15
 Nodes (10): AdminCountryRow (Per-Country 5Sim/HeroSMS Margin & Status Editor), AdminServiceDetailClient (Provider Cost/Margin/Stock Comparison), AdminServiceRow (Single Service Margin & Status Row), AdminServicesList (Drag-and-Drop Service Ordering & Margin Table), PATCH /api/admin/countries (Admin Country Margin & Active Status API), PATCH /api/admin/services (Admin Service Margin, SortOrder & Status API), BulkCountryActions (Bulk Country Activation & Provider Margin Toolbar), BulkServiceActions (Bulk Service Activation & Provider Margin Toolbar) (+2 more)
 
-### Community 22 - "Community 22"
+### Community 21 - "Community 21"
 Cohesion: 0.15
 Nodes (14): AboutPage (Smart Routing, Physical SIM & KVKK Overview), authenticateApiRequest(), createAuditLog(), PrismaClient Singleton, DeveloperClient, ECCEngine (USD/TRY Exchange Rate & Global Margin Engine), ECCEngine.getTierDiscount(), ECCEngine.getUsdToTryRate() (+6 more)
 
-### Community 23 - "Community 23"
+### Community 22 - "Community 22"
 Cohesion: 0.17
 Nodes (4): GET(), isAdmin(), auth() NextAuth Session Resolver, Prisma AuditLog Model (Admin Action Trail)
 
-### Community 25 - "Community 25"
+### Community 24 - "Community 24"
 Cohesion: 0.2
 Nodes (4): async(), fmt(), fmtDur(), runAction()
 
-### Community 26 - "Community 26"
+### Community 25 - "Community 25"
 Cohesion: 0.18
 Nodes (5): CancelButton (3-Minute Cooldown SMS Order Cancel Button), KullanimKosullariPage (/kullanimkosullari Turkish Alias), 3-Minute Cooldown Before Allowing SMS Order Cancellation & Refund, RefundPage(), TermsPage()
 
-### Community 28 - "Community 28"
-Cohesion: 0.29
-Nodes (7): expireOrders(), startExpiryCron(), startAutonomousSeoCron(), GET(), processReferralCommission(), register(), Prisma ReferralEarning Model
+### Community 26 - "Community 26"
+Cohesion: 0.22
+Nodes (4): fetchOrders(), handleCancel(), getCountryName(), Multi-Language Mock Blog Fallback (TR/EN/AZ)
 
-### Community 29 - "Community 29"
+### Community 28 - "Community 28"
 Cohesion: 0.2
 Nodes (10): AdminCouponsPage (Promo & Discount Coupon CRUD UI), GET/POST/PATCH/DELETE /api/admin/coupons, POST /api/coupon, POST /api/payment/oxapay, POST /api/payment/paytr, POST /api/payment/shopier, BalanceClient.applyCoupon, BalanceClient (Deposit & Payment Method UI) (+2 more)
+
+### Community 29 - "Community 29"
+Cohesion: 0.28
+Nodes (7): expireOrders(), startExpiryCron(), startAutonomousSeoCron(), GET(), processReferralCommission(), register(), Prisma ReferralEarning Model
 
 ### Community 30 - "Community 30"
 Cohesion: 0.44
@@ -244,11 +247,11 @@ Nodes (3): handleAction(), handleBalanceSave(), showToast()
 Cohesion: 0.52
 Nodes (6): DELETE(), GET(), isAdmin(), PATCH(), POST(), Prisma Coupon Model (Discount Code, Type, Value, MinAmount, MaxUses, ExpiresAt)
 
-### Community 36 - "Community 36"
+### Community 37 - "Community 37"
 Cohesion: 0.52
 Nodes (5): sendBalanceNotification(), sendSmsNotification(), sendTelegramMessage(), Telegram Bot HTTP API (api.telegram.org), POST()
 
-### Community 37 - "Community 37"
+### Community 38 - "Community 38"
 Cohesion: 0.47
 Nodes (5): GET(), getUserId(), POST(), Prisma Model: UserFavorite, Prisma Model: UserRecentService
 
@@ -265,46 +268,42 @@ Cohesion: 0.6
 Nodes (3): getGoogleFaviconUrl(), getSrc(), getSimpleIconUrl()
 
 ### Community 44 - "Community 44"
-Cohesion: 0.5
-Nodes (3): generateReferralCode(), GET(), Prisma Model: ReferralEarning
-
-### Community 45 - "Community 45"
 Cohesion: 0.8
 Nodes (4): extractMatches(), fetchHtmlSafe(), inspectCompetitorForKeyword(), stripTags()
 
-### Community 50 - "Community 50"
+### Community 49 - "Community 49"
 Cohesion: 0.5
 Nodes (4): Walkthrough of Changes Document, Mock Proxy Purchase & Admin Proxy Management Subsystem, Protected /dashboard Route & Light Fintech Landing Page Separation, Dual-Pane Support Ticket & TicketReply Subsystem
 
-### Community 53 - "Community 53"
+### Community 52 - "Community 52"
 Cohesion: 0.67
 Nodes (3): Next.js Breaking Changes Agent Rules, CLAUDE.md Agent Rules Pointer, OnayTR SaaS Next.js Bootstrap README
 
-### Community 54 - "Community 54"
+### Community 53 - "Community 53"
 Cohesion: 0.67
 Nodes (3): POST /api/tickets/[id]/reply, GET/POST /api/tickets, SupportPage (Customer Ticket Thread & Creation UI)
 
-### Community 55 - "Community 55"
+### Community 54 - "Community 54"
 Cohesion: 0.67
 Nodes (3): AdminAnnouncementsPage (Announcement CRUD UI), GET/POST/PATCH/DELETE /api/admin/announcements, Prisma Announcement Model
 
-### Community 56 - "Community 56"
+### Community 55 - "Community 55"
 Cohesion: 0.67
 Nodes (3): API Route: /api/auth/turnstile-key, Cloudflare Turnstile Challenge Script, TurnstileWidget
 
 ## Knowledge Gaps
 - **91 isolated node(s):** `CLAUDE.md Agent Rules Pointer`, `OnayTR SaaS Next.js Bootstrap README`, `AboutPage (Smart Routing, Physical SIM & KVKK Overview)`, `HeroSMS Country & Service Code Mappings`, `Prisma AuditLog Model` (+86 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `auth() NextAuth Session Resolver` connect `Community 23` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 5`, `Community 8`, `Community 9`, `Community 10`, `Community 13`, `Community 15`, `Community 16`, `Community 17`, `Community 18`, `Community 20`, `Community 24`, `Community 31`, `Community 32`, `Community 35`, `Community 37`, `Community 44`?**
+- **Why does `auth() NextAuth Session Resolver` connect `Community 22` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 5`, `Community 8`, `Community 10`, `Community 11`, `Community 12`, `Community 14`, `Community 15`, `Community 16`, `Community 17`, `Community 18`, `Community 20`, `Community 23`, `Community 31`, `Community 32`, `Community 35`, `Community 38`?**
   _High betweenness centrality (0.256) - this node is a cross-community bridge._
-- **Why does `useLanguage()` connect `Community 7` to `Community 0`, `Community 5`, `Community 38`, `Community 6`, `Community 39`, `Community 11`, `Community 46`, `Community 47`, `Community 48`, `Community 18`, `Community 21`, `Community 24`, `Community 26`?**
+- **Why does `useLanguage()` connect `Community 7` to `Community 0`, `Community 36`, `Community 5`, `Community 6`, `Community 39`, `Community 9`, `Community 45`, `Community 46`, `Community 47`, `Community 18`, `Community 23`, `Community 25`, `Community 26`?**
   _High betweenness centrality (0.171) - this node is a cross-community bridge._
-- **Why does `getSystemSetting()` connect `Community 14` to `Community 32`, `Community 0`, `Community 2`, `Community 36`, `Community 5`, `Community 4`, `Community 6`, `Community 9`, `Community 44`, `Community 15`, `Community 16`, `Community 18`, `Community 28`?**
+- **Why does `getSystemSetting()` connect `Community 10` to `Community 32`, `Community 0`, `Community 2`, `Community 4`, `Community 5`, `Community 37`, `Community 6`, `Community 14`, `Community 15`, `Community 16`, `Community 18`, `Community 29`?**
   _High betweenness centrality (0.146) - this node is a cross-community bridge._
 - **Are the 36 inferred relationships involving `getSiteBaseUrl()` (e.g. with `generateMetadata()` and `robots()`) actually correct?**
   _`getSiteBaseUrl()` has 36 INFERRED edges - model-reasoned connections that need verification._

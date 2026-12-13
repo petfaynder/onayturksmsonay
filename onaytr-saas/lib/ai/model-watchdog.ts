@@ -215,79 +215,86 @@ export async function reIndexAllAmuraEmbeddings(maxServices = 200, maxNewPerRun 
   let indexedCollections = 0;
   let indexedBlogs = 0;
 
-  let embeddedThisRun = 0;
   const existingHashes = await getContentEmbeddingHashes().catch(() => new Map<string, string>());
-  const indexOne = async (
+  type PendingEmbedItem = {
+    entityType: SeoEntityType;
+    entityId: string;
+    url: string;
+    title: string;
+    text: string;
+    contentHash: string;
+  };
+
+  const queue: PendingEmbedItem[] = [];
+  const enqueueIfChanged = (
     entityType: SeoEntityType,
     entityId: string,
     url: string,
     title: string,
     bodyText: string
   ) => {
+    if (queue.length >= maxNewPerRun) return;
     const text = `${title} ${bodyText}`.trim();
     const contentHash = crypto.createHash("sha256").update(text).digest("hex");
-    if (existingHashes.get(`${entityType}:${entityId}`) === contentHash) return false;
-    if (embeddedThisRun >= maxNewPerRun) return false;
-    embeddedThisRun++;
-    const { embedding, modelUsed } = await callLiteLlmEmbedding(text);
-    if (modelUsed === "local-trigram-768") return false;
-    return upsertContentEmbedding({
-      entityType,
-      entityId,
-      url,
-      title: title.slice(0, 250),
-      contentHash,
-      embedding,
-    });
+    if (existingHashes.get(`${entityType}:${entityId}`) === contentHash) return;
+    queue.push({ entityType, entityId, url, title, text, contentHash });
   };
 
+  // Prioritize blogs & collections first so newly published guides/collections are always indexed immediately
+  for (const post of blogs) {
+    enqueueIfChanged(
+      "BLOG",
+      post.id,
+      `/blog/${post.slug}`,
+      post.title,
+      `${post.focusKeyword || ""} ${post.excerpt} ${stripHtml(post.contentHtml, 600)}`
+    );
+  }
+  for (const col of collections) {
+    enqueueIfChanged("COLLECTION", col.id, `/koleksiyon/${col.slug}`, col.title, col.focusKeyword);
+  }
   for (const s of services) {
     const slug = buildServiceSeoSlug(s.providerCode, s.slug);
-    if (
-      await indexOne(
-        "SERVICE",
-        s.id,
-        `/${slug}`,
-        `${s.name} SMS Onay & Sanal Numara`,
-        `${s.metaDescription || ""} ${stripHtml(s.seoDescription, 400)}`
-      )
-    ) {
-      indexedServices++;
-    }
+    enqueueIfChanged(
+      "SERVICE",
+      s.id,
+      `/${slug}`,
+      `${s.name} SMS Onay & Sanal Numara`,
+      `${s.metaDescription || ""} ${stripHtml(s.seoDescription, 400)}`
+    );
   }
-
   for (const c of countries) {
-    if (
-      await indexOne(
-        "COUNTRY",
-        c.id,
-        `/services?country=${c.providerCode}`,
-        `${c.name} Sanal Numara`,
-        stripHtml(c.seoDescription, 350)
-      )
-    ) {
-      indexedCountries++;
-    }
+    enqueueIfChanged(
+      "COUNTRY",
+      c.id,
+      `/services?country=${c.providerCode}`,
+      `${c.name} Sanal Numara`,
+      stripHtml(c.seoDescription, 350)
+    );
   }
 
-  for (const col of collections) {
-    if (await indexOne("COLLECTION", col.id, `/koleksiyon/${col.slug}`, col.title, col.focusKeyword)) {
-      indexedCollections++;
-    }
-  }
-
-  for (const post of blogs) {
-    if (
-      await indexOne(
-        "BLOG",
-        post.id,
-        `/blog/${post.slug}`,
-        post.title,
-        `${post.focusKeyword || ""} ${post.excerpt} ${stripHtml(post.contentHtml, 600)}`
-      )
-    ) {
-      indexedBlogs++;
-    }
+  const BATCH_CONCURRENCY = 8;
+  for (let i = 0; i < queue.length; i += BATCH_CONCURRENCY) {
+    const chunk = queue.slice(i, i + BATCH_CONCURRENCY);
+    await Promise.all(
+      chunk.map(async (item) => {
+        const { embedding, modelUsed } = await callLiteLlmEmbedding(item.text);
+        if (modelUsed === "local-trigram-768") return;
+        const saved = await upsertContentEmbedding({
+          entityType: item.entityType,
+          entityId: item.entityId,
+          url: item.url,
+          title: item.title.slice(0, 250),
+          contentHash: item.contentHash,
+          embedding,
+        });
+        if (!saved) return;
+        if (item.entityType === "SERVICE") indexedServices++;
+        else if (item.entityType === "COUNTRY") indexedCountries++;
+        else if (item.entityType === "COLLECTION") indexedCollections++;
+        else if (item.entityType === "BLOG") indexedBlogs++;
+      })
+    );
   }
 
   return {
