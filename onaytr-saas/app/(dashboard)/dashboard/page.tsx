@@ -46,6 +46,16 @@ export default function Dashboard() {
 
   const [selectedApp, setSelectedApp] = useState<string | null>('whatsapp');
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+
+  // Pre-select app & country when navigated from Homepage, Services, or Collections (?app=...&country=...)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const appParam = params.get('app')?.trim().toLowerCase();
+    const countryParam = params.get('country')?.trim().toLowerCase();
+    if (appParam) setSelectedApp(appParam);
+    if (countryParam) setSelectedCountry(countryParam);
+  }, []);
   
   const [appSearch, setAppSearch] = useState('');
   const [countrySearch, setCountrySearch] = useState('');
@@ -645,7 +655,7 @@ export default function Dashboard() {
                             </p>
                           </div>
                         ) : order.status === 'PENDING' ? (
-                          <div className={`rounded-xl p-3 flex items-center justify-center gap-2.5 text-xs font-black border animate-glow-pulse ${d('bg-indigo-50/50 border-indigo-100/50 text-indigo-750', 'bg-indigo-950/20 border-indigo-900/30 text-indigo-400')}`}>
+                          <div className={`rounded-xl p-3 flex items-center justify-center gap-2.5 text-xs font-black border animate-glow-pulse ${d('bg-indigo-50/50 border-indigo-100/50 text-indigo-700', 'bg-indigo-950/20 border-indigo-900/30 text-indigo-400')}`}>
                             <div className="relative flex h-2 w-2">
                               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
                               <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
@@ -1057,7 +1067,7 @@ export default function Dashboard() {
                       >
                         <Heart className={`h-3.5 w-3.5 ${isFavorite(selectedApp!, country.code) ? 'fill-rose-500' : ''}`} />
                       </button>
-                      <div className={`h-8 w-8 rounded-full flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white text-indigo-650 transition-colors ${d('bg-indigo-50/50', 'bg-indigo-950/20')}`}>
+                      <div className={`h-8 w-8 rounded-full flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white text-indigo-600 transition-colors ${d('bg-indigo-50/50', 'bg-indigo-950/20')}`}>
                         <ChevronDown className="h-4 w-4 shrink-0 -rotate-90 group-hover:translate-x-0.5 transition-transform" />
                       </div>
                   </div>

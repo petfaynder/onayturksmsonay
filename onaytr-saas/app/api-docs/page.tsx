@@ -239,11 +239,11 @@ export default function ApiDocsPage() {
                 className={`w-full text-left px-4 py-3 rounded-xl border transition-all text-xs font-bold flex items-center justify-between ${
                   selectedEndpoint.path === ep.path 
                     ? 'bg-[#4648d4]/10 border-[#4648d4]/20 text-[#4648d4] dark:bg-[#4648d4]/15' 
-                    : 'bg-white/50 dark:bg-slate-900/40 border-transparent hover:bg-slate-50 dark:hover:bg-slate-850 text-slate-600 dark:text-slate-400'
+                    : 'bg-white/50 dark:bg-slate-900/40 border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400'
                 }`}
               >
                 <div className="flex items-center gap-2.5 truncate">
-                  <span className={`px-2 py-0.5 rounded font-black text-[9px] uppercase tracking-wider ${ep.method === 'POST' ? 'bg-blue-100 text-blue-750 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-green-100 text-green-750 dark:bg-green-900/30 dark:text-green-300'}`}>
+                  <span className={`px-2 py-0.5 rounded font-black text-[9px] uppercase tracking-wider ${ep.method === 'POST' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-green-100 text-green-750 dark:bg-green-900/30 dark:text-green-300'}`}>
                     {ep.method}
                   </span>
                   <span className="font-mono text-slate-700 dark:text-slate-300 text-[11px]">{ep.path}</span>
@@ -259,13 +259,13 @@ export default function ApiDocsPage() {
             {/* Params & Details */}
             <div className="glass-premium p-6 md:p-8 rounded-3xl shadow-sm text-left">
               <div className="flex items-center gap-3 mb-4">
-                <span className={`px-3 py-1 rounded-md font-black text-xs uppercase tracking-wider ${selectedEndpoint.method === 'POST' ? 'bg-blue-150 text-blue-800 dark:bg-blue-900/40 dark:text-blue-350' : 'bg-green-150 text-green-800 dark:bg-green-900/40 dark:text-green-350'}`}>
+                <span className={`px-3 py-1 rounded-md font-black text-xs uppercase tracking-wider ${selectedEndpoint.method === 'POST' ? 'bg-blue-150 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-green-150 text-green-800 dark:bg-green-900/40 dark:text-green-350'}`}>
                   {selectedEndpoint.method}
                 </span>
                 <span className="font-mono text-base font-black text-slate-800 dark:text-white">https://onaytr.com{selectedEndpoint.path}</span>
               </div>
 
-              <p className="text-slate-600 dark:text-slate-350 text-sm leading-relaxed mb-8">
+              <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-8">
                 {getEndpointDesc(selectedEndpoint)}
               </p>
 
@@ -275,7 +275,7 @@ export default function ApiDocsPage() {
               </h3>
               {selectedEndpoint.params.length > 0 ? (
                 <div className="border border-slate-100 dark:border-slate-800/60 rounded-xl overflow-hidden mb-6">
-                  <div className="bg-slate-50 dark:bg-slate-850 px-4 py-2 border-b border-slate-100 dark:border-slate-800 text-[10px] font-black text-slate-400 uppercase tracking-widest grid grid-cols-12">
+                  <div className="bg-slate-50 dark:bg-slate-800 px-4 py-2 border-b border-slate-100 dark:border-slate-800 text-[10px] font-black text-slate-400 uppercase tracking-widest grid grid-cols-12">
                     <span className="col-span-4">Parametre</span>
                     <span className="col-span-3">Tip / Durum</span>
                     <span className="col-span-5">Açıklama</span>
@@ -292,7 +292,7 @@ export default function ApiDocsPage() {
                             <span className="text-[9px] text-slate-400 font-black tracking-wider uppercase">Opsiyonel</span>
                           )}
                         </div>
-                        <span className="col-span-5 text-slate-550 dark:text-slate-400 leading-normal">{p.desc}</span>
+                        <span className="col-span-5 text-slate-500 dark:text-slate-400 leading-normal">{p.desc}</span>
                       </div>
                     ))}
                   </div>
@@ -352,7 +352,7 @@ export default function ApiDocsPage() {
               </button>
 
               {/* Response Code Section */}
-              <div className="border-t border-slate-800/60 bg-[#161B22]/30 p-5 font-mono text-[11px] text-slate-450 leading-relaxed">
+              <div className="border-t border-slate-800/60 bg-[#161B22]/30 p-5 font-mono text-[11px] text-slate-400 leading-relaxed">
                 <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">JSON Response (200 OK)</span>
                 <pre className="text-slate-400 max-h-40 overflow-y-auto no-scrollbar">{selectedEndpoint.response}</pre>
               </div>

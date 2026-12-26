@@ -48,10 +48,13 @@ function isRateLimited(
 // ─── Rate Limit Configuration ───────────────────────────────────────────────
 // [pathPrefix, maxRequests, windowMs]
 const RATE_LIMIT_RULES: [string, number, number][] = [
-  // Auth endpoints — tight limits to prevent brute force
+  // Auth endpoints — tight limits on mutating auth actions, generous on read-only session checks
+  ['/api/auth/session', 180, 60_000],          // 180 per minute (NextAuth client session checks)
+  ['/api/auth/providers', 120, 60_000],        // 120 per minute
+  ['/api/auth/csrf', 120, 60_000],             // 120 per minute
   ['/api/auth/register', 5, 60_000],           // 5 per minute
   ['/api/auth/forgot-password', 5, 60_000],    // 5 per minute
-  ['/api/auth/', 20, 60_000],                  // 20 per minute (login etc.)
+  ['/api/auth/', 20, 60_000],                  // 20 per minute (login callbacks etc.)
 
   // Purchase endpoints — moderate limits
   ['/api/orders/buy', 10, 60_000],             // 10 per minute

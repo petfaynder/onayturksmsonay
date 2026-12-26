@@ -86,7 +86,7 @@ export default function ContactPage() {
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">
                   {language === 'tr' ? 'E-Posta Adresi' : language === 'az' ? 'E-Poçt Ünvanı' : 'Email Address'}
                 </span>
-                <a href="mailto:destek@onaytr.com" className="font-bold text-slate-850 dark:text-slate-200 hover:text-[#4648d4] transition-colors text-sm">
+                <a href="mailto:destek@onaytr.com" className="font-bold text-slate-800 dark:text-slate-200 hover:text-[#4648d4] transition-colors text-sm">
                   destek@onaytr.com
                 </a>
               </div>
@@ -101,7 +101,7 @@ export default function ContactPage() {
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">
                   {language === 'tr' ? 'Çalışma Saatleri' : language === 'az' ? 'İş Saatları' : 'Working Hours'}
                 </span>
-                <span className="font-bold text-slate-850 dark:text-slate-200 text-sm">
+                <span className="font-bold text-slate-800 dark:text-slate-200 text-sm">
                   {language === 'tr' ? '7/24 Kesintisiz Destek' : language === 'az' ? '7/24 Fasiləsiz Dəstək' : '24/7 Continuous Support'}
                 </span>
               </div>
@@ -116,7 +116,7 @@ export default function ContactPage() {
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">
                   {language === 'tr' ? 'Telegram Destek' : language === 'az' ? 'Telegram Dəstək' : 'Telegram Support'}
                 </span>
-                <a href="https://t.me/onaytr_destek" target="_blank" rel="noopener noreferrer" className="font-bold text-slate-850 dark:text-slate-200 hover:text-[#4648d4] transition-colors text-sm">
+                <a href="https://t.me/onaytr_destek" target="_blank" rel="noopener noreferrer" className="font-bold text-slate-800 dark:text-slate-200 hover:text-[#4648d4] transition-colors text-sm">
                   @onaytr_destek
                 </a>
               </div>
@@ -223,7 +223,7 @@ export default function ContactPage() {
                   </p>
                   <button
                     onClick={() => setIsSent(false)}
-                    className="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-250 font-bold rounded-xl text-xs transition-all border border-slate-200/50 dark:border-slate-700/50"
+                    className="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-250 font-bold rounded-xl text-xs transition-all border border-slate-200/50 dark:border-slate-700/50"
                   >
                     {language === 'tr' ? 'Yeni Mesaj Gönder' : language === 'az' ? 'Yeni Mesaj Göndər' : 'Send Another Message'}
                   </button>

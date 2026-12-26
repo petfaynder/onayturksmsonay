@@ -212,12 +212,47 @@ export default function ServicesPage() {
               <span>Süreli Sanal Numara Kiralama →</span>
             </Link>
           </div>
+
+          {/* Quick Popular Platform Filter Chips */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 max-w-3xl">
+            {[
+              { code: 'all', label: language === 'tr' ? 'Tümü' : 'All' },
+              { code: 'whatsapp', label: 'WhatsApp' },
+              { code: 'telegram', label: 'Telegram' },
+              { code: 'google', label: 'Google / Gmail' },
+              { code: 'instagram', label: 'Instagram' },
+              { code: 'openai', label: 'ChatGPT / OpenAI' },
+              { code: 'discord', label: 'Discord' },
+              { code: 'tiktok', label: 'TikTok' },
+            ].map((chip) => (
+              <button
+                key={chip.code}
+                onClick={() => setSelectedApp(chip.code)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                  selectedApp === chip.code
+                    ? 'bg-[#4648d4] text-white border-[#4648d4] shadow-md shadow-[#4648d4]/20'
+                    : 'bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-[#4648d4]/40 hover:text-[#4648d4]'
+                }`}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-20">
-            <Loader2 className="h-10 w-10 text-[#4648d4] animate-spin mb-4" />
-            <span className="text-sm font-bold text-slate-400">{language === 'tr' ? 'Fiyat listesi yükleniyor...' : language === 'az' ? 'Qiymət siyahısı yüklənir...' : 'Loading price catalog...'}</span>
+          <div className="grid lg:grid-cols-4 gap-8 animate-pulse">
+            <div className="lg:col-span-1 space-y-6">
+              <div className="glass-premium p-5 rounded-2xl h-28 bg-white/60 dark:bg-slate-900/60" />
+              <div className="glass-premium p-5 rounded-2xl h-64 bg-white/60 dark:bg-slate-900/60" />
+              <div className="glass-premium p-5 rounded-2xl h-64 bg-white/60 dark:bg-slate-900/60" />
+            </div>
+            <div className="lg:col-span-3 glass-premium rounded-3xl p-6 space-y-4">
+              <div className="h-10 bg-slate-200/70 dark:bg-slate-800 rounded-xl w-full" />
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div key={idx} className="h-14 bg-slate-100/80 dark:bg-slate-800/50 rounded-xl w-full" />
+              ))}
+            </div>
           </div>
         ) : (
           <div className="grid lg:grid-cols-4 gap-8">
@@ -227,7 +262,7 @@ export default function ServicesPage() {
               
               {/* Search Widget */}
               <div className="glass-premium p-5 rounded-2xl shadow-sm space-y-3">
-                <h3 className="text-sm font-black text-slate-850 dark:text-slate-200 display-font uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-sm font-black text-slate-800 dark:text-slate-200 display-font uppercase tracking-wider flex items-center gap-2">
                   <Search className="h-4 w-4 text-[#4648d4]" /> {language === 'tr' ? 'Arama' : language === 'az' ? 'Axtarış' : 'Search'}
                 </h3>
                 <input
@@ -241,13 +276,13 @@ export default function ServicesPage() {
 
               {/* Country Filter Widget */}
               <div className="glass-premium p-5 rounded-2xl shadow-sm space-y-3">
-                <h3 className="text-sm font-black text-slate-850 dark:text-slate-200 display-font uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-sm font-black text-slate-800 dark:text-slate-200 display-font uppercase tracking-wider flex items-center gap-2">
                   <Globe className="h-4 w-4 text-[#4648d4]" /> {language === 'tr' ? 'Ülke Seçimi' : language === 'az' ? 'Ölkə Seçimi' : 'Country'}
                 </h3>
                 <div className="max-h-60 overflow-y-auto space-y-1.5 pr-2 no-scrollbar">
                   <button
                     onClick={() => setSelectedCountry('all')}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${selectedCountry === 'all' ? 'bg-[#4648d4]/10 text-[#4648d4]' : 'hover:bg-slate-50 dark:hover:bg-slate-855 text-slate-600 dark:text-slate-400'}`}
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${selectedCountry === 'all' ? 'bg-[#4648d4]/10 text-[#4648d4]' : 'hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400'}`}
                   >
                     <span>{language === 'tr' ? 'Tüm Ülkeler' : language === 'az' ? 'Bütün Ölkələr' : 'All Countries'}</span>
                   </button>
@@ -255,7 +290,7 @@ export default function ServicesPage() {
                     <button
                       key={country.code}
                       onClick={() => setSelectedCountry(country.code)}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${selectedCountry === country.code ? 'bg-[#4648d4]/10 text-[#4648d4]' : 'hover:bg-slate-50 dark:hover:bg-slate-855 text-slate-600 dark:text-slate-400'}`}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${selectedCountry === country.code ? 'bg-[#4648d4]/10 text-[#4648d4]' : 'hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400'}`}
                     >
                       <div className="flex items-center gap-2">
                         <span className={`fi fi-${getCountryFlagCode(country.code)} rounded-sm shrink-0`} />
@@ -269,13 +304,13 @@ export default function ServicesPage() {
 
               {/* Service Filter Widget */}
               <div className="glass-premium p-5 rounded-2xl shadow-sm space-y-3">
-                <h3 className="text-sm font-black text-slate-850 dark:text-slate-200 display-font uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-sm font-black text-slate-800 dark:text-slate-200 display-font uppercase tracking-wider flex items-center gap-2">
                   <Smartphone className="h-4 w-4 text-[#4648d4]" /> {language === 'tr' ? 'Uygulama Seçimi' : language === 'az' ? 'Tətbiq Seçimi' : 'Application'}
                 </h3>
                 <div className="max-h-60 overflow-y-auto space-y-1.5 pr-2 no-scrollbar">
                   <button
                     onClick={() => setSelectedApp('all')}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${selectedApp === 'all' ? 'bg-[#4648d4]/10 text-[#4648d4]' : 'hover:bg-slate-50 dark:hover:bg-slate-855 text-slate-600 dark:text-slate-400'}`}
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${selectedApp === 'all' ? 'bg-[#4648d4]/10 text-[#4648d4]' : 'hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400'}`}
                   >
                     <span>{language === 'tr' ? 'Tüm Uygulamalar' : language === 'az' ? 'Bütün Tətbiqlər' : 'All Apps'}</span>
                   </button>
@@ -283,7 +318,7 @@ export default function ServicesPage() {
                     <button
                       key={app.name}
                       onClick={() => setSelectedApp(app.name)}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${selectedApp === app.name ? 'bg-[#4648d4]/10 text-[#4648d4]' : 'hover:bg-slate-50 dark:hover:bg-slate-855 text-slate-600 dark:text-slate-400'}`}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${selectedApp === app.name ? 'bg-[#4648d4]/10 text-[#4648d4]' : 'hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400'}`}
                     >
                       <span>{getServiceName(app.name)}</span>
                       <span className="text-[10px] opacity-70">({app.count})</span>
@@ -310,7 +345,7 @@ export default function ServicesPage() {
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
                       {activeRows.map((row, idx) => (
-                        <tr key={idx} className="hover:bg-slate-50/40 dark:hover:bg-slate-850/20 transition-colors">
+                        <tr key={idx} className="hover:bg-slate-50/40 dark:hover:bg-slate-800/20 transition-colors">
                           
                           {/* Application Column */}
                           <td className="p-5 text-sm font-bold text-slate-800 dark:text-white">
@@ -323,7 +358,7 @@ export default function ServicesPage() {
                           </td>
                           
                           {/* Country Column */}
-                          <td className="p-5 text-sm font-semibold text-slate-600 dark:text-slate-350 flex items-center gap-2">
+                          <td className="p-5 text-sm font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-2">
                             <span className={`fi fi-${getCountryFlagCode(row.country)} rounded-sm shrink-0`} />
                             <span>{getCountryName(row.country)}</span>
                           </td>
@@ -344,7 +379,11 @@ export default function ServicesPage() {
                           {/* Action Button */}
                           <td className="p-5 text-center">
                             <Link
-                              href={session ? "/dashboard" : "/auth/login"}
+                              href={
+                                session
+                                  ? `/dashboard?app=${encodeURIComponent(row.service)}&country=${encodeURIComponent(row.country)}`
+                                  : `/auth/login?callbackUrl=${encodeURIComponent(`/dashboard?app=${row.service}&country=${row.country}`)}`
+                              }
                               className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#4648d4] to-[#712ae2] hover:from-[#3b3db8] hover:to-[#5e22be] text-white rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(70,72,212,0.15)] hover:shadow-[0_4px_15px_rgba(70,72,212,0.25)] hover:-translate-y-0.5"
                             >
                               {language === 'tr' ? 'Numara Al' : language === 'az' ? 'Nömrə Al' : 'Get Number'}

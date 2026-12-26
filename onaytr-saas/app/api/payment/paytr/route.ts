@@ -50,8 +50,10 @@ export async function POST(req: Request) {
     // Amount must be multiplied by 100 for PayTR
     const payment_amount = Math.round(amount * 100).toString();
 
-    // User details
-    const user_ip = req.headers.get('x-forwarded-for') || '127.0.0.1';
+    // User details — PayTR rejects comma-separated proxy IP lists
+    const user_ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '127.0.0.1')
+      .split(',')[0]
+      .trim();
     const email = dbUser.email;
     const user_name = 'OnayTR User';
     const user_address = 'OnayTR Digital Services';

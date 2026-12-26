@@ -24,7 +24,7 @@ export default function AppLayoutWrapper({ children }: { children: React.ReactNo
   return (
     <>
       <Navbar />
-      <main className="pt-8 pb-20">
+      <main className="min-h-screen">
         {children}
       </main>
       <Footer />

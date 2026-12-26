@@ -151,7 +151,7 @@ export default function BulkCountryActions() {
       {showHerosmsInput ? (
         <form onSubmit={(e) => handleBulkMargin(e, 'herosms')} className="flex items-center gap-2 animate-in slide-in-from-left duration-200">
           <div className="relative flex items-center">
-            <span className="absolute left-2.5 text-indigo-650 text-xs font-black">Hero %</span>
+            <span className="absolute left-2.5 text-indigo-600 text-xs font-black">Hero %</span>
             <input
               type="text"
               value={marginHerosmsVal}

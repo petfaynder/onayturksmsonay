@@ -64,7 +64,7 @@ export default function ForgotPasswordPage() {
               <h1 className="text-3xl font-black text-slate-800 dark:text-white display-font mb-2">
                 {language === 'tr' ? 'Şifremi Sıfırla' : language === 'az' ? 'Şifrəni Sıfırla' : 'Reset Password'}
               </h1>
-              <p className="text-slate-500 dark:text-slate-450 text-sm font-medium text-center">
+              <p className="text-slate-500 dark:text-slate-400 text-sm font-medium text-center">
                 {language === 'tr' ? 'E-posta adresinizi girerek şifre sıfırlama linki talep edin.' : language === 'az' ? 'E-poçt ünvanınızı daxil edərək şifrə sıfırlama linki tələb edin.' : 'Enter your email address to request a password reset link.'}
               </p>
             </div>

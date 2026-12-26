@@ -154,7 +154,7 @@ export default async function AdminOrdersPage({
                       <div className="font-bold text-slate-800 capitalize flex items-center gap-1.5">
                         {order.serviceCode}
                         <span className={`px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider ${
-                          order.type === 'RENT' ? 'bg-blue-100 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-750 border border-slate-200'
+                          order.type === 'RENT' ? 'bg-blue-100 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-700 border border-slate-200'
                         }`}>
                           {order.type === 'RENT' ? 'Kiralama' : 'Tek Sefer'}
                         </span>

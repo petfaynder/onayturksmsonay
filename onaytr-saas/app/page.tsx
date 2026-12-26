@@ -7,21 +7,21 @@ import {
   Rocket, Play, ShieldAlert, Globe, Clock, MessageSquare, Send, Check, Plus,
   Sparkles, ShieldCheck, Heart, Calendar, FileText, Search, Settings, 
   ExternalLink, Lock, FileCheck, History, ChevronDown, BookOpen, Key,
-  ArrowRight, Activity, ChevronRight, PlayCircle, RefreshCw
+  ArrowRight, Activity, ChevronRight, PlayCircle, RefreshCw, Copy
 } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import { useLanguage } from '@/components/LanguageProvider';
 
-// ─── Static pricing/faq data (translated inside component) ──────────────────
+// ─── Curated baseline pricing (hydrated live from /api/pricing) ──────────────
 const PRICING_DATA = [
-  { countryKey: 'lp_country_us', code: '+1', flagClass: 'fi-us', label: 'USA', service: 'WhatsApp Business', rateKey: 'lp_rate_very_high', rateClass: 'bg-green-100 text-green-700', rateDot: 'bg-green-500', price: '12.50 TL', sparkData: [40, 50, 45, 60, 55, 80, 99] },
-  { countryKey: 'lp_country_gb', code: '+44', flagClass: 'fi-gb', label: 'UK', service: 'Telegram Global', rateKey: 'lp_rate_high', rateClass: 'bg-green-100 text-green-700', rateDot: 'bg-green-500', price: '8.25 TL', sparkData: [30, 40, 35, 50, 60, 75, 90] },
-  { countryKey: 'lp_country_de', code: '+49', flagClass: 'fi-de', label: 'GER', service: 'Instagram & Threads', rateKey: 'lp_rate_stable', rateClass: 'bg-blue-100 text-blue-700', rateDot: 'bg-blue-500', price: '4.50 TL', sparkData: [50, 45, 50, 55, 50, 60, 65] },
-  { countryKey: 'lp_country_tr', code: '+90', flagClass: 'fi-tr', label: 'TR', service: 'Google / Gmail', rateKey: 'lp_rate_very_high', rateClass: 'bg-green-100 text-green-700', rateDot: 'bg-green-500', price: '15.00 TL', sparkData: [60, 70, 65, 80, 75, 95, 98] },
-  { countryKey: 'lp_country_ru', code: '+7', flagClass: 'fi-ru', label: 'RUS', service: 'WhatsApp Business', rateKey: 'lp_rate_high', rateClass: 'bg-green-100 text-green-700', rateDot: 'bg-green-500', price: '9.80 TL', sparkData: [40, 35, 50, 60, 55, 75, 88] },
-  { countryKey: 'lp_country_fr', code: '+33', flagClass: 'fi-fr', label: 'FRA', service: 'Telegram Global', rateKey: 'lp_rate_stable', rateClass: 'bg-blue-100 text-blue-700', rateDot: 'bg-blue-500', price: '6.40 TL', sparkData: [35, 45, 40, 50, 45, 60, 68] },
-  { countryKey: 'lp_country_az', code: '+994', flagClass: 'fi-az', label: 'AZE', service: 'Google / Gmail', rateKey: 'lp_rate_high', rateClass: 'bg-green-100 text-green-700', rateDot: 'bg-green-500', price: '7.50 TL', sparkData: [45, 50, 48, 60, 58, 70, 85] },
-  { countryKey: 'lp_country_pl', code: '+48', flagClass: 'fi-pl', label: 'POL', service: 'Instagram & Threads', rateKey: 'lp_rate_stable', rateClass: 'bg-blue-100 text-blue-700', rateDot: 'bg-blue-500', price: '5.20 TL', sparkData: [30, 40, 38, 45, 42, 55, 62] }
+  { countryKey: 'lp_country_us', countryCode: 'usa', appCode: 'whatsapp', code: '+1', flagClass: 'fi-us', label: 'USA', service: 'WhatsApp Business', rateKey: 'lp_rate_very_high', rateClass: 'bg-green-100 text-green-700', rateDot: 'bg-green-500', price: '12.50 TL', sparkData: [40, 50, 45, 60, 55, 80, 99] },
+  { countryKey: 'lp_country_gb', countryCode: 'england', appCode: 'telegram', code: '+44', flagClass: 'fi-gb', label: 'UK', service: 'Telegram Global', rateKey: 'lp_rate_high', rateClass: 'bg-green-100 text-green-700', rateDot: 'bg-green-500', price: '8.25 TL', sparkData: [30, 40, 35, 50, 60, 75, 90] },
+  { countryKey: 'lp_country_de', countryCode: 'germany', appCode: 'instagram', code: '+49', flagClass: 'fi-de', label: 'GER', service: 'Instagram & Threads', rateKey: 'lp_rate_stable', rateClass: 'bg-blue-100 text-blue-700', rateDot: 'bg-blue-500', price: '4.50 TL', sparkData: [50, 45, 50, 55, 50, 60, 65] },
+  { countryKey: 'lp_country_tr', countryCode: 'turkey', appCode: 'google', code: '+90', flagClass: 'fi-tr', label: 'TR', service: 'Google / Gmail', rateKey: 'lp_rate_very_high', rateClass: 'bg-green-100 text-green-700', rateDot: 'bg-green-500', price: '15.00 TL', sparkData: [60, 70, 65, 80, 75, 95, 98] },
+  { countryKey: 'lp_country_us', countryCode: 'usa', appCode: 'openai', code: '+1', flagClass: 'fi-us', label: 'USA', service: 'OpenAI / ChatGPT', rateKey: 'lp_rate_very_high', rateClass: 'bg-green-100 text-green-700', rateDot: 'bg-green-500', price: '14.90 TL', sparkData: [55, 60, 62, 75, 80, 92, 97] },
+  { countryKey: 'lp_country_fr', countryCode: 'france', appCode: 'discord', code: '+33', flagClass: 'fi-fr', label: 'FRA', service: 'Discord', rateKey: 'lp_rate_stable', rateClass: 'bg-blue-100 text-blue-700', rateDot: 'bg-blue-500', price: '6.40 TL', sparkData: [35, 45, 40, 50, 45, 60, 68] },
+  { countryKey: 'lp_country_gb', countryCode: 'england', appCode: 'tiktok', code: '+44', flagClass: 'fi-gb', label: 'UK', service: 'TikTok', rateKey: 'lp_rate_high', rateClass: 'bg-green-100 text-green-700', rateDot: 'bg-green-500', price: '7.50 TL', sparkData: [45, 50, 48, 60, 58, 70, 85] },
+  { countryKey: 'lp_country_pl', countryCode: 'poland', appCode: 'tinder', code: '+48', flagClass: 'fi-pl', label: 'POL', service: 'Tinder', rateKey: 'lp_rate_stable', rateClass: 'bg-blue-100 text-blue-700', rateDot: 'bg-blue-500', price: '5.20 TL', sparkData: [30, 40, 38, 45, 42, 55, 62] }
 ];
 
 const CAROUSEL_DATA = [
@@ -120,7 +120,31 @@ export default function LandingPage() {
   const [simCountry, setSimCountry] = useState('us');
   const [simNumber, setSimNumber] = useState('');
   const [simCode, setSimCode] = useState('');
+  const [copiedSimCode, setCopiedSimCode] = useState(false);
   const [countdown, setCountdown] = useState(120);
+  const [livePricingRows, setLivePricingRows] = useState(PRICING_DATA);
+
+  // Hydrate homepage pricing table with live prices from /api/pricing
+  useEffect(() => {
+    let active = true;
+    fetch('/api/pricing')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data?.detailedPricing) return;
+        const detailed = data.detailedPricing;
+        setLivePricingRows(
+          PRICING_DATA.map((row) => {
+            const match = detailed[row.countryCode]?.[row.appCode];
+            if (match && typeof match.minPrice === 'number' && match.minPrice > 0) {
+              return { ...row, price: `${match.minPrice.toFixed(2)} TL` };
+            }
+            return row;
+          })
+        );
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
 
   // Auto Countdown for Sandbox
@@ -174,7 +198,7 @@ export default function LandingPage() {
     );
   };
 
-  const filteredPricing = PRICING_DATA.filter(item => 
+  const filteredPricing = livePricingRows.filter(item => 
     t(item.countryKey as any).toLowerCase().includes(searchQuery.toLowerCase()) ||
     item.service.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -187,51 +211,54 @@ export default function LandingPage() {
       {/* ═══════════════════════════════════════════════════════════════════════
           MAIN CONTENT
       ═══════════════════════════════════════════════════════════════════════ */}
-      <div className="pt-20">
+      <div className="pt-20 md:pt-24">
         
         {/* ─── Hero Section ─── */}
-        <section className="relative min-h-[90vh] flex items-center px-6 md:px-24 max-w-[1440px] mx-auto micro-grid overflow-visible">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center w-full py-16">
+        <section className="relative min-h-[calc(100vh-5.5rem)] flex items-center px-6 md:px-20 max-w-[1440px] mx-auto micro-grid overflow-visible">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full py-8 lg:py-10">
             
             {/* Left Copy Column */}
-            <div className="lg:col-span-7 space-y-10 relative z-10 animate-fade-up">
-              <div className="inline-flex items-center gap-3 bg-white/60 border border-[#4648d4]/10 px-6 py-2.5 rounded-full shadow-sm backdrop-blur-md">
-                <span className="flex h-2.5 w-2.5 rounded-full bg-green-500 animate-ping"></span>
-                <span className="text-[10px] sm:text-xs text-[#4648d4] tracking-widest uppercase font-black">{t('lp_hero_badge')}</span>
+            <div className="lg:col-span-7 space-y-7 relative z-10 animate-fade-up">
+              <div className="inline-flex items-center gap-2.5 bg-white/75 dark:bg-slate-900/75 border border-[#4648d4]/15 px-5 py-2 rounded-full shadow-sm backdrop-blur-md">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <span className="text-[10px] sm:text-xs text-[#4648d4] dark:text-indigo-300 tracking-widest uppercase font-black">{t('lp_hero_badge')}</span>
               </div>
               
-              <h1 className="text-[48px] md:text-[68px] lg:text-[84px] leading-[0.95] font-black tracking-tighter text-[#0B1C30]">
+              <h1 className="text-[44px] sm:text-[56px] md:text-[64px] lg:text-[74px] leading-[1.02] font-black tracking-tight text-[#0B1C30] display-font">
                 {t('lp_hero_h1_1')} <br/><span className="text-gradient">{t('lp_hero_h1_2')}</span> <br/>{t('lp_hero_h1_3')}
               </h1>
               
-              <p className="text-lg md:text-xl text-[#464554] max-w-2xl leading-relaxed font-medium">
+              <p className="text-base md:text-lg text-[#464554] max-w-xl leading-relaxed font-medium">
                 {t('lp_hero_desc')}
               </p>
               
-              <div className="flex flex-col sm:flex-row gap-5 pt-4">
-                <Link href="/auth/register" className="bg-[#4648d4] text-white px-10 py-5 rounded-2xl text-lg font-bold shadow-2xl shadow-[#4648d4]/30 hover:scale-[1.03] hover:shadow-[#4648d4]/40 active:scale-95 transition-all flex items-center justify-center gap-3">
+              <div className="flex flex-col sm:flex-row gap-4 pt-1">
+                <Link href={user ? "/dashboard" : "/auth/register"} className="bg-gradient-to-r from-[#4648d4] to-[#712ae2] text-white px-9 py-4.5 rounded-2xl text-base font-bold shadow-2xl shadow-[#4648d4]/30 hover:scale-[1.02] hover:shadow-[#4648d4]/40 active:scale-95 transition-all flex items-center justify-center gap-3">
                   <Rocket className="w-5 h-5 text-white" />
-                  {t('lp_hero_cta1')}
+                  {user ? t('lp_nav_account') : t('lp_hero_cta1')}
                 </Link>
-                <a href="#how-it-works" className="bg-white border border-[#C7C4D7]/30 text-[#0B1C30] px-10 py-5 rounded-2xl text-lg font-bold flex items-center justify-center gap-3 hover:bg-[#EFF4FF] transition-all">
-                  <Play className="w-5 h-5 fill-[#0B1C30]" />
+                <a href="#how-it-works" className="bg-white dark:bg-slate-900 border border-[#C7C4D7]/40 dark:border-slate-700 text-[#0B1C30] dark:text-slate-100 px-9 py-4.5 rounded-2xl text-base font-bold flex items-center justify-center gap-3 hover:bg-[#EFF4FF] dark:hover:bg-slate-800 transition-all">
+                  <Play className="w-4.5 h-4.5 fill-current" />
                   {t('lp_hero_cta2')}
                 </a>
               </div>
               
-              <div className="flex items-center gap-12 pt-8">
+              <div className="flex items-center gap-8 sm:gap-12 pt-4">
                 <div className="flex flex-col">
-                  <span className="text-3xl font-black text-[#4648d4]">{t('lp_hero_stat1_val')}</span>
+                  <span className="text-2xl sm:text-3xl font-black text-[#4648d4] display-font">{t('lp_hero_stat1_val')}</span>
                   <span className="text-[11px] font-bold text-[#464554] uppercase tracking-widest">{t('lp_hero_stat1_label')}</span>
                 </div>
-                <div className="w-px h-10 bg-[#C7C4D7]/20"></div>
+                <div className="w-px h-9 bg-[#C7C4D7]/30"></div>
                 <div className="flex flex-col">
-                  <span className="text-3xl font-black text-[#4648d4]">{t('lp_hero_stat2_val')}</span>
+                  <span className="text-2xl sm:text-3xl font-black text-[#4648d4] display-font">{t('lp_hero_stat2_val')}</span>
                   <span className="text-[11px] font-bold text-[#464554] uppercase tracking-widest">{t('lp_hero_stat2_label')}</span>
                 </div>
-                <div className="w-px h-10 bg-[#C7C4D7]/20"></div>
+                <div className="w-px h-9 bg-[#C7C4D7]/30"></div>
                 <div className="flex flex-col">
-                  <span className="text-3xl font-black text-[#4648d4]">{t('lp_hero_stat3_val')}</span>
+                  <span className="text-2xl sm:text-3xl font-black text-[#4648d4] display-font">{t('lp_hero_stat3_val')}</span>
                   <span className="text-[11px] font-bold text-[#464554] uppercase tracking-widest">{t('lp_hero_stat3_label')}</span>
                 </div>
               </div>
@@ -424,17 +451,40 @@ export default function LandingPage() {
                                   <span className="text-[9px] font-black text-[#464554] uppercase tracking-wider capitalize">{simService} {t('lp_sim_done_approval')}</span>
                                   <span className="text-[8px] text-[#A39E98]">{t('lp_sim_done_time')}</span>
                                 </div>
-                                <p className="text-xs font-semibold text-[#0B1C30]">
-                                  {t('lp_sim_done_code_label')} <span className="font-mono text-sm font-black text-[#4648d4] tracking-widest">{simCode}</span>
-                                </p>
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="text-xs font-semibold text-[#0B1C30]">
+                                    {t('lp_sim_done_code_label')} <span className="font-mono text-sm font-black text-[#4648d4] tracking-widest">{simCode}</span>
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      navigator.clipboard?.writeText(simCode);
+                                      setCopiedSimCode(true);
+                                      setTimeout(() => setCopiedSimCode(false), 1800);
+                                    }}
+                                    className="px-2 py-1 rounded-lg bg-[#4648d4]/10 text-[#4648d4] text-[10px] font-bold hover:bg-[#4648d4] hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer"
+                                  >
+                                    {copiedSimCode ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                                    {copiedSimCode ? 'Kopyalandı' : 'Kopyala'}
+                                  </button>
+                                </div>
                               </div>
 
-                              <button
-                                onClick={() => setSimStep('init')}
-                                className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-[#0B1C30] rounded-xl text-[11px] font-bold transition-colors"
-                              >
-                                {t('lp_sim_reset')}
-                              </button>
+                              <div className="space-y-2">
+                                <Link
+                                  href={user ? `/dashboard?app=${simService}` : `/auth/register`}
+                                  className="w-full py-2.5 bg-gradient-to-r from-[#4648d4] to-[#712ae2] text-white rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 shadow-md shadow-[#4648d4]/20"
+                                >
+                                  <span>{user ? 'Gerçek Numara Al' : 'Hemen Ücretsiz Başla'}</span>
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                                <button
+                                  onClick={() => setSimStep('init')}
+                                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-[#0B1C30] rounded-xl text-[11px] font-bold transition-colors cursor-pointer"
+                                >
+                                  {t('lp_sim_reset')}
+                                </button>
+                              </div>
                             </div>
                           )}
 
@@ -738,23 +788,24 @@ export default function LandingPage() {
               <table className="w-full text-left border-collapse min-w-[800px]">
                 <thead className="bg-[#EFF4FF]/50 border-b border-[#C7C4D7]/10">
                   <tr>
-                    <th className="px-10 py-6 text-[11px] font-black uppercase tracking-widest text-[#464554]">{t('lp_pricing_col1')}</th>
-                    <th className="px-10 py-6 text-[11px] font-black uppercase tracking-widest text-[#464554]">{t('lp_pricing_col2')}</th>
-                    <th className="px-10 py-6 text-[11px] font-black uppercase tracking-widest text-[#464554]">{t('lp_pricing_col3')}</th>
-                    <th className="px-10 py-6 text-[11px] font-black uppercase tracking-widest text-[#464554] text-right">{t('lp_pricing_col4')}</th>
+                    <th className="px-8 py-6 text-[11px] font-black uppercase tracking-widest text-[#464554]">{t('lp_pricing_col1')}</th>
+                    <th className="px-8 py-6 text-[11px] font-black uppercase tracking-widest text-[#464554]">{t('lp_pricing_col2')}</th>
+                    <th className="px-8 py-6 text-[11px] font-black uppercase tracking-widest text-[#464554]">{t('lp_pricing_col3')}</th>
+                    <th className="px-8 py-6 text-[11px] font-black uppercase tracking-widest text-[#464554] text-right">{t('lp_pricing_col4')}</th>
+                    <th className="px-8 py-6 text-[11px] font-black uppercase tracking-widest text-[#464554] text-right">İşlem</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#C7C4D7]/5">
                   {filteredPricing.map((item, idx) => (
-                    <tr key={idx} className="hover:bg-[#4648d4]/[0.02] transition-colors group">
-                      <td className="px-10 py-7">
+                    <tr key={idx} className="hover:bg-[#4648d4]/[0.03] transition-colors group">
+                      <td className="px-8 py-6">
                         <div className="flex items-center gap-4">
-                          <span className={`fi ${item.flagClass} w-9 h-6 shadow-sm border border-[#C7C4D7]/20 shrink-0`} />
+                          <span className={`fi ${item.flagClass} w-9 h-6 shadow-sm border border-[#C7C4D7]/20 shrink-0 rounded-xs`} />
                           <span className="font-bold text-[#0B1C30]">{t(item.countryKey as any)} ({item.code})</span>
                         </div>
                       </td>
-                      <td className="px-10 py-7 font-medium text-[#464554]">{item.service}</td>
-                      <td className="px-10 py-7">
+                      <td className="px-8 py-6 font-semibold text-[#464554]">{item.service}</td>
+                      <td className="px-8 py-6">
                         <div className="flex items-center gap-3">
                           <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${item.rateClass}`}>
                             {t(item.rateKey as any)}
@@ -763,17 +814,34 @@ export default function LandingPage() {
                           {renderSparkline(item.sparkData)}
                         </div>
                       </td>
-                      <td className="px-10 py-7 text-right font-mono font-black text-[#4648d4] text-xl">{item.price}</td>
+                      <td className="px-8 py-6 text-right font-mono font-black text-[#4648d4] text-lg">{item.price}</td>
+                      <td className="px-8 py-6 text-right">
+                        <Link
+                          href={
+                            user
+                              ? `/dashboard?app=${encodeURIComponent(item.appCode)}&country=${encodeURIComponent(item.countryCode)}`
+                              : `/auth/login?callbackUrl=${encodeURIComponent(`/dashboard?app=${item.appCode}&country=${item.countryCode}`)}`
+                          }
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4648d4]/10 text-[#4648d4] hover:bg-[#4648d4] hover:text-white text-xs font-black transition-all"
+                        >
+                          <span>Numara Al</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             
-            <div className="mt-12 text-center">
-              <Link href="/dashboard" className="inline-flex items-center gap-3 px-10 py-4 bg-[#4648d4] text-white font-black rounded-2xl hover:scale-105 transition-all shadow-xl shadow-[#4648d4]/20">
+            <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link href={user ? "/dashboard" : "/auth/register"} className="inline-flex items-center gap-3 px-10 py-4 bg-gradient-to-r from-[#4648d4] to-[#712ae2] text-white font-black rounded-2xl hover:scale-105 transition-all shadow-xl shadow-[#4648d4]/20">
                 {t('lp_pricing_cta')}
                 <ChevronRight className="w-5 h-5 text-white" />
+              </Link>
+              <Link href="/services" className="inline-flex items-center gap-2 px-8 py-4 bg-white dark:bg-slate-900 border border-[#C7C4D7]/30 dark:border-slate-700 text-[#0B1C30] dark:text-slate-100 font-bold rounded-2xl hover:border-[#4648d4] transition-all">
+                <span>Tüm 1.500+ Servisi Gör</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
@@ -925,11 +993,11 @@ export default function LandingPage() {
               <p className="text-white/80 text-xl max-w-2xl mx-auto font-medium">{t('lp_cta_desc')}</p>
               
               <div className="flex flex-col sm:flex-row justify-center gap-6">
-                <Link href="/auth/register" className="bg-white text-[#4648d4] px-12 py-5 rounded-2xl text-xl font-black hover:scale-105 transition-all shadow-2xl flex items-center justify-center gap-3">
+                <Link href={user ? "/dashboard" : "/auth/register"} className="bg-white text-[#4648d4] px-12 py-5 rounded-2xl text-xl font-black hover:scale-105 transition-all shadow-2xl flex items-center justify-center gap-3">
                   <Rocket className="w-5 h-5 text-[#4648d4]" />
-                  {t('lp_cta_btn1')}
+                  {user ? t('lp_nav_account') : t('lp_cta_btn1')}
                 </Link>
-                <Link href="/support" className="bg-[#6063ee]/20 text-white border border-white/30 px-12 py-5 rounded-2xl text-xl font-black hover:bg-white/10 transition-all flex items-center justify-center gap-3">
+                <Link href={user ? "/support" : "/iletisim"} className="bg-[#6063ee]/20 text-white border border-white/30 px-12 py-5 rounded-2xl text-xl font-black hover:bg-white/10 transition-all flex items-center justify-center gap-3">
                   <MessageSquare className="w-5 h-5 text-white" />
                   {t('lp_cta_btn2')}
                 </Link>

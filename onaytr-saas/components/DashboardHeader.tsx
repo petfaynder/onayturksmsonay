@@ -207,7 +207,7 @@ export default function DashboardHeader() {
                     }`}
                     title="Yenile"
                   >
-                    <RefreshCw className="h-3.5 w-3.5 text-slate-350" />
+                    <RefreshCw className="h-3.5 w-3.5 text-slate-300" />
                   </button>
                 </div>
               )}
@@ -229,7 +229,7 @@ export default function DashboardHeader() {
                 <button
                   onClick={handleOpenAnnouncements}
                   className={`h-8 w-8 rounded-full flex items-center justify-center transition-all relative cursor-pointer ${
-                    annOpen ? 'bg-white/10 text-white' : 'hover:bg-white/10 text-slate-350 hover:text-white'
+                    annOpen ? 'bg-white/10 text-white' : 'hover:bg-white/10 text-slate-300 hover:text-white'
                   }`}
                   title={t('nav_duyurular') || 'Duyurular'}
                 >
@@ -294,7 +294,7 @@ export default function DashboardHeader() {
                 onClick={toggleDark}
                 className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-white/10 text-white transition-colors cursor-pointer"
               >
-                {isDark ? <Sun className="h-4 w-4 text-yellow-400" /> : <Moon className="h-4 w-4 text-slate-350" />}
+                {isDark ? <Sun className="h-4 w-4 text-yellow-400" /> : <Moon className="h-4 w-4 text-slate-300" />}
               </button>
             </div>
           </div>
@@ -376,7 +376,7 @@ export default function DashboardHeader() {
                         ? 'bg-[#4648d4]/10 text-[#4648d4] dark:bg-[#4648d4]/20 dark:text-indigo-300'
                         : isDark
                           ? 'text-slate-400 hover:text-white hover:bg-slate-900/50'
-                          : 'text-slate-650 hover:text-[#4648d4] hover:bg-slate-50'
+                          : 'text-slate-600 hover:text-[#4648d4] hover:bg-slate-50'
                     }`}
                   >
                     <Icon className="h-5 w-5 shrink-0" />
@@ -426,7 +426,7 @@ export default function DashboardHeader() {
             <button
               onClick={handleOpenAnnouncements}
               className={`p-1.5 rounded-lg border cursor-pointer relative ${
-                isDark ? 'border-slate-800 text-slate-350 bg-slate-900/50' : 'border-slate-200 text-slate-500 bg-slate-50'
+                isDark ? 'border-slate-800 text-slate-300 bg-slate-900/50' : 'border-slate-200 text-slate-500 bg-slate-50'
               }`}
             >
               <Bell className="h-4 w-4" />
@@ -529,8 +529,8 @@ export default function DashboardHeader() {
                       }}
                       className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs font-bold transition-all ${
                         language === item.code 
-                          ? 'bg-indigo-650 text-white' 
-                          : isDark ? 'text-slate-300 hover:bg-white/5 hover:text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-850'
+                          ? 'bg-indigo-600 text-white' 
+                          : isDark ? 'text-slate-300 hover:bg-white/5 hover:text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-800'
                       }`}
                     >
                       <div className="flex items-center gap-1.5">

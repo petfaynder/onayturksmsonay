@@ -126,7 +126,7 @@ export default function HelpPage() {
             <div key={idx} className="glass-premium overflow-hidden rounded-2xl shadow-sm transition-all">
               <button
                 onClick={() => toggleFaq(idx)}
-                className="w-full p-5 flex items-center justify-between text-left font-bold text-slate-850 dark:text-slate-200 text-[15px]"
+                className="w-full p-5 flex items-center justify-between text-left font-bold text-slate-800 dark:text-slate-200 text-[15px]"
               >
                 <span>{faq.q}</span>
                 {isOpen ? <ChevronUp className="h-5 w-5 text-[#4648d4] shrink-0" /> : <ChevronDown className="h-5 w-5 text-slate-400 dark:text-slate-500 shrink-0" />}
@@ -148,7 +148,7 @@ export default function HelpPage() {
             <LifeBuoy className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="font-black text-slate-850 dark:text-white text-base display-font">
+            <h3 className="font-black text-slate-800 dark:text-white text-base display-font">
               {language === 'tr' ? 'Aradığınız yanıtı bulamadınız mı?' : language === 'az' ? 'Axtardığınız cavabı tapa bilmədiniz?' : 'Couldn\'t find the answer you were looking for?'}
             </h3>
             <p className="text-slate-500 dark:text-slate-400 text-xs font-bold mt-0.5">

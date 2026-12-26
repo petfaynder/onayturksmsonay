@@ -66,7 +66,7 @@ export default async function ProfilePage() {
             </div>
             <div className="flex justify-between items-center pt-2">
               <span className="text-slate-500 dark:text-[#8B949E] font-medium">{language === 'tr' ? 'API Erişimi' : language === 'az' ? 'API Girişi' : 'API Access'}</span>
-              <Link href="/developer" className="px-4 py-2 bg-indigo-50 dark:bg-indigo-950/20 hover:bg-indigo-100 text-indigo-650 dark:text-indigo-400 rounded-xl text-xs font-bold transition-all shadow-xs">
+              <Link href="/developer" className="px-4 py-2 bg-indigo-50 dark:bg-indigo-950/20 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-400 rounded-xl text-xs font-bold transition-all shadow-xs">
                 {language === 'tr' ? 'Yönet / API Anahtarı Al' : language === 'az' ? 'İdarə Et / API Açarı Al' : 'Manage / Get API Key'}
               </Link>
             </div>
@@ -96,7 +96,7 @@ export default async function ProfilePage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-white/40 dark:bg-[#0D1117]/60 border-b border-white/60 dark:border-[#30363D] text-slate-650 dark:text-[#8B949E] text-xs font-black uppercase tracking-wider">
+              <tr className="bg-white/40 dark:bg-[#0D1117]/60 border-b border-white/60 dark:border-[#30363D] text-slate-600 dark:text-[#8B949E] text-xs font-black uppercase tracking-wider">
                 <th className="p-4">{language === 'tr' ? 'Tarih' : language === 'az' ? 'Tarix' : 'Date'}</th>
                 <th className="p-4">{language === 'tr' ? 'İşlem Türü' : language === 'az' ? 'Əməliyyat Növü' : 'Transaction Type'}</th>
                 <th className="p-4">{language === 'tr' ? 'Açıklama' : language === 'az' ? 'Açıqlama' : 'Description'}</th>
@@ -131,7 +131,7 @@ export default async function ProfilePage() {
                       {isPositive ? (
                         <span className="text-emerald-500 dark:text-emerald-400 flex items-center gap-1"><ArrowUpCircle className="h-4 w-4" /> +{tx.amount.toFixed(2)} ₺</span>
                       ) : (
-                        <span className="text-rose-500 dark:text-rose-450 flex items-center gap-1"><ArrowDownCircle className="h-4 w-4" /> {tx.amount.toFixed(2)} ₺</span>
+                        <span className="text-rose-500 dark:text-rose-400 flex items-center gap-1"><ArrowDownCircle className="h-4 w-4" /> {tx.amount.toFixed(2)} ₺</span>
                       )}
                     </td>
                   </tr>

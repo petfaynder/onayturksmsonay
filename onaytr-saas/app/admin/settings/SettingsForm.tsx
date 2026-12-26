@@ -816,7 +816,7 @@ export default function SettingsForm({
                       value={settings.API_RATE_LIMIT_USER}
                       onChange={(e) => handleSettingChange('API_RATE_LIMIT_USER', e.target.value)}
                       placeholder="60"
-                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-450 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-400 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
                     />
                   </div>
                   <div>
@@ -826,7 +826,7 @@ export default function SettingsForm({
                       value={settings.API_RATE_LIMIT_RESELLER}
                       onChange={(e) => handleSettingChange('API_RATE_LIMIT_RESELLER', e.target.value)}
                       placeholder="120"
-                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-450 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-400 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
                     />
                   </div>
                 </div>
@@ -844,7 +844,7 @@ export default function SettingsForm({
                       value={settings.TIER_BRONZE_MARGIN}
                       onChange={(e) => handleSettingChange('TIER_BRONZE_MARGIN', e.target.value)}
                       placeholder="0"
-                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-450 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-400 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
                     />
                   </div>
                   <div>
@@ -854,7 +854,7 @@ export default function SettingsForm({
                       value={settings.TIER_SILVER_MARGIN}
                       onChange={(e) => handleSettingChange('TIER_SILVER_MARGIN', e.target.value)}
                       placeholder="5"
-                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-450 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-400 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
                     />
                   </div>
                   <div>
@@ -864,7 +864,7 @@ export default function SettingsForm({
                       value={settings.TIER_GOLD_MARGIN}
                       onChange={(e) => handleSettingChange('TIER_GOLD_MARGIN', e.target.value)}
                       placeholder="10"
-                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-450 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-400 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
                     />
                   </div>
                   <div>
@@ -874,7 +874,7 @@ export default function SettingsForm({
                       value={settings.TIER_RESELLER_MARGIN}
                       onChange={(e) => handleSettingChange('TIER_RESELLER_MARGIN', e.target.value)}
                       placeholder="20"
-                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-450 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-400 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
                     />
                   </div>
                 </div>
@@ -891,7 +891,7 @@ export default function SettingsForm({
                       value={settings.TIER_SILVER_SPEND}
                       onChange={(e) => handleSettingChange('TIER_SILVER_SPEND', e.target.value)}
                       placeholder="1000"
-                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-450 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-400 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
                     />
                   </div>
                   <div>
@@ -901,7 +901,7 @@ export default function SettingsForm({
                       value={settings.TIER_GOLD_SPEND}
                       onChange={(e) => handleSettingChange('TIER_GOLD_SPEND', e.target.value)}
                       placeholder="5000"
-                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-450 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-400 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
                     />
                   </div>
                 </div>
@@ -991,7 +991,7 @@ export default function SettingsForm({
                     <button
                       type="button"
                       onClick={() => handleSettingChange('EMAIL_WELCOME_ACTIVE', settings.EMAIL_WELCOME_ACTIVE === 'true' ? 'false' : 'true')}
-                      className="flex items-center gap-2 text-sm font-bold text-slate-650"
+                      className="flex items-center gap-2 text-sm font-bold text-slate-600"
                     >
                       <span>Yeni üyeye hoş geldiniz maili gitsin mi?</span>
                       {settings.EMAIL_WELCOME_ACTIVE === 'true' ? (
@@ -1152,7 +1152,7 @@ export default function SettingsForm({
                   <MessageSquare className="h-5 w-5 text-sky-600" />
                   <h3 className="font-extrabold text-sky-800 text-sm uppercase tracking-wider">Telegram Bot Entegrasyonu</h3>
                 </div>
-                <p className="text-xs text-slate-650">
+                <p className="text-xs text-slate-600">
                   Telegram Bot oluşturmak için @BotFather'a gidin. Alınan Token ve Username bilgilerini girin.
                 </p>
                 

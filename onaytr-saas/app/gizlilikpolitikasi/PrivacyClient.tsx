@@ -132,7 +132,7 @@ export default function PrivacyPage() {
                 <span className="w-1.5 h-6 bg-[#4648d4] rounded-full"></span>
                 {section.title}
               </h2>
-              <p className="text-slate-650 dark:text-slate-450 text-sm leading-relaxed font-semibold font-sans">
+              <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed font-semibold font-sans">
                 {section.body}
               </p>
             </section>

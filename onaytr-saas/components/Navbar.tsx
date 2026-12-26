@@ -73,10 +73,10 @@ export default function Navbar() {
   // 1. AUTH PAGES MINIMAL HEADER
   if (isAuthRoute) {
     return (
-      <div className="w-full py-8 flex justify-center relative z-50">
-        <Link href="/" className="text-3xl font-black text-[#4648d4] tracking-tighter flex items-center gap-2 group">
-          <div className="w-10 h-10 bg-[#4648d4] rounded-xl flex items-center justify-center text-white text-xl shadow-lg shadow-[#4648d4]/20 group-hover:scale-110 transition-transform">O</div>
-          <span className="bg-gradient-to-r from-[#0B1C30] to-[#4648d4] dark:from-white dark:to-slate-350 bg-clip-text text-transparent font-sans">OnayTR</span>
+      <div className="w-full py-5 flex justify-center relative z-50">
+        <Link href="/" className="text-2xl font-black text-[#4648d4] tracking-tighter flex items-center gap-2 group">
+          <div className="w-9 h-9 bg-[#4648d4] rounded-xl flex items-center justify-center text-white text-lg shadow-lg shadow-[#4648d4]/20 group-hover:scale-110 transition-transform">O</div>
+          <span className="bg-gradient-to-r from-[#0B1C30] to-[#4648d4] dark:from-white dark:to-slate-300 bg-clip-text text-transparent display-font">OnayTR</span>
         </Link>
       </div>
     );
@@ -90,13 +90,14 @@ export default function Navbar() {
           <div className="flex items-center gap-12">
             <Link href="/" className="text-2xl font-black text-[#4648d4] tracking-tighter flex items-center gap-2 group">
               <div className="w-9 h-9 bg-[#4648d4] rounded-xl flex items-center justify-center text-white text-lg shadow-md shadow-[#4648d4]/20 group-hover:scale-110 transition-transform">O</div>
-              <span className="bg-gradient-to-r from-[#0B1C30] to-[#4648d4] dark:from-white dark:to-slate-350 bg-clip-text text-transparent font-sans">OnayTR</span>
+              <span className="bg-gradient-to-r from-[#0B1C30] to-[#4648d4] dark:from-white dark:to-slate-300 bg-clip-text text-transparent font-sans">OnayTR</span>
             </Link>
             
             {/* Desktop Links */}
-            <div className="hidden lg:flex items-center gap-8">
+            <div className="hidden lg:flex items-center gap-7">
               <Link className={`text-sm font-semibold hover:text-[#4648d4] transition-colors ${pathname === '/services' ? 'text-[#4648d4]' : 'text-slate-600 dark:text-slate-300'}`} href="/services">{t('lp_nav_services')}</Link>
-              <Link className="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-[#4648d4] transition-colors" href="/#connectivity">{t('lp_nav_network')}</Link>
+              <Link className={`text-sm font-semibold hover:text-[#4648d4] transition-colors ${pathname === '/numara-kiralama' ? 'text-[#4648d4]' : 'text-slate-600 dark:text-slate-300'}`} href="/numara-kiralama">{t('nav_kiralik') || 'Kiralama'}</Link>
+              <Link className={`text-sm font-semibold hover:text-[#4648d4] transition-colors ${pathname?.startsWith('/koleksiyon') ? 'text-[#4648d4]' : 'text-slate-600 dark:text-slate-300'}`} href="/koleksiyon">{language === 'tr' ? 'Koleksiyonlar' : language === 'az' ? 'Kolleksiyalar' : 'Collections'}</Link>
               <Link className={`text-sm font-semibold hover:text-[#4648d4] transition-colors ${pathname === '/api-docs' ? 'text-[#4648d4]' : 'text-slate-600 dark:text-slate-300'}`} href="/api-docs">{t('lp_nav_developer')}</Link>
               <Link className={`text-sm font-semibold hover:text-[#4648d4] transition-colors ${pathname?.startsWith('/blog') ? 'text-[#4648d4]' : 'text-slate-600 dark:text-slate-300'}`} href="/blog">{t('nav_blog')}</Link>
               <Link className={`text-sm font-semibold hover:text-[#4648d4] transition-colors ${pathname === '/help' ? 'text-[#4648d4]' : 'text-slate-600 dark:text-slate-300'}`} href="/help">{t('nav_yardim')}</Link>
@@ -107,7 +108,9 @@ export default function Navbar() {
             {/* Dark Mode Toggle */}
             <button
               onClick={toggleDark}
-              className="p-2 text-slate-500 hover:text-[#4648d4] dark:text-slate-400 dark:hover:text-yellow-400 rounded-lg transition-colors"
+              aria-label={isDark ? 'Aydınlık Tema' : 'Karanlık Tema'}
+              title={isDark ? 'Aydınlık Tema' : 'Karanlık Tema'}
+              className="p-2 text-slate-500 hover:text-[#4648d4] dark:text-slate-400 dark:hover:text-yellow-400 rounded-lg transition-colors cursor-pointer"
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -148,7 +151,7 @@ export default function Navbar() {
                 </Link>
               ) : (
                 <>
-                  <Link href="/auth/login" className="text-xs font-bold text-slate-700 dark:text-slate-350 hover:text-[#4648d4] dark:hover:text-[#4648d4] transition-colors px-3 py-2">
+                  <Link href="/auth/login" className="text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-[#4648d4] dark:hover:text-[#4648d4] transition-colors px-3 py-2">
                     {t('lp_nav_login')}
                   </Link>
                   <Link href="/auth/register" className="bg-[#0B1C30] dark:bg-white text-white dark:text-slate-900 px-6 py-2.5 rounded-full text-xs font-bold hover:-translate-y-0.5 active:scale-95 transition-all shadow-md">
@@ -160,7 +163,8 @@ export default function Navbar() {
 
             {/* Mobile Menu Toggle */}
             <button 
-              className="lg:hidden p-2 text-slate-600 dark:text-slate-350"
+              aria-label={mobileMenuOpen ? 'Menüyü Kapat' : 'Menüyü Aç'}
+              className="lg:hidden p-2 text-slate-600 dark:text-slate-300 cursor-pointer"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -181,10 +185,17 @@ export default function Navbar() {
               </Link>
               <Link 
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-sm font-bold text-slate-700 dark:text-slate-300" 
-                href="/#connectivity"
+                className={`text-sm font-bold ${pathname === '/numara-kiralama' ? 'text-[#4648d4]' : 'text-slate-700 dark:text-slate-300'}`} 
+                href="/numara-kiralama"
               >
-                {t('lp_nav_network')}
+                {t('nav_kiralik') || 'Numara Kiralama'}
+              </Link>
+              <Link 
+                onClick={() => setMobileMenuOpen(false)}
+                className={`text-sm font-bold ${pathname?.startsWith('/koleksiyon') ? 'text-[#4648d4]' : 'text-slate-700 dark:text-slate-300'}`} 
+                href="/koleksiyon"
+              >
+                {language === 'tr' ? 'Özel Koleksiyonlar' : language === 'az' ? 'Kolleksiyalar' : 'Collections'}
               </Link>
               <Link 
                 onClick={() => setMobileMenuOpen(false)}

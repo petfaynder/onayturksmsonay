@@ -1,24 +1,40 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Lock, Mail, ArrowRight, Loader2, ShieldCheck } from 'lucide-react';
+import { Lock, Mail, ArrowRight, Loader2, ShieldCheck, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import TurnstileWidget from '@/components/TurnstileWidget';
 import { useLanguage } from '@/components/LanguageProvider';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [registeredBanner, setRegisteredBanner] = useState(false);
+  const [callbackUrl, setCallbackUrl] = useState('/dashboard');
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [show2FA, setShow2FA] = useState(false);
   const [twoFACode, setTwoFACode] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('registered') === 'true') {
+        setRegisteredBanner(true);
+      }
+      const cb = params.get('callbackUrl');
+      if (cb && cb.startsWith('/') && !cb.startsWith('//')) {
+        setCallbackUrl(cb);
+      }
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,7 +68,7 @@ export default function LoginPage() {
         setError(msg);
         setIsLoading(false);
       } else {
-        router.push('/');
+        router.push(callbackUrl);
         router.refresh();
       }
     } catch (err) {
@@ -64,14 +80,14 @@ export default function LoginPage() {
   const handleGoogleLogin = async () => {
     setGoogleLoading(true);
     try {
-      await signIn('google', { callbackUrl: '/' });
+      await signIn('google', { callbackUrl });
     } catch {
       setGoogleLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden px-4 bg-[#F8F9FF] dark:bg-[#0D1117] pt-20">
+    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center relative overflow-hidden px-4 py-8 bg-[#F8F9FF] dark:bg-[#0D1117]">
       
       {/* Background Decorative Blur Blobs */}
       <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-[#4648d4]/10 dark:bg-[#4648d4]/5 rounded-full blur-[120px] -z-10 animate-float"></div>
@@ -88,8 +104,21 @@ export default function LoginPage() {
             <ShieldCheck className="h-8 w-8 text-white" />
           </div>
           <h1 className="text-3xl font-black text-slate-800 dark:text-white display-font mb-2">{t('auth_welcome')}</h1>
-          <p className="text-slate-500 dark:text-slate-455 text-sm font-medium text-center">{t('auth_login_desc')}</p>
+          <p className="text-slate-500 dark:text-slate-400 text-sm font-medium text-center">{t('auth_login_desc')}</p>
         </div>
+
+        {registeredBanner && !error && (
+          <div className="mb-6 p-4 bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300 rounded-xl text-sm font-bold flex items-center gap-2.5 backdrop-blur-sm">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+            <span>
+              {language === 'tr'
+                ? 'Hesabınız başarıyla oluşturuldu! Şimdi giriş yapabilirsiniz.'
+                : language === 'az'
+                ? 'Hesabınız uğurla yaradıldı! İndi daxil ola bilərsiniz.'
+                : 'Your account has been created! You can now sign in.'}
+            </span>
+          </div>
+        )}
 
         {error && (
           <div className="mb-6 p-4 bg-rose-50/80 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 rounded-xl text-sm font-bold flex items-center justify-center backdrop-blur-sm">
@@ -101,7 +130,7 @@ export default function LoginPage() {
         <button
           onClick={handleGoogleLogin}
           disabled={googleLoading}
-          className="w-full mb-5 flex items-center justify-center gap-3 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold py-3.5 rounded-xl shadow-sm transition-all relative z-10 disabled:opacity-60 cursor-pointer"
+          className="w-full mb-5 flex items-center justify-center gap-3 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold py-3.5 rounded-xl shadow-sm transition-all relative z-10 disabled:opacity-60 cursor-pointer"
         >
           {googleLoading ? (
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -152,13 +181,21 @@ export default function LoginPage() {
                 <Lock className="h-5 w-5 text-slate-400 group-focus-within/input:text-[#4648d4] transition-colors" />
               </div>
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full pl-11 pr-4 py-3.5 bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#4648d4] focus:ring-2 focus:ring-[#4648d4]/10 dark:focus:border-[#4648d4] dark:focus:ring-[#4648d4]/10 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-slate-800 dark:text-white placeholder-slate-400 font-medium outline-none transition-all shadow-sm"
+                className="w-full pl-11 pr-12 py-3.5 bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#4648d4] focus:ring-2 focus:ring-[#4648d4]/10 dark:focus:border-[#4648d4] dark:focus:ring-[#4648d4]/10 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-slate-800 dark:text-white placeholder-slate-400 font-medium outline-none transition-all shadow-sm"
                 placeholder="••••••••"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+              </button>
             </div>
           </div>
 
@@ -186,8 +223,8 @@ export default function LoginPage() {
 
           <div className="flex items-center justify-between pt-2">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="w-4 h-4 rounded border-slate-350 dark:border-slate-800 text-[#4648d4] focus:ring-[#4648d4]/30 bg-white/50 dark:bg-slate-900" />
-              <span className="text-xs font-bold text-slate-650 dark:text-slate-400">{t('auth_remember')}</span>
+              <input type="checkbox" className="w-4 h-4 rounded border-slate-300 dark:border-slate-800 text-[#4648d4] focus:ring-[#4648d4]/30 bg-white/50 dark:bg-slate-900" />
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{t('auth_remember')}</span>
             </label>
             <Link href="/auth/forgot-password" className="text-xs font-bold text-[#4648d4] hover:text-[#712ae2] hover:underline">
               {t('auth_forgot')}
@@ -217,7 +254,7 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-8 text-center relative z-10">
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-450">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
             {t('auth_no_account')}{' '}
             <Link href="/auth/register" className="font-bold text-[#4648d4] hover:text-[#712ae2] hover:underline">
               {t('auth_register_link')}

@@ -164,7 +164,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="text-left">
           <h1 className="text-3xl font-black text-slate-800 dark:text-[#E6EDF3] display-font flex items-center gap-3">
-            <div className={`h-11 w-11 rounded-xl flex items-center justify-center border shadow-xs ${d('bg-indigo-50 border-indigo-100 text-[#4648d4]', 'bg-indigo-950/20 border-indigo-900/30 text-indigo-450')}`}>
+            <div className={`h-11 w-11 rounded-xl flex items-center justify-center border shadow-xs ${d('bg-indigo-50 border-indigo-100 text-[#4648d4]', 'bg-indigo-950/20 border-indigo-900/30 text-indigo-400')}`}>
               <Terminal className="h-5.5 w-5.5" />
             </div>
             {t('dev_title')}
@@ -180,7 +180,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
         {/* API Key Box */}
         <div className={`backdrop-blur-xl border rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 ${d('bg-white/60 border-white/40 shadow-lg', 'bg-[#161B22]/90 border-[#30363D] shadow-xl')}`}>
           <div className="text-left">
-            <h2 className="text-lg font-black text-slate-805 dark:text-[#E6EDF3] mb-2 flex items-center gap-2">
+            <h2 className="text-lg font-black text-slate-800 dark:text-[#E6EDF3] mb-2 flex items-center gap-2">
               <Key className="h-5 w-5 text-indigo-500" /> {t('dev_api_key_title')}
             </h2>
             <p className="text-xs font-semibold text-slate-400 dark:text-[#8B949E] mb-4">
@@ -192,12 +192,12 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
                 type={showToken ? "text" : "password"}
                 readOnly
                 value={apiToken || t('dev_key_placeholder')}
-                className={`w-full border rounded-xl px-3.5 py-3 text-xs font-mono select-all pr-10 focus:outline-none focus:border-indigo-500 transition-all ${d('bg-slate-50 border-slate-200 text-slate-850', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}
+                className={`w-full border rounded-xl px-3.5 py-3 text-xs font-mono select-all pr-10 focus:outline-none focus:border-indigo-500 transition-all ${d('bg-slate-50 border-slate-200 text-slate-800', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}
               />
               <button
                 type="button"
                 onClick={() => setShowToken(!showToken)}
-                className="absolute right-3.5 text-slate-400 hover:text-slate-650 dark:hover:text-[#E6EDF3] transition-colors"
+                className="absolute right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-[#E6EDF3] transition-colors"
                 title={showToken ? t('db_durum_pending') : t('db_tamamla')}
               >
                 {showToken ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
@@ -227,7 +227,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
         {/* Webhook Configuration Box */}
         <div className={`backdrop-blur-xl border rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 ${d('bg-white/60 border-white/40 shadow-lg', 'bg-[#161B22]/90 border-[#30363D] shadow-xl')}`}>
           <div className="text-left">
-            <h2 className="text-lg font-black text-slate-805 dark:text-[#E6EDF3] mb-2 flex items-center gap-2">
+            <h2 className="text-lg font-black text-slate-800 dark:text-[#E6EDF3] mb-2 flex items-center gap-2">
               <Globe className="h-5 w-5 text-indigo-500" /> {t('dev_webhook_title')}
             </h2>
             <p className="text-xs font-semibold text-slate-400 dark:text-[#8B949E] mb-4">
@@ -240,7 +240,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
                 placeholder="https://siteniz.com/api/webhook"
                 value={webhookInput}
                 onChange={(e) => setWebhookInput(e.target.value)}
-                className={`w-full border rounded-xl px-3.5 py-3 text-xs font-mono focus:outline-none focus:border-indigo-500 transition-all ${d('bg-slate-50 border-slate-200 text-slate-850', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}
+                className={`w-full border rounded-xl px-3.5 py-3 text-xs font-mono focus:outline-none focus:border-indigo-500 transition-all ${d('bg-slate-50 border-slate-200 text-slate-800', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}
               />
             </div>
           </div>
@@ -351,7 +351,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
           {activeTab === "balance" && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-base font-black text-slate-805 dark:text-[#E6EDF3] flex items-center gap-1.5">
+                <h3 className="text-base font-black text-slate-800 dark:text-[#E6EDF3] flex items-center gap-1.5">
                   {t('dev_doc_balance_title')}
                 </h3>
                 <p className="text-xs font-semibold text-slate-500 dark:text-[#8B949E] mt-1">
@@ -376,7 +376,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
                       navigator.clipboard.writeText(`curl -X GET "${getBaseUrl()}/api/v1/balance?apiToken=${apiToken || 'YOUR_API_TOKEN'}"`);
                       showToast(t('dev_toast_cmd_copied'), "success");
                     }} 
-                    className="absolute top-2 right-2 p-2 bg-slate-850 hover:bg-slate-750 text-[#8B949E] hover:text-white rounded-xl transition-colors cursor-pointer"
+                    className="absolute top-2 right-2 p-2 bg-slate-800 hover:bg-slate-700 text-[#8B949E] hover:text-white rounded-xl transition-colors cursor-pointer"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
@@ -401,7 +401,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
           {activeTab === "services" && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-base font-black text-slate-805 dark:text-[#E6EDF3]">
+                <h3 className="text-base font-black text-slate-800 dark:text-[#E6EDF3]">
                   {t('dev_doc_services_title')}
                 </h3>
                 <p className="text-xs font-semibold text-slate-500 dark:text-[#8B949E] mt-1">
@@ -427,7 +427,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
                       navigator.clipboard.writeText(`curl -X GET "${getBaseUrl()}/api/v1/services" -H "Authorization: Bearer ${apiToken || 'YOUR_API_TOKEN'}"`);
                       showToast(t('dev_toast_cmd_copied'), "success");
                     }} 
-                    className="absolute top-2 right-2 p-2 bg-slate-850 hover:bg-slate-750 text-[#8B949E] hover:text-white rounded-xl transition-colors cursor-pointer"
+                    className="absolute top-2 right-2 p-2 bg-slate-800 hover:bg-slate-700 text-[#8B949E] hover:text-white rounded-xl transition-colors cursor-pointer"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
@@ -461,7 +461,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
           {activeTab === "pricing" && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-base font-black text-slate-805 dark:text-[#E6EDF3]">
+                <h3 className="text-base font-black text-slate-800 dark:text-[#E6EDF3]">
                   {t('dev_doc_pricing_title')}
                 </h3>
                 <p className="text-xs font-semibold text-slate-500 dark:text-[#8B949E] mt-1">
@@ -470,7 +470,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
               </div>
 
               {/* Endpoint Specs */}
-              <div className={`p-3 rounded border font-mono text-xs space-y-1 ${d('bg-slate-50 border-slate-205 text-slate-805', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
+              <div className={`p-3 rounded border font-mono text-xs space-y-1 ${d('bg-slate-50 border-slate-205 text-slate-800', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
                 <div><span className="font-black text-sky-600 dark:text-sky-405">GET</span> {getBaseUrl()}/api/v1/pricing</div>
                 <div className="pt-2 text-[10px] text-slate-400 dark:text-[#8B949E]">
                   <strong className="text-slate-600 dark:text-[#E6EDF3]">{t('dev_doc_pricing_params')}</strong>
@@ -493,7 +493,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
                       navigator.clipboard.writeText(`curl -X GET "${getBaseUrl()}/api/v1/pricing?service=whatsapp&country=russia&apiToken=${apiToken || 'YOUR_API_TOKEN'}"`);
                       showToast(t('dev_toast_cmd_copied'), "success");
                     }} 
-                    className="absolute top-2 right-2 p-2 bg-slate-850 hover:bg-slate-750 text-[#8B949E] hover:text-white rounded-xl transition-colors cursor-pointer"
+                    className="absolute top-2 right-2 p-2 bg-slate-800 hover:bg-slate-700 text-[#8B949E] hover:text-white rounded-xl transition-colors cursor-pointer"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
@@ -531,7 +531,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
           {activeTab === "buy" && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-base font-black text-slate-805 dark:text-[#E6EDF3]">
+                <h3 className="text-base font-black text-slate-800 dark:text-[#E6EDF3]">
                   {t('dev_doc_buy_title')}
                 </h3>
                 <p className="text-xs font-semibold text-slate-500 dark:text-[#8B949E] mt-1">
@@ -540,7 +540,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
               </div>
 
               {/* Endpoint Specs */}
-              <div className={`p-3 rounded border font-mono text-xs space-y-1 ${d('bg-slate-50 border-slate-205 text-slate-850', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
+              <div className={`p-3 rounded border font-mono text-xs space-y-1 ${d('bg-slate-50 border-slate-205 text-slate-800', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
                 <div><span className="font-black text-emerald-600 dark:text-emerald-405">POST</span> {getBaseUrl()}/api/v1/buy</div>
                 <div className="pt-2 text-[10px] text-slate-400 dark:text-[#8B949E]">
                   <strong className="text-slate-655 dark:text-[#E6EDF3]">{t('dev_body_params')}:</strong>
@@ -570,7 +570,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
                       navigator.clipboard.writeText(`curl -X POST "${getBaseUrl()}/api/v1/buy?apiToken=${apiToken || 'YOUR_API_TOKEN'}" -H "Content-Type: application/json" -d '{\n    "service": "whatsapp",\n    "country": "russia"\n}'`);
                       showToast(t('dev_toast_cmd_copied'), "success");
                     }} 
-                    className="absolute top-2 right-2 p-2 bg-slate-850 hover:bg-slate-755 text-[#8B949E] hover:text-white rounded-xl transition-colors cursor-pointer"
+                    className="absolute top-2 right-2 p-2 bg-slate-800 hover:bg-slate-755 text-[#8B949E] hover:text-white rounded-xl transition-colors cursor-pointer"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
@@ -603,7 +603,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
           {activeTab === "check" && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-base font-black text-slate-805 dark:text-[#E6EDF3]">
+                <h3 className="text-base font-black text-slate-800 dark:text-[#E6EDF3]">
                   {t('dev_doc_check_title')}
                 </h3>
                 <p className="text-xs font-semibold text-slate-500 dark:text-[#8B949E] mt-1">
@@ -614,19 +614,19 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
               {/* Endpoints specs */}
               <div className="space-y-4">
                 {/* Check */}
-                <div className={`p-3 rounded border font-mono text-xs ${d('bg-slate-50 border-slate-205 text-slate-850', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
+                <div className={`p-3 rounded border font-mono text-xs ${d('bg-slate-50 border-slate-205 text-slate-800', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
                   <div className="font-bold mb-1"><span className="text-sky-600">GET</span> /api/v1/check?orderId=ID</div>
                   <div className="text-[10px] text-slate-400">{t('dev_doc_check_get_desc')}</div>
                 </div>
 
                 {/* Cancel */}
-                <div className={`p-3 rounded border font-mono text-xs ${d('bg-slate-50 border-slate-205 text-slate-850', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
+                <div className={`p-3 rounded border font-mono text-xs ${d('bg-slate-50 border-slate-205 text-slate-800', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
                   <div className="font-bold mb-1"><span className="text-emerald-605">POST</span> /api/v1/cancel</div>
                   <div className="text-[10px] text-slate-400">{t('dev_doc_check_cancel_desc')}</div>
                 </div>
 
                 {/* Finish */}
-                <div className={`p-3 rounded border font-mono text-xs ${d('bg-slate-50 border-slate-205 text-slate-850', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
+                <div className={`p-3 rounded border font-mono text-xs ${d('bg-slate-50 border-slate-205 text-slate-800', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
                   <div className="font-bold mb-1"><span className="text-emerald-605">POST</span> /api/v1/finish</div>
                   <div className="text-[10px] text-slate-400">{t('dev_doc_check_finish_desc')}</div>
                 </div>
@@ -654,7 +654,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
           {activeTab === "webhook" && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-base font-black text-slate-805 dark:text-[#E6EDF3]">
+                <h3 className="text-base font-black text-slate-800 dark:text-[#E6EDF3]">
                   {t('dev_doc_webhook_title')}
                 </h3>
                 <p className="text-xs font-semibold text-slate-500 dark:text-[#8B949E] mt-1">
@@ -663,7 +663,7 @@ export default function DeveloperClient({ initialApiToken, initialWebhookUrl }: 
               </div>
 
               {/* Webhook specs */}
-              <div className={`p-3 rounded border font-mono text-xs ${d('bg-slate-50 border-slate-205 text-slate-850', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
+              <div className={`p-3 rounded border font-mono text-xs ${d('bg-slate-50 border-slate-205 text-slate-800', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]')}`}>
                 <div><span className="font-black text-emerald-600 dark:text-emerald-405">POST</span> {t('dev_doc_webhook_user_url')}</div>
                 <div className="text-[10px] text-slate-400 mt-1">Headers: `Content-Type: application/json`</div>
               </div>

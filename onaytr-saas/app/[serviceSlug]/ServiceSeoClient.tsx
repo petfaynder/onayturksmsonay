@@ -249,7 +249,7 @@ export default function ServiceSeoClient({
 
             <div className="flex flex-wrap gap-4">
               <Link
-                href={session ? "/dashboard" : "/auth/register"}
+                href={session ? `/dashboard?app=${encodeURIComponent(serviceCode)}` : `/auth/register`}
                 className="bg-gradient-to-r from-[#4648d4] to-[#712ae2] hover:from-[#3b3db8] hover:to-[#5e22be] text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-[#4648d4]/20 hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm flex items-center gap-2"
               >
                 {language === "tr" ? "Hemen Numara Al" : "Get Number Now"}
@@ -290,11 +290,11 @@ export default function ServiceSeoClient({
           </div>
 
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 text-[#4648d4] animate-spin mb-2" />
-              <span className="text-xs text-slate-400 font-bold">
-                {language === "tr" ? "Canlı ülke stokları yükleniyor..." : "Loading pricing..."}
-              </span>
+            <div className="glass-premium rounded-3xl p-6 space-y-3 animate-pulse">
+              <div className="h-10 bg-slate-200/70 dark:bg-slate-800 rounded-xl w-full" />
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="h-14 bg-slate-100/80 dark:bg-slate-800/50 rounded-xl w-full" />
+              ))}
             </div>
           ) : (
             <div className="glass-premium rounded-3xl shadow-xl overflow-hidden">
@@ -334,7 +334,11 @@ export default function ServiceSeoClient({
                         <td className="p-5 text-sm font-black text-[#4648d4]">{row.price.toFixed(2)} ₺</td>
                         <td className="p-5 text-center">
                           <Link
-                            href={session ? "/dashboard" : "/auth/login"}
+                            href={
+                              session
+                                ? `/dashboard?app=${encodeURIComponent(serviceCode)}&country=${encodeURIComponent(row.country)}`
+                                : `/auth/login?callbackUrl=${encodeURIComponent(`/dashboard?app=${serviceCode}&country=${row.country}`)}`
+                            }
                             className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#4648d4] to-[#712ae2] hover:from-[#3b3db8] hover:to-[#5e22be] text-white rounded-xl text-xs font-bold transition-all shadow-sm"
                           >
                             {language === "tr" ? "Numara Satın Al" : "Order SIM"}

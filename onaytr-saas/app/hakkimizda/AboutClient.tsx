@@ -48,7 +48,7 @@ export default function AboutPage() {
           {stats.map((stat, idx) => (
             <div key={idx} className="glass-premium p-6 rounded-2xl shadow-sm text-center">
               <span className="text-3xl md:text-4xl font-black text-[#4648d4] dark:text-[#4648d4] display-font block mb-1">{stat.value}</span>
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-450 leading-relaxed block">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 leading-relaxed block">
                 {language === 'az' ? stat.labelAz : language === 'en' ? stat.labelEn : stat.labelTr}
               </span>
             </div>
@@ -123,19 +123,19 @@ export default function AboutPage() {
                 : 'In today\'s rapidly evolving digital world where data privacy has become more critical than ever, protecting our users\' personal privacy is our topmost priority. At OnayTR, we produce innovative technologies to make authentication processes on digital platforms simple, lightning-fast, and completely secure.'}
             </p>
             <div className="grid sm:grid-cols-2 gap-3 pt-4">
-              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-350">
+              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                 <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
                 <span>{language === 'tr' ? 'Kesintisiz 7/24 Teknik Destek' : language === 'az' ? 'Fasiləsiz 7/24 Texniki Dəstək' : 'Seamless 24/7 Technical Support'}</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-350">
+              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                 <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
                 <span>{language === 'tr' ? '%100 Başarı veya Anında İade' : language === 'az' ? '100% Uğur və ya Anında Geri Qaytarma' : '100% Success or Instant Refund'}</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-350">
+              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                 <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
                 <span>{language === 'tr' ? 'Tam Otomatik API Entegrasyonu' : language === 'az' ? 'Tam Avtomatlaşdırılmış API İnteqrasiyası' : 'Fully Automated API Integration'}</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-350">
+              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                 <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
                 <span>{language === 'tr' ? 'Güvenilir Global Operatör Hatları' : language === 'az' ? 'Etibarlı Qlobal Operator Xətləri' : 'Reliable Global Operator Lines'}</span>
               </div>

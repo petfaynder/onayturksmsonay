@@ -3,17 +3,23 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { ListOrdered, Phone, Clock, XCircle, CheckCircle2, Loader2, RefreshCw, AlertCircle, Copy } from 'lucide-react';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import CancelButton from '@/components/CancelButton';
 import { useLanguage } from '@/components/LanguageProvider';
+import { useToast } from '@/components/ToastProvider';
+import { useTheme } from '@/components/ThemeProvider';
 import { getCountryFlagCode } from '@/lib/utils/icons';
 import { getCountryName } from '@/lib/utils/countries';
 
 
 export default function NumbersPage() {
-  const { data: session, status } = useSession();
+  const router = useRouter();
+  const { data: session, status, update: updateSession } = useSession();
   const { t, language } = useLanguage();
+  const { showToast, showAlert, showConfirm } = useToast();
+  const { isDark } = useTheme();
   const [orders, setOrders] = useState<any[]>([]);
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'COMPLETED' | 'CANCELLED'>('ALL');
   const [isLoading, setIsLoading] = useState(true);
   const [isCancelling, setIsCancelling] = useState<string | null>(null);
   const [timerTick, setTimerTick] = useState(0);
@@ -38,12 +44,12 @@ export default function NumbersPage() {
 
   useEffect(() => {
     if (status === 'unauthenticated') {
-      redirect('/auth/login');
+      router.push('/auth/login');
     }
     if (status === 'authenticated') {
       fetchOrders();
     }
-  }, [status]);
+  }, [status, router]);
 
   const fetchOrders = async () => {
     try {
@@ -93,45 +99,41 @@ export default function NumbersPage() {
     return () => clearInterval(interval);
   }, [orders]);
 
-  const handleCancel = async (orderId: string) => {
-    const confirmMsg = language === 'tr' ? 'Bu numarayı iptal etmek istediğinize emin misiniz?' : language === 'az' ? 'Bu nömrəni ləğv etmək istədiyinizdən əminsiniz?' : 'Are you sure you want to cancel this number?';
-    if (!confirm(confirmMsg)) return;
-    
-    setIsCancelling(orderId);
-    try {
-      const res = await fetch('/api/orders/cancel', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId })
-      });
-      const data = await res.json();
-      
-      if (!res.ok) throw new Error(data.error || (language === 'tr' ? 'İptal işlemi başarısız' : language === 'az' ? 'Ləğv əməliyyatı uğursuz oldu' : 'Cancellation failed'));
-      
-      const successMsg = language === 'tr' ? 'Numara başarıyla iptal edildi ve tutar bakiyenize iade edildi.' : language === 'az' ? 'Nömrə uğurla ləğv edildi və məbləğ balansınıza qaytarıldı.' : 'Number successfully cancelled and the amount refunded to your balance.';
-      alert(successMsg);
-      fetchOrders(); // Refresh list
-    } catch (err: any) {
-      alert(err.message);
-    } finally {
-      setIsCancelling(null);
-    }
+  const handleCancel = (orderId: string) => {
+    const confirmTitle = language === 'tr' ? 'Numarayı İptal Et' : language === 'az' ? 'Nömrəni Ləğv Et' : 'Cancel Number';
+    const confirmMsg = language === 'tr' ? 'Bu numarayı iptal etmek istediğinize emin misiniz? Ödeme tutarı bakiyenize iade edilecektir.' : language === 'az' ? 'Bu nömrəni ləğv etmək istədiyinizdən əminsiniz?' : 'Are you sure you want to cancel this number?';
+
+    showConfirm(confirmTitle, confirmMsg, async () => {
+      setIsCancelling(orderId);
+      try {
+        const res = await fetch('/api/orders/cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId })
+        });
+        const data = await res.json();
+        
+        if (!res.ok) throw new Error(data.error || (language === 'tr' ? 'İptal işlemi başarısız' : language === 'az' ? 'Ləğv əməliyyatı uğursuz oldu' : 'Cancellation failed'));
+        
+        const successMsg = language === 'tr' ? 'Numara iptal edildi ve tutar bakiyenize iade edildi.' : language === 'az' ? 'Nömrə ləğv edildi və məbləğ balansınıza qaytarıldı.' : 'Number cancelled and refunded to your balance.';
+        showToast(successMsg, 'success');
+        if (data.newBalance !== undefined) {
+          await updateSession({ balance: data.newBalance });
+        }
+        fetchOrders();
+      } catch (err: any) {
+        showAlert(language === 'tr' ? 'Hata' : language === 'az' ? 'Xəta' : 'Error', err.message, 'error');
+      } finally {
+        setIsCancelling(null);
+      }
+    });
   };
 
   const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    // Simple visual feedback could be added here
+    navigator.clipboard?.writeText(text);
+    showToast(language === 'tr' ? 'Panoya kopyalandı!' : language === 'az' ? 'Buferə kopyalandı!' : 'Copied to clipboard!', 'success');
   };
 
-  const [isDark, setIsDark] = useState(false);
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains('dark'));
-    const observer = new MutationObserver(() => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
   const d = (light: string, dark: string) => isDark ? dark : light;
 
   if (isLoading) {
@@ -143,7 +145,10 @@ export default function NumbersPage() {
   }
 
   const activeOrders = orders.filter(o => o.status === 'PENDING');
-  const pastOrders = orders.filter(o => o.status !== 'PENDING');
+  const allPastOrders = orders.filter(o => o.status !== 'PENDING');
+  const pastOrders = statusFilter === 'ALL'
+    ? allPastOrders
+    : allPastOrders.filter(o => statusFilter === 'CANCELLED' ? (o.status === 'CANCELLED' || o.status === 'REFUNDED') : o.status === statusFilter);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in-up">
@@ -161,19 +166,19 @@ export default function NumbersPage() {
         
         <button 
           onClick={fetchOrders}
-          className={`ml-auto flex items-center gap-2 px-4 py-2.5 border rounded-xl shadow-sm transition-all text-xs font-bold ${d('bg-white border-slate-200 text-slate-700 hover:border-indigo-200 hover:text-indigo-600', 'bg-[#21262D] border-[#30363D] text-[#E6EDF3] hover:border-indigo-850')}`}
+          className={`ml-auto flex items-center gap-2 px-4 py-2.5 border rounded-xl shadow-sm transition-all text-xs font-bold cursor-pointer ${d('bg-white border-slate-200 text-slate-700 hover:border-indigo-200 hover:text-indigo-600', 'bg-[#21262D] border-[#30363D] text-[#E6EDF3] hover:border-indigo-800')}`}
         >
-          <RefreshCw className="h-3.5 w-3.5" /> {t('dev_refresh_key')}
+          <RefreshCw className="h-3.5 w-3.5" /> {language === 'tr' ? 'Listeyi Yenile' : language === 'az' ? 'Siyahını Yenilə' : 'Refresh'}
         </button>
       </div>
 
       {/* Active Orders Grid */}
-      <h2 className={`text-lg font-bold mb-4 flex items-center gap-2 text-left ${d('text-slate-850', 'text-[#E6EDF3]')}`}>
+      <h2 className={`text-lg font-bold mb-4 flex items-center gap-2 text-left ${d('text-slate-800', 'text-[#E6EDF3]')}`}>
         <Clock className="h-4.5 w-4.5 text-indigo-500" /> {language === 'tr' ? 'Aktif Numaralar' : language === 'az' ? 'Aktiv Nömrələr' : 'Active Numbers'} ({t('db_kod_bekleniyor')})
       </h2>
       
       {activeOrders.length === 0 ? (
-        <div className={`border rounded-2xl p-8 text-center flex flex-col items-center justify-center mb-10 shadow-sm backdrop-blur-md ${d('bg-white/40 border-white/60 text-slate-550', 'bg-[#161B22]/60 border-[#30363D] text-[#8B949E]')}`}>
+        <div className={`border rounded-2xl p-8 text-center flex flex-col items-center justify-center mb-10 shadow-sm backdrop-blur-md ${d('bg-white/40 border-white/60 text-slate-500', 'bg-[#161B22]/60 border-[#30363D] text-[#8B949E]')}`}>
            <Phone className="h-10 w-10 text-slate-400 mb-3 opacity-60" />
            <span className="font-extrabold">
              {language === 'tr' ? 'Aktif numaranız bulunmuyor.' : language === 'az' ? 'Aktiv nömrəniz yoxdur.' : 'You do not have any active numbers.'}
@@ -226,7 +231,7 @@ export default function NumbersPage() {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
                   </div>
-                  <span className={`text-xs font-black ${d('text-indigo-750', 'text-indigo-400')}`}>{t('db_kod_bekleniyor')}</span>
+                  <span className={`text-xs font-black ${d('text-indigo-700', 'text-indigo-400')}`}>{t('db_kod_bekleniyor')}</span>
                 </div>
 
                 {/* Remaining time countdown badge */}
@@ -239,7 +244,7 @@ export default function NumbersPage() {
               </div>
               
               <div className="mt-4 flex items-center justify-between text-[11px] text-slate-400 font-bold border-t border-slate-100/10 pt-3">
-                <span>{language === 'tr' ? 'Fiyat' : language === 'az' ? 'Qiymət' : 'Price'}: <strong className={`${d('text-slate-650', 'text-[#E6EDF3]')}`}>{order.sellPrice.toFixed(2)} ₺</strong></span>
+                <span>{language === 'tr' ? 'Fiyat' : language === 'az' ? 'Qiymət' : 'Price'}: <strong className={`${d('text-slate-600', 'text-[#E6EDF3]')}`}>{order.sellPrice.toFixed(2)} ₺</strong></span>
                 <span>ID: {order.id.split('-')[0]}</span>
               </div>
             </div>
@@ -248,9 +253,30 @@ export default function NumbersPage() {
       )}
 
       {/* Past Orders Table */}
-      <h2 className={`text-lg font-bold mb-4 flex items-center gap-2 text-left ${d('text-slate-850', 'text-[#E6EDF3]')}`}>
-        <CheckCircle2 className="h-4.5 w-4.5 text-slate-500" /> {language === 'tr' ? 'Geçmiş Numaralar' : language === 'az' ? 'Geçmiş Nömrələr' : 'Past Numbers'}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 className={`text-lg font-bold flex items-center gap-2 text-left ${d('text-slate-800', 'text-[#E6EDF3]')}`}>
+          <CheckCircle2 className="h-4.5 w-4.5 text-slate-500" /> {language === 'tr' ? 'Geçmiş Numaralar' : language === 'az' ? 'Keçmiş Nömrələr' : 'Past Numbers'}
+        </h2>
+        <div className={`inline-flex items-center gap-1 p-1 rounded-xl border text-xs font-bold ${d('bg-white border-slate-200', 'bg-[#161B22] border-[#30363D]')}`}>
+          {[
+            { key: 'ALL', label: language === 'tr' ? 'Tümü' : 'All' },
+            { key: 'COMPLETED', label: language === 'tr' ? 'Tamamlanan' : 'Completed' },
+            { key: 'CANCELLED', label: language === 'tr' ? 'İptal / İade' : 'Cancelled' },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setStatusFilter(tab.key as any)}
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                statusFilter === tab.key
+                  ? 'bg-[#4648d4] text-white shadow-xs'
+                  : d('text-slate-600 hover:bg-slate-100', 'text-slate-400 hover:bg-[#21262D]')
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className={`overflow-hidden border rounded-3xl backdrop-blur-xl shadow-sm ${d('bg-white/60 border-slate-200/55', 'bg-[#161B22]/90 border-[#30363D]')}`}>
         <div className="overflow-x-auto">
@@ -294,7 +320,7 @@ export default function NumbersPage() {
                       <span className="text-slate-400">-</span>
                     )}
                   </td>
-                  <td className={`p-4 font-bold text-left ${d('text-slate-650', 'text-[#E6EDF3]')}`}>
+                  <td className={`p-4 font-bold text-left ${d('text-slate-600', 'text-[#E6EDF3]')}`}>
                     {order.sellPrice.toFixed(2)} ₺
                   </td>
                   <td className="p-4 text-left">

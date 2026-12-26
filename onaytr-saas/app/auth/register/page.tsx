@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Lock, Mail, ArrowRight, Loader2, UserPlus } from 'lucide-react';
+import { Lock, Mail, ArrowRight, Loader2, UserPlus, Eye, EyeOff } from 'lucide-react';
 import TurnstileWidget from '@/components/TurnstileWidget';
 import { useLanguage } from '@/components/LanguageProvider';
 
@@ -14,6 +14,8 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -54,14 +56,14 @@ export default function RegisterPage() {
   const handleGoogleRegister = async () => {
     setGoogleLoading(true);
     try {
-      await signIn('google', { callbackUrl: '/' });
+      await signIn('google', { callbackUrl: '/dashboard' });
     } catch {
       setGoogleLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden px-4 bg-[#F8F9FF] dark:bg-[#0D1117] pt-20">
+    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center relative overflow-hidden px-4 py-8 bg-[#F8F9FF] dark:bg-[#0D1117]">
       
       {/* Background Decorative Blur Blobs */}
       <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#712ae2]/10 dark:bg-[#712ae2]/5 rounded-full blur-[120px] -z-10 animate-float"></div>
@@ -78,7 +80,7 @@ export default function RegisterPage() {
             <UserPlus className="h-8 w-8 text-white" />
           </div>
           <h1 className="text-3xl font-black text-slate-800 dark:text-white display-font mb-2">{t('auth_register_title')}</h1>
-          <p className="text-slate-500 dark:text-slate-450 text-sm font-medium text-center">{t('auth_register_desc')}</p>
+          <p className="text-slate-500 dark:text-slate-400 text-sm font-medium text-center">{t('auth_register_desc')}</p>
         </div>
 
         {error && (
@@ -91,7 +93,7 @@ export default function RegisterPage() {
         <button
           onClick={handleGoogleRegister}
           disabled={googleLoading}
-          className="w-full mb-5 flex items-center justify-center gap-3 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold py-3.5 rounded-xl shadow-sm transition-all relative z-10 disabled:opacity-60 cursor-pointer"
+          className="w-full mb-5 flex items-center justify-center gap-3 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold py-3.5 rounded-xl shadow-sm transition-all relative z-10 disabled:opacity-60 cursor-pointer"
         >
           {googleLoading ? (
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -142,14 +144,22 @@ export default function RegisterPage() {
                 <Lock className="h-5 w-5 text-slate-400 group-focus-within/input:text-[#4648d4] transition-colors" />
               </div>
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
-                className="w-full pl-11 pr-4 py-3.5 bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#4648d4] focus:ring-2 focus:ring-[#4648d4]/10 dark:focus:border-[#4648d4] dark:focus:ring-[#4648d4]/10 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-slate-800 dark:text-white placeholder-slate-400 font-medium outline-none transition-all shadow-sm"
+                className="w-full pl-11 pr-12 py-3.5 bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#4648d4] focus:ring-2 focus:ring-[#4648d4]/10 dark:focus:border-[#4648d4] dark:focus:ring-[#4648d4]/10 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-slate-800 dark:text-white placeholder-slate-400 font-medium outline-none transition-all shadow-sm"
                 placeholder="••••••••"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+              </button>
             </div>
           </div>
 
@@ -161,14 +171,22 @@ export default function RegisterPage() {
                 <Lock className="h-5 w-5 text-slate-400 group-focus-within/input:text-[#4648d4] transition-colors" />
               </div>
               <input
-                type="password"
+                type={showPasswordConfirm ? 'text' : 'password'}
                 value={passwordConfirm}
                 onChange={(e) => setPasswordConfirm(e.target.value)}
                 required
                 minLength={6}
-                className="w-full pl-11 pr-4 py-3.5 bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#4648d4] focus:ring-2 focus:ring-[#4648d4]/10 dark:focus:border-[#4648d4] dark:focus:ring-[#4648d4]/10 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-slate-800 dark:text-white placeholder-slate-400 font-medium outline-none transition-all shadow-sm"
+                className="w-full pl-11 pr-12 py-3.5 bg-white/60 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 focus:border-[#4648d4] focus:ring-2 focus:ring-[#4648d4]/10 dark:focus:border-[#4648d4] dark:focus:ring-[#4648d4]/10 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-slate-800 dark:text-white placeholder-slate-400 font-medium outline-none transition-all shadow-sm"
                 placeholder="••••••••"
               />
+              <button
+                type="button"
+                onClick={() => setShowPasswordConfirm(!showPasswordConfirm)}
+                aria-label={showPasswordConfirm ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                {showPasswordConfirm ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+              </button>
             </div>
           </div>
 
@@ -195,7 +213,7 @@ export default function RegisterPage() {
         </form>
 
         <div className="mt-8 text-center relative z-10">
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-450">
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
             {t('auth_have_account')}{' '}
             <Link href="/auth/login" className="font-bold text-[#4648d4] hover:text-[#712ae2] hover:underline">
               {t('auth_login_link')}

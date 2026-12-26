@@ -12,11 +12,11 @@ export default function NumaraKiralamaPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const rentPeriods = [
-    { labelTr: "4 Saat", labelEn: "4 Hours", labelAz: "4 Saat", duration: "4h" },
-    { labelTr: "12 Saat", labelEn: "12 Hours", labelAz: "12 Saat", duration: "12h" },
-    { labelTr: "24 Saat (1 Gün)", labelEn: "24 Hours (1 Day)", labelAz: "24 Saat (1 Gün)", duration: "24h" },
-    { labelTr: "72 Saat (3 Gün)", labelEn: "72 Hours (3 Days)", labelAz: "72 Saat (3 Gün)", duration: "72h" },
-    { labelTr: "168 Saat (1 Hafta)", labelEn: "168 Hours (1 Week)", labelAz: "168 Saat (1 Həftə)", duration: "168h" }
+    { labelTr: "4 Saat", labelEn: "4 Hours", labelAz: "4 Saat", duration: "4 Saat", hours: 4 },
+    { labelTr: "12 Saat", labelEn: "12 Hours", labelAz: "12 Saat", duration: "12 Saat", hours: 12 },
+    { labelTr: "24 Saat (1 Gün)", labelEn: "24 Hours (1 Day)", labelAz: "24 Saat (1 Gün)", duration: "1 Gün", hours: 24 },
+    { labelTr: "72 Saat (3 Gün)", labelEn: "72 Hours (3 Days)", labelAz: "72 Saat (3 Gün)", duration: "3 Gün", hours: 72 },
+    { labelTr: "168 Saat (1 Hafta)", labelEn: "168 Hours (1 Week)", labelAz: "168 Saat (1 Həftə)", duration: "1 Hafta", hours: 168 }
   ];
 
   const faqs = [
@@ -85,7 +85,7 @@ export default function NumaraKiralamaPage() {
             <div className="h-40 w-40 md:h-52 md:w-52 rounded-4xl bg-[#4648d4]/10 flex items-center justify-center border border-[#4648d4]/10 shadow-2xl relative">
               <Smartphone className="h-20 w-20 md:h-28 md:w-28 text-[#4648d4]" />
               <div className="absolute -bottom-2 -right-2 bg-gradient-to-br from-[#4648d4] to-[#712ae2] text-white text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-xl shadow-lg">
-                Unlimited SMS
+                {language === 'tr' ? 'SINIRSIZ SMS' : language === 'az' ? 'LİMİTSİZ SMS' : 'UNLIMITED SMS'}
               </div>
             </div>
           </div>
@@ -109,13 +109,13 @@ export default function NumaraKiralamaPage() {
                   <Clock className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-base font-black text-slate-850 dark:text-white display-font block">
+                  <span className="text-base font-black text-slate-800 dark:text-white display-font block">
                     {language === 'az' ? period.labelAz : language === 'en' ? period.labelEn : period.labelTr}
                   </span>
-                  <span className="text-[10px] text-slate-450 dark:text-slate-500 font-bold block uppercase tracking-wider mt-1">{period.duration}</span>
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold block uppercase tracking-wider mt-1">{period.duration}</span>
                 </div>
                 <Link
-                  href={session ? "/rent" : "/auth/login"}
+                  href={session ? `/rent?period=${period.hours}` : `/auth/login?callbackUrl=${encodeURIComponent(`/rent?period=${period.hours}`)}`}
                   className="w-full py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl hover:bg-[#4648d4]/10 hover:text-[#4648d4] dark:hover:bg-[#4648d4]/20 transition-all flex items-center justify-center gap-1"
                 >
                   {language === 'tr' ? 'Seç' : 'Select'} <ChevronRight className="h-3 w-3" />
@@ -157,7 +157,7 @@ export default function NumaraKiralamaPage() {
           </div>
 
           <div className="glass-premium p-8 rounded-3xl space-y-4">
-            <div className="h-12 w-12 rounded-2xl bg-emerald-100/50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-450 flex items-center justify-center">
+            <div className="h-12 w-12 rounded-2xl bg-emerald-100/50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400 flex items-center justify-center">
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <h3 className="text-lg font-black text-slate-800 dark:text-white display-font">
@@ -187,7 +187,7 @@ export default function NumaraKiralamaPage() {
                 <div key={idx} className="glass-premium overflow-hidden rounded-2xl shadow-sm transition-all">
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full p-5 flex items-center justify-between text-left font-bold text-slate-850 dark:text-slate-200 text-[15px]"
+                    className="w-full p-5 flex items-center justify-between text-left font-bold text-slate-800 dark:text-slate-200 text-[15px]"
                   >
                     <span>{faq.q}</span>
                     <ChevronRight className={`h-4 w-4 text-[#4648d4] shrink-0 transition-transform ${isOpen ? 'rotate-90' : ''}`} />

@@ -2,24 +2,47 @@
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { Wallet, CreditCard, ShoppingBag, Bitcoin, ShieldCheck, ArrowRight, Loader2, X, Tag, CheckCircle } from 'lucide-react';
+import { Wallet, CreditCard, ShoppingBag, Bitcoin, ShieldCheck, ArrowRight, Loader2, X, Tag, CheckCircle, AlertCircle } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageProvider';
+import { useToast } from '@/components/ToastProvider';
+import { useTheme } from '@/components/ThemeProvider';
 
 const predefinedAmounts = [50, 100, 250, 500, 1000, 2500];
 
 export default function BalanceClient({ minDeposit }: { minDeposit: number }) {
-  const { data: session } = useSession();
+  const { data: session, update: updateSession } = useSession();
   const user = session?.user as any;
   const { t, language } = useLanguage();
+  const { showToast, showAlert } = useToast();
+  const { isDark } = useTheme();
   
   const [amount, setAmount] = useState<number | ''>(100);
   const [method, setMethod] = useState<'paytr' | 'shopier' | 'oxapay'>('paytr');
   const [isProcessing, setIsProcessing] = useState(false);
   const [paytrToken, setPaytrToken] = useState<string | null>(null);
+  const [paymentBanner, setPaymentBanner] = useState<'success' | 'fail' | null>(null);
   const [couponCode, setCouponCode] = useState('');
   const [couponResult, setCouponResult] = useState<{ discount: number; finalAmount: number; message: string } | null>(null);
   const [couponError, setCouponError] = useState('');
   const [couponLoading, setCouponLoading] = useState(false);
+
+  // Handle return from payment gateway (?status=success | ?status=fail) and auto-sync balance
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const st = params.get('status');
+    if (st === 'success') {
+      setPaymentBanner('success');
+      fetch('/api/me')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.balance !== undefined) updateSession({ balance: d.balance });
+        })
+        .catch(() => {});
+    } else if (st === 'fail') {
+      setPaymentBanner('fail');
+    }
+  }, []);
 
   const applyCoupon = async () => {
     if (!couponCode.trim()) return;
@@ -41,12 +64,14 @@ export default function BalanceClient({ minDeposit }: { minDeposit: number }) {
 
   const handlePayment = async () => {
     if (!amount || amount < minDeposit) {
-      alert(
+      showAlert(
+        language === 'tr' ? 'Minimum Tutar' : language === 'az' ? 'Minimum Məbləğ' : 'Minimum Amount',
         language === 'tr' 
           ? `Lütfen en az ${minDeposit} ₺ yükleyiniz.` 
           : language === 'az' 
             ? `Zəhmət olmasa ən az ${minDeposit} ₺ yükləyin.` 
-            : `Please deposit at least ${minDeposit} ₺.`
+            : `Please deposit at least ${minDeposit} ₺.`,
+        'warning'
       );
       return;
     }
@@ -57,7 +82,7 @@ export default function BalanceClient({ minDeposit }: { minDeposit: number }) {
       const res = await fetch(`/api/payment/${method}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount })
+        body: JSON.stringify({ amount, couponCode: couponResult ? couponCode : undefined })
       });
       const data = await res.json();
       
@@ -84,25 +109,36 @@ export default function BalanceClient({ minDeposit }: { minDeposit: number }) {
         }
       }
     } catch (err: any) {
-      alert(err.message);
+      showAlert(language === 'tr' ? 'Ödeme Hatası' : 'Payment Error', err.message, 'error');
     } finally {
       setIsProcessing(false);
     }
   };
 
-  const [isDark, setIsDark] = useState(false);
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains('dark'));
-    const observer = new MutationObserver(() => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
   const d = (light: string, dark: string) => isDark ? dark : light;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in-up">
+
+      {paymentBanner === 'success' && (
+        <div className="mb-8 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-3 shadow-sm">
+          <div className="flex items-center gap-3 text-sm font-bold">
+            <CheckCircle className="h-5 w-5 text-emerald-500 shrink-0" />
+            <span>{language === 'tr' ? 'Ödemeniz başarıyla tamamlandı! Bakiyeniz hesabınıza yansıtıldı.' : 'Payment completed! Your balance has been updated.'}</span>
+          </div>
+          <button onClick={() => setPaymentBanner(null)} className="p-1 opacity-70 hover:opacity-100 cursor-pointer"><X className="h-4 w-4" /></button>
+        </div>
+      )}
+
+      {paymentBanner === 'fail' && (
+        <div className="mb-8 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 flex items-center justify-between gap-3 shadow-sm">
+          <div className="flex items-center gap-3 text-sm font-bold">
+            <AlertCircle className="h-5 w-5 text-rose-500 shrink-0" />
+            <span>{language === 'tr' ? 'Ödeme işlemi tamamlanamadı veya iptal edildi. Tekrar deneyebilirsiniz.' : 'Payment could not be completed or was cancelled.'}</span>
+          </div>
+          <button onClick={() => setPaymentBanner(null)} className="p-1 opacity-70 hover:opacity-100 cursor-pointer"><X className="h-4 w-4" /></button>
+        </div>
+      )}
       
       {/* Header */}
       <div className="flex flex-col items-center text-center mb-10">
@@ -130,8 +166,8 @@ export default function BalanceClient({ minDeposit }: { minDeposit: number }) {
         <div className={`backdrop-blur-xl border rounded-3xl p-6 flex flex-col h-full relative overflow-hidden transition-all duration-300 ${d('bg-white/60 border-white/40 shadow-lg', 'bg-[#161B22]/90 border-[#30363D] shadow-xl')}`}>
           <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-400/5 rounded-full blur-3xl -mr-10 -mt-10"></div>
           
-          <h2 className={`text-lg font-black display-font mb-4 flex items-center gap-2 ${d('text-slate-805', 'text-[#E6EDF3]')}`}>
-            <span className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${d('bg-indigo-50 text-indigo-700', 'bg-indigo-950/20 text-indigo-450')}`}>1</span>
+          <h2 className={`text-lg font-black display-font mb-4 flex items-center gap-2 ${d('text-slate-800', 'text-[#E6EDF3]')}`}>
+            <span className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${d('bg-indigo-50 text-indigo-700', 'bg-indigo-950/20 text-indigo-400')}`}>1</span>
             {language === 'tr' ? 'Tutar Seçin' : language === 'az' ? 'Məbləğ Seçin' : 'Select Amount'}
           </h2>
           
@@ -196,7 +232,7 @@ export default function BalanceClient({ minDeposit }: { minDeposit: number }) {
                 <div className={`mt-2 p-3 border rounded-xl flex items-start gap-2 text-left ${d('bg-indigo-50/50 border-indigo-200', 'bg-indigo-950/20 border-indigo-900/30')}`}>
                   <CheckCircle className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
                   <div>
-                    <p className={`font-bold text-sm ${d('text-indigo-850', 'text-[#E6EDF3]')}`}>{couponResult.message}</p>
+                    <p className={`font-bold text-sm ${d('text-indigo-800', 'text-[#E6EDF3]')}`}>{couponResult.message}</p>
                     <p className="text-slate-400 text-xs mt-0.5">
                       {couponResult.discount.toFixed(2)}₺ {language === 'tr' ? 'indirim' : language === 'az' ? 'endirim' : 'discount'} → {language === 'tr' ? 'Ödenecek:' : language === 'az' ? 'Ödəniləcək:' : 'To Pay:'} <strong className="text-emerald-500">{couponResult.finalAmount.toFixed(2)}₺</strong>
                     </p>
@@ -210,16 +246,16 @@ export default function BalanceClient({ minDeposit }: { minDeposit: number }) {
         {/* Ödeme Yöntemi */}
         <div className={`backdrop-blur-xl border rounded-3xl p-6 flex flex-col h-full relative overflow-hidden transition-all duration-300 ${d('bg-white/60 border-white/40 shadow-lg', 'bg-[#161B22]/90 border-[#30363D] shadow-xl')}`}>
           
-          <h2 className={`text-lg font-black display-font mb-4 flex items-center gap-2 ${d('text-slate-805', 'text-[#E6EDF3]')}`}>
-            <span className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${d('bg-indigo-50 text-indigo-700', 'bg-indigo-950/20 text-indigo-450')}`}>2</span>
+          <h2 className={`text-lg font-black display-font mb-4 flex items-center gap-2 ${d('text-slate-800', 'text-[#E6EDF3]')}`}>
+            <span className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${d('bg-indigo-50 text-indigo-700', 'bg-indigo-950/20 text-indigo-400')}`}>2</span>
             {language === 'tr' ? 'Ödeme Yöntemi' : language === 'az' ? 'Ödəniş Metodu' : 'Payment Method'}
           </h2>
 
           <div className="flex flex-col gap-3 mb-8">
             <label className={`relative flex items-center gap-4 p-4 rounded-xl cursor-pointer border transition-all duration-300 ${method === 'paytr' ? d('bg-indigo-50/50 border-indigo-300 shadow-sm', 'bg-indigo-950/20 border-indigo-800/40 shadow-sm') : d('bg-white/50 border-slate-100 hover:bg-white hover:border-indigo-200', 'bg-[#21262D]/60 border-[#30363D] hover:bg-[#21262D] hover:border-indigo-800')}`}>
               <input type="radio" name="method" value="paytr" checked={method === 'paytr'} onChange={() => setMethod('paytr')} className="sr-only" />
-              <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${method === 'paytr' ? 'border-indigo-500' : 'border-slate-350'}`}>
-                {method === 'paytr' && <div className="h-2.5 w-2.5 rounded-full bg-indigo-550" />}
+              <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${method === 'paytr' ? 'border-indigo-500' : 'border-slate-300'}`}>
+                {method === 'paytr' && <div className="h-2.5 w-2.5 rounded-full bg-indigo-500" />}
               </div>
               <div className="h-10 w-10 rounded-lg flex items-center justify-center shadow-sm border bg-white border-slate-100 text-indigo-600 dark:bg-[#161B22] dark:border-[#30363D] dark:text-indigo-400">
                 <CreditCard className="h-5 w-5" />
@@ -230,10 +266,10 @@ export default function BalanceClient({ minDeposit }: { minDeposit: number }) {
               </div>
             </label>
 
-            <label className={`relative flex items-center gap-4 p-4 rounded-xl cursor-pointer border transition-all duration-300 ${method === 'shopier' ? d('bg-orange-50/50 border-orange-300 shadow-sm', 'bg-orange-950/20 border-orange-850/40 shadow-sm') : d('bg-white/50 border-slate-100 hover:bg-white hover:border-orange-200', 'bg-[#21262D]/60 border-[#30363D] hover:bg-[#21262D] hover:border-orange-800')}`}>
+            <label className={`relative flex items-center gap-4 p-4 rounded-xl cursor-pointer border transition-all duration-300 ${method === 'shopier' ? d('bg-orange-50/50 border-orange-300 shadow-sm', 'bg-orange-950/20 border-orange-800/40 shadow-sm') : d('bg-white/50 border-slate-100 hover:bg-white hover:border-orange-200', 'bg-[#21262D]/60 border-[#30363D] hover:bg-[#21262D] hover:border-orange-800')}`}>
               <input type="radio" name="method" value="shopier" checked={method === 'shopier'} onChange={() => setMethod('shopier')} className="sr-only" />
-              <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${method === 'shopier' ? 'border-orange-500' : 'border-slate-350'}`}>
-                {method === 'shopier' && <div className="h-2.5 w-2.5 rounded-full bg-orange-550" />}
+              <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${method === 'shopier' ? 'border-orange-500' : 'border-slate-300'}`}>
+                {method === 'shopier' && <div className="h-2.5 w-2.5 rounded-full bg-orange-500" />}
               </div>
               <div className="h-10 w-10 rounded-lg flex items-center justify-center shadow-sm border bg-white border-slate-100 text-orange-600 dark:bg-[#161B22] dark:border-[#30363D] dark:text-orange-400">
                 <ShoppingBag className="h-5 w-5" />
@@ -244,10 +280,10 @@ export default function BalanceClient({ minDeposit }: { minDeposit: number }) {
               </div>
             </label>
 
-            <label className={`relative flex items-center gap-4 p-4 rounded-xl cursor-pointer border transition-all duration-300 ${method === 'oxapay' ? d('bg-indigo-50/50 border-indigo-300 shadow-sm', 'bg-indigo-950/20 border-indigo-850/40 shadow-sm') : d('bg-white/50 border-slate-100 hover:bg-white hover:border-indigo-200', 'bg-[#21262D]/60 border-[#30363D] hover:bg-[#21262D] hover:border-indigo-800')}`}>
+            <label className={`relative flex items-center gap-4 p-4 rounded-xl cursor-pointer border transition-all duration-300 ${method === 'oxapay' ? d('bg-indigo-50/50 border-indigo-300 shadow-sm', 'bg-indigo-950/20 border-indigo-800/40 shadow-sm') : d('bg-white/50 border-slate-100 hover:bg-white hover:border-indigo-200', 'bg-[#21262D]/60 border-[#30363D] hover:bg-[#21262D] hover:border-indigo-800')}`}>
               <input type="radio" name="method" value="oxapay" checked={method === 'oxapay'} onChange={() => setMethod('oxapay')} className="sr-only" />
-              <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${method === 'oxapay' ? 'border-indigo-500' : 'border-slate-350'}`}>
-                {method === 'oxapay' && <div className="h-2.5 w-2.5 rounded-full bg-indigo-550" />}
+              <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${method === 'oxapay' ? 'border-indigo-500' : 'border-slate-300'}`}>
+                {method === 'oxapay' && <div className="h-2.5 w-2.5 rounded-full bg-indigo-500" />}
               </div>
               <div className="h-10 w-10 rounded-lg flex items-center justify-center shadow-sm border bg-white border-slate-100 text-indigo-600 dark:bg-[#161B22] dark:border-[#30363D] dark:text-indigo-400">
                 <Bitcoin className="h-5 w-5" />
@@ -289,7 +325,7 @@ export default function BalanceClient({ minDeposit }: { minDeposit: number }) {
           <div className={`rounded-3xl overflow-hidden w-full max-w-4xl shadow-2xl relative border animate-scale-in ${d('bg-white border-white/60', 'bg-slate-900 border-slate-800/80')}`}>
             <div className={`px-6 py-4.5 border-b flex items-center justify-between backdrop-blur-md ${d('bg-slate-50/50 border-slate-100', 'bg-slate-950/50 border-slate-900')}`}>
               <div className="flex items-center gap-2.5">
-                <div className={`p-2 rounded-xl border ${d('bg-indigo-50 border-indigo-100 text-indigo-650', 'bg-indigo-950/20 border-indigo-900/30 text-indigo-400')}`}>
+                <div className={`p-2 rounded-xl border ${d('bg-indigo-50 border-indigo-100 text-indigo-600', 'bg-indigo-950/20 border-indigo-900/30 text-indigo-400')}`}>
                   <CreditCard className="h-4.5 w-4.5" />
                 </div>
                 <span className={`font-extrabold text-lg display-font ${d('text-slate-800', 'text-[#E6EDF3]')}`}>PayTR {language === 'tr' ? 'Güvenli Ödeme Paneli' : language === 'az' ? 'Təhlükəsiz Ödəniş Paneli' : 'Secure Payment Panel'}</span>

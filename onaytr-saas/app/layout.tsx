@@ -167,6 +167,12 @@ export default async function RootLayout({
   return (
     <html lang="tr" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(globalJsonLd) }}
@@ -197,7 +203,7 @@ export default async function RootLayout({
             )}
           />
         ) : (
-          <SessionProvider refetchOnWindowFocus={false}>
+          <SessionProvider session={session} refetchOnWindowFocus={false}>
             <ThemeProvider>
               <LanguageProvider defaultLang={defaultLang} supportedLangs={supportedLangs}>
                 <ToastProvider>

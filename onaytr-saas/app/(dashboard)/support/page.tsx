@@ -6,6 +6,7 @@ import { LifeBuoy, Send, Loader2, Clock, CheckCircle2, MessageSquare, AlertCircl
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ToastProvider';
 import { useLanguage } from '@/components/LanguageProvider';
+import { useTheme } from '@/components/ThemeProvider';
 
 export default function SupportPage() {
   const router = useRouter();
@@ -13,6 +14,7 @@ export default function SupportPage() {
   const user = session?.user as any;
   const { showToast, showAlert } = useToast();
   const { t, language } = useLanguage();
+  const { isDark } = useTheme();
 
   const [tickets, setTickets] = useState<any[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<any | null>(null);
@@ -113,25 +115,16 @@ export default function SupportPage() {
     }
   };
 
-  const [isDark, setIsDark] = useState(false);
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains('dark'));
-    const observer = new MutationObserver(() => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
   const d = (light: string, dark: string) => isDark ? dark : light;
 
   const getStatusBadge = (statusStr: string) => {
     switch (statusStr) {
       case 'OPEN':
-        return <span className={`px-2.5 py-1 rounded-full text-xs font-black tracking-wider uppercase border ${d('bg-sky-50 text-sky-650 border-sky-100', 'bg-sky-950/20 text-sky-400 border-sky-900/30')}`}>{language === 'tr' ? 'Açık' : language === 'az' ? 'Açıq' : 'Open'}</span>;
+        return <span className={`px-2.5 py-1 rounded-full text-xs font-black tracking-wider uppercase border ${d('bg-sky-50 text-sky-600 border-sky-100', 'bg-sky-950/20 text-sky-400 border-sky-900/30')}`}>{language === 'tr' ? 'Açık' : language === 'az' ? 'Açıq' : 'Open'}</span>;
       case 'IN_PROGRESS':
         return <span className={`px-2.5 py-1 rounded-full text-xs font-black tracking-wider uppercase border ${d('bg-purple-50 text-[#712ae2] border-purple-100', 'bg-purple-950/20 text-purple-400 border-purple-900/30')}`}>{language === 'tr' ? 'Yanıtlandı' : language === 'az' ? 'Cavablandırıldı' : 'Replied'}</span>;
       case 'RESOLVED':
-        return <span className={`px-2.5 py-1 rounded-full text-xs font-black tracking-wider uppercase border ${d('bg-emerald-50 text-emerald-650 border-emerald-100', 'bg-emerald-950/20 text-emerald-400 border-emerald-900/30')}`}>{language === 'tr' ? 'Çözüldü' : language === 'az' ? 'Həll Olundu' : 'Resolved'}</span>;
+        return <span className={`px-2.5 py-1 rounded-full text-xs font-black tracking-wider uppercase border ${d('bg-emerald-50 text-emerald-600 border-emerald-100', 'bg-emerald-950/20 text-emerald-400 border-emerald-900/30')}`}>{language === 'tr' ? 'Çözüldü' : language === 'az' ? 'Həll Olundu' : 'Resolved'}</span>;
       case 'CLOSED':
         return <span className={`px-2.5 py-1 rounded-full text-xs font-black tracking-wider uppercase border ${d('bg-slate-100 text-slate-500 border-slate-200', 'bg-slate-800 text-slate-400 border-slate-700')}`}>{language === 'tr' ? 'Kapandı' : language === 'az' ? 'Bağlandı' : 'Closed'}</span>;
       default:
@@ -161,12 +154,12 @@ export default function SupportPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[650px]">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-h-[540px] lg:h-[650px]">
         {/* Ticket List Panel */}
         <div className={`border rounded-3xl p-5 flex flex-col h-full lg:col-span-1 backdrop-blur-xl transition-all duration-300 ${d('bg-white/60 border-white/40 shadow-lg', 'bg-[#161B22]/90 border-[#30363D] shadow-xl')}`}>
           <div className="flex justify-between items-center mb-6">
-            <h2 className={`text-lg font-black display-font flex items-center gap-2 ${d('text-slate-805', 'text-[#E6EDF3]')}`}>
-              <span className={`p-1.5 rounded-lg ${d('bg-indigo-50 text-indigo-650', 'bg-indigo-950/20 text-indigo-450')}`}><MessageSquare className="h-4 w-4" /></span>
+            <h2 className={`text-lg font-black display-font flex items-center gap-2 ${d('text-slate-800', 'text-[#E6EDF3]')}`}>
+              <span className={`p-1.5 rounded-lg ${d('bg-indigo-50 text-indigo-600', 'bg-indigo-950/20 text-indigo-400')}`}><MessageSquare className="h-4 w-4" /></span>
               {language === 'tr' ? 'Talepleriniz' : language === 'az' ? 'Sorğularınız' : 'Your Tickets'}
             </h2>
             <button
@@ -247,7 +240,7 @@ export default function SupportPage() {
                 <button
                   type="button"
                   onClick={() => setShowNewTicketForm(false)}
-                  className={`px-5 py-3 rounded-xl font-bold text-sm transition-colors ${d('bg-slate-100 hover:bg-slate-200 text-slate-650', 'bg-[#21262D] hover:bg-[#30363D] text-[#8B949E]')}`}
+                  className={`px-5 py-3 rounded-xl font-bold text-sm transition-colors ${d('bg-slate-100 hover:bg-slate-200 text-slate-600', 'bg-[#21262D] hover:bg-[#30363D] text-[#8B949E]')}`}
                 >
                   {language === 'tr' ? 'İptal' : language === 'az' ? 'Ləğv Et' : 'Cancel'}
                 </button>
@@ -279,7 +272,7 @@ export default function SupportPage() {
                 
                 {/* Original Ticket Description */}
                 <div className="flex items-start gap-3 justify-start max-w-[80%]">
-                  <div className={`h-8 w-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 uppercase shadow-sm ${d('bg-slate-200 text-slate-650', 'bg-slate-800 text-slate-350')}`}>
+                  <div className={`h-8 w-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 uppercase shadow-sm ${d('bg-slate-200 text-slate-600', 'bg-slate-800 text-slate-300')}`}>
                     {user.name?.substring(0,2) || 'US'}
                   </div>
                   <div className={`border p-4 rounded-3xl rounded-tl-none shadow-sm text-left ${d('bg-slate-50 border-slate-200/50 text-slate-800', 'bg-[#0D1117] border-slate-900/50 text-[#E6EDF3]')}`}>
@@ -354,7 +347,7 @@ export default function SupportPage() {
           ) : (
             /* Placeholder */
             <div className="flex-1 flex flex-col items-center justify-center text-center text-slate-400 p-4 gap-2">
-              <LifeBuoy className="h-12 w-12 text-slate-350 animate-float" style={{ animationDuration: '6s' }} />
+              <LifeBuoy className="h-12 w-12 text-slate-300 animate-float" style={{ animationDuration: '6s' }} />
               <span className="font-bold text-sm">
                 {language === 'tr' ? 'Lütfen soldaki listeden bir destek talebi seçin ya da yeni bir talep oluşturun.' : language === 'az' ? 'Zəhmət olmasa soldakı siyahıdan bir dəstək sorğusu seçin və ya yeni bir sorğu yaradın.' : 'Please select a support ticket from the list on the left or create a new one.'}
               </span>

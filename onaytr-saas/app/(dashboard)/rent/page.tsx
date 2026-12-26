@@ -8,6 +8,7 @@ import AppLogo from '@/components/AppLogo';
 import { getCountryFlagCode } from '@/lib/utils/icons';
 import { useToast } from '@/components/ToastProvider';
 import { useLanguage } from '@/components/LanguageProvider';
+import { useTheme } from '@/components/ThemeProvider';
 import { countryCallingCodes } from '@/lib/utils/countries';
 
 
@@ -47,10 +48,11 @@ const rentPeriods = [
 
 export default function RentPage() {
   const router = useRouter();
-  const { data: session, status } = useSession();
+  const { data: session, status, update: updateSession } = useSession();
   const user = session?.user as any;
   const { showToast, showAlert, showConfirm } = useToast();
   const { t, language } = useLanguage();
+  const { isDark } = useTheme();
 
   const [pricingData, setPricingData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -59,6 +61,14 @@ export default function RentPage() {
   const [selectedApp, setSelectedApp] = useState<string | null>('whatsapp');
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   const [selectedPeriod, setSelectedPeriod] = useState<number>(24);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const periodParam = Number(new URLSearchParams(window.location.search).get('period'));
+    if ([4, 12, 24, 72, 168].includes(periodParam)) {
+      setSelectedPeriod(periodParam);
+    }
+  }, []);
   const [appSearch, setAppSearch] = useState('');
   const [countrySearch, setCountrySearch] = useState('');
   const [countrySort, setCountrySort] = useState<'stock' | 'price' | 'name'>('stock');
@@ -177,6 +187,11 @@ export default function RentPage() {
           if (!res.ok) throw new Error(data.error || (language === 'tr' ? 'Kiralama işlemi başarısız.' : language === 'az' ? 'Kirayə əməliyyatı uğursuz oldu.' : 'Rental transaction failed.'));
 
           showToast(language === 'tr' ? 'Numara başarıyla kiralandı!' : language === 'az' ? 'Nömrə uğurla kirayələndi!' : 'Number rented successfully!', 'success');
+          if (data.newBalance !== undefined) {
+            await updateSession({ balance: data.newBalance });
+          } else {
+            fetch('/api/me').then(r => r.ok ? r.json() : null).then(d => { if (d?.balance !== undefined) updateSession({ balance: d.balance }); }).catch(() => {});
+          }
           fetchRentOrders();
           router.refresh();
         } catch (err: any) {
@@ -198,19 +213,6 @@ export default function RentPage() {
     return `${hours}${language === 'tr' ? 'sa' : language === 'az' ? 'sa' : 'h'} ${mins}${language === 'tr' ? 'dk' : language === 'az' ? 'd' : 'm'}`;
   };
 
-
-
-
-
-  const [isDark, setIsDark] = useState(false);
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains('dark'));
-    const observer = new MutationObserver(() => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
   const d = (light: string, dark: string) => isDark ? dark : light;
 
   if (isLoading || status === 'loading') {
@@ -288,7 +290,7 @@ export default function RentPage() {
         <div className={`relative inline-grid grid-cols-2 items-center rounded-full p-1.5 mb-8 shadow-sm backdrop-blur-md border ${d('bg-white/40 border-white/60', 'bg-[#161B22]/60 border-[#30363D]')}`}>
           <button 
             onClick={() => router.push('/dashboard')}
-            className={`w-full relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-8 py-2.5 sm:py-3 text-xs sm:text-[15px] font-bold transition-colors group ${d('text-slate-600 hover:text-indigo-750', 'text-[#8B949E] hover:text-indigo-400')}`}
+            className={`w-full relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-8 py-2.5 sm:py-3 text-xs sm:text-[15px] font-bold transition-colors group ${d('text-slate-600 hover:text-indigo-700', 'text-[#8B949E] hover:text-indigo-400')}`}
           >
             <Bolt className="h-4 w-4 shrink-0" />
             <span>{t('nav_tek_kullanimlik')}</span>
@@ -314,7 +316,7 @@ export default function RentPage() {
         {/* Left Column: Apps */}
         <div className={`backdrop-blur-xl border rounded-3xl p-5 flex flex-col h-[520px] transition-all duration-300 ${d('bg-white/60 border-white/40 shadow-lg', 'bg-[#161B22]/90 border-[#30363D] shadow-xl')}`}>
           <h2 className={`text-lg font-black display-font mb-4 flex items-center gap-2 ${d('text-slate-800', 'text-[#E6EDF3]')}`}>
-            <span className={`p-1.5 rounded-lg ${d('bg-indigo-50 text-indigo-650', 'bg-indigo-950/40 text-indigo-450')}`}><Smartphone className="h-4 w-4" /></span>
+            <span className={`p-1.5 rounded-lg ${d('bg-indigo-50 text-indigo-600', 'bg-indigo-950/40 text-indigo-400')}`}><Smartphone className="h-4 w-4" /></span>
             1. {language === 'tr' ? 'Uygulama Seçin' : language === 'az' ? 'Tətbiq Seçin' : 'Select Application'}
           </h2>
           <div className="relative mb-4 group">
@@ -325,7 +327,7 @@ export default function RentPage() {
               placeholder={language === 'tr' ? 'Uygulama Ara...' : language === 'az' ? 'Tətbiq Axtar...' : 'Search Application...'}
               value={appSearch}
               onChange={(e) => setAppSearch(e.target.value)}
-              className={`relative w-full pl-10 pr-4 py-3 border focus:border-indigo-500 rounded-xl text-sm outline-none transition-all ${d('bg-white border-slate-200 text-slate-850 focus:bg-white placeholder:text-slate-400', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3] focus:bg-[#0D1117] placeholder:text-[#484F58]')}`}
+              className={`relative w-full pl-10 pr-4 py-3 border focus:border-indigo-500 rounded-xl text-sm outline-none transition-all ${d('bg-white border-slate-200 text-slate-800 focus:bg-white placeholder:text-slate-400', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3] focus:bg-[#0D1117] placeholder:text-[#484F58]')}`}
             />
           </div>
           <div className="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
@@ -359,7 +361,7 @@ export default function RentPage() {
         {/* Center Column: Countries */}
         <div className={`backdrop-blur-xl border rounded-3xl p-5 flex flex-col h-[520px] transition-all duration-300 ${d('bg-white/60 border-white/40 shadow-lg', 'bg-[#161B22]/90 border-[#30363D] shadow-xl')}`}>
           <h2 className={`text-lg font-black display-font mb-4 flex items-center gap-2 ${d('text-slate-800', 'text-[#E6EDF3]')}`}>
-            <span className={`p-1.5 rounded-lg ${d('bg-indigo-50 text-indigo-650', 'bg-indigo-950/40 text-indigo-450')}`}><Globe className="h-4 w-4" /></span>
+            <span className={`p-1.5 rounded-lg ${d('bg-indigo-50 text-indigo-600', 'bg-indigo-950/40 text-indigo-400')}`}><Globe className="h-4 w-4" /></span>
             2. {language === 'tr' ? 'Ülke Seçin' : language === 'az' ? 'Ölkə Seçin' : 'Select Country'}
           </h2>
           <div className="flex gap-2 mb-4">
@@ -371,7 +373,7 @@ export default function RentPage() {
                 placeholder={language === 'tr' ? 'Ülke Ara...' : language === 'az' ? 'Ölkə Ara...' : 'Search Country...'}
                 value={countrySearch}
                 onChange={(e) => setCountrySearch(e.target.value)}
-                className={`relative w-full pl-10 pr-4 py-3 border focus:border-indigo-500 rounded-xl text-sm outline-none transition-all ${d('bg-white border-slate-200 text-slate-850 focus:bg-white placeholder:text-slate-400', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3] focus:bg-[#0D1117] placeholder:text-[#484F58]')}`}
+                className={`relative w-full pl-10 pr-4 py-3 border focus:border-indigo-500 rounded-xl text-sm outline-none transition-all ${d('bg-white border-slate-200 text-slate-800 focus:bg-white placeholder:text-slate-400', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3] focus:bg-[#0D1117] placeholder:text-[#484F58]')}`}
               />
             </div>
             
@@ -434,7 +436,7 @@ export default function RentPage() {
         {/* Right Column: Operators & Buy */}
         <div className={`backdrop-blur-xl border rounded-3xl p-5 flex flex-col h-[520px] transition-all duration-300 ${d('bg-white/60 border-white/40 shadow-lg', 'bg-[#161B22]/90 border-[#30363D] shadow-xl')}`}>
           <h2 className={`text-lg font-black display-font mb-4 flex items-center gap-2 ${d('text-slate-800', 'text-[#E6EDF3]')}`}>
-            <span className={`p-1.5 rounded-lg ${d('bg-indigo-50 text-indigo-650', 'bg-indigo-950/40 text-indigo-450')}`}><Clock className="h-4 w-4" /></span>
+            <span className={`p-1.5 rounded-lg ${d('bg-indigo-50 text-indigo-600', 'bg-indigo-950/40 text-indigo-400')}`}><Clock className="h-4 w-4" /></span>
             3. {language === 'tr' ? 'Süre & Satın Alma' : language === 'az' ? 'Müddət & Satın Alma' : 'Duration & Purchase'}
           </h2>
 
@@ -456,8 +458,8 @@ export default function RentPage() {
                       onClick={() => setSelectedPeriod(p.value)}
                       className={`p-2.5 rounded-xl border text-[11px] font-bold text-center transition-all ${
                         selectedPeriod === p.value
-                          ? 'bg-indigo-500/10 border-indigo-400 text-indigo-750 shadow-inner'
-                          : d('bg-white border-slate-200 text-slate-600 hover:border-indigo-200', 'bg-[#21262D]/60 border-[#30363D] text-[#8B949E] hover:border-indigo-850')
+                          ? 'bg-indigo-500/10 border-indigo-400 text-indigo-700 shadow-inner'
+                          : d('bg-white border-slate-200 text-slate-600 hover:border-indigo-200', 'bg-[#21262D]/60 border-[#30363D] text-[#8B949E] hover:border-indigo-800')
                       }`}
                     >
                       {p.label}
@@ -488,7 +490,7 @@ export default function RentPage() {
                       <div className="flex items-center gap-3">
                         <div className="text-right">
                           <span className="text-[9px] text-slate-400 font-bold block">{language === 'tr' ? 'TOPLAM' : language === 'az' ? 'TOPLAM' : 'TOTAL'}</span>
-                          <span className={`text-base font-black ${d('text-indigo-650', 'text-indigo-400')}`}>{totalPrice.toFixed(2)} ₺</span>
+                          <span className={`text-base font-black ${d('text-indigo-600', 'text-indigo-400')}`}>{totalPrice.toFixed(2)} ₺</span>
                         </div>
                         <button
                           onClick={() => handleRent(op.code)}
@@ -578,7 +580,7 @@ export default function RentPage() {
 
                      {/* Received SMS list */}
                      <div className="space-y-2">
-                        <span className={`text-xs font-bold block ${d('text-slate-650', 'text-slate-350')}`}>{language === 'tr' ? 'Gelen SMS Kutusu' : language === 'az' ? 'Gələn SMS Qutusu' : 'Received SMS Inbox'}</span>
+                        <span className={`text-xs font-bold block ${d('text-slate-600', 'text-slate-300')}`}>{language === 'tr' ? 'Gelen SMS Kutusu' : language === 'az' ? 'Gələn SMS Qutusu' : 'Received SMS Inbox'}</span>
                         <div className={`border rounded-2xl divide-y max-h-48 overflow-y-auto ${d('bg-slate-50 border-slate-100 divide-slate-100', 'bg-[#0D1117] border-[#21262D] divide-[#21262D]')}`}>
                            {smsMessages.length === 0 ? (
                               <div className="p-4 text-center text-xs text-slate-400 font-bold animate-pulse">

@@ -159,7 +159,7 @@ export default function AdminAnnouncementsPage() {
               id="isActiveCheckbox"
               checked={form.isActive} 
               onChange={e => setForm(f => ({...f, isActive: e.target.checked}))}
-              className="h-4 w-4 rounded border-slate-350 text-teal-600 focus:ring-teal-500"
+              className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
             />
             <label htmlFor="isActiveCheckbox" className="text-sm font-bold text-slate-600 cursor-pointer select-none">
               Hemen yayına al (Aktif olsun)
@@ -195,11 +195,11 @@ export default function AdminAnnouncementsPage() {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-slate-50/80 text-left">
-              <th className="px-5 py-3 font-black text-slate-650 text-xs uppercase">Başlık</th>
-              <th className="px-5 py-3 font-black text-slate-650 text-xs uppercase">İçerik</th>
-              <th className="px-5 py-3 font-black text-slate-650 text-xs uppercase">Tarih</th>
-              <th className="px-5 py-3 font-black text-slate-650 text-xs uppercase">Durum</th>
-              <th className="px-5 py-3 font-black text-slate-650 text-xs uppercase">İşlemler</th>
+              <th className="px-5 py-3 font-black text-slate-600 text-xs uppercase">Başlık</th>
+              <th className="px-5 py-3 font-black text-slate-600 text-xs uppercase">İçerik</th>
+              <th className="px-5 py-3 font-black text-slate-600 text-xs uppercase">Tarih</th>
+              <th className="px-5 py-3 font-black text-slate-600 text-xs uppercase">Durum</th>
+              <th className="px-5 py-3 font-black text-slate-600 text-xs uppercase">İşlemler</th>
             </tr>
           </thead>
           <tbody>
