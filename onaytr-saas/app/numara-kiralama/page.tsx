@@ -12,11 +12,11 @@ export default function NumaraKiralamaPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const rentPeriods = [
-    { labelTr: "4 Saat", labelEn: "4 Hours", labelAz: "4 Saat", duration: "4 Saat", hours: 4 },
-    { labelTr: "12 Saat", labelEn: "12 Hours", labelAz: "12 Saat", duration: "12 Saat", hours: 12 },
     { labelTr: "24 Saat (1 Gün)", labelEn: "24 Hours (1 Day)", labelAz: "24 Saat (1 Gün)", duration: "1 Gün", hours: 24 },
     { labelTr: "72 Saat (3 Gün)", labelEn: "72 Hours (3 Days)", labelAz: "72 Saat (3 Gün)", duration: "3 Gün", hours: 72 },
-    { labelTr: "168 Saat (1 Hafta)", labelEn: "168 Hours (1 Week)", labelAz: "168 Saat (1 Həftə)", duration: "1 Hafta", hours: 168 }
+    { labelTr: "168 Saat (1 Hafta)", labelEn: "168 Hours (1 Week)", labelAz: "168 Saat (1 Həftə)", duration: "1 Hafta", hours: 168 },
+    { labelTr: "336 Saat (2 Hafta)", labelEn: "336 Hours (2 Weeks)", labelAz: "336 Saat (2 Həftə)", duration: "2 Hafta", hours: 336 },
+    { labelTr: "720 Saat (1 Ay)", labelEn: "720 Hours (1 Month)", labelAz: "720 Saat (1 Ay)", duration: "1 Ay", hours: 720 }
   ];
 
   const faqs = [

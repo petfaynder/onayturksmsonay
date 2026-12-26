@@ -3,7 +3,6 @@ import prisma from '@/lib/db';
 import { FiveSimProvider } from '@/lib/providers/5sim';
 import { HeroSmsProvider } from '@/lib/providers/herosms';
 import { OrderStatus, TransactionType } from '@prisma/client';
-
 import { auth } from '@/auth';
 
 export async function POST(req: Request) {
@@ -19,7 +18,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'orderId is required' }, { status: 400 });
     }
 
-    // 1. Find Order in our DB
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: { provider: true, user: true }
@@ -29,29 +27,45 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
-    // Security check: Only the owner can cancel the order
-    if (order.user.email !== session.user.email) {
+    if (order.user.email.toLowerCase() !== session.user.email.trim().toLowerCase()) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    // Can only cancel pending orders
     if (order.status !== OrderStatus.PENDING) {
-      return NextResponse.json({ error: 'Only pending orders can be cancelled' }, { status: 400 });
+      return NextResponse.json({ error: 'Yalnızca bekleyen siparişler iptal edilebilir.' }, { status: 400 });
     }
 
-    // Enforce 3-minute cancellation limit
+    if (order.type === 'RENT') {
+      return NextResponse.json(
+        { error: 'Süreli kiralık numaralar anlık iptal kapsamı dışındadır. Destek talebi oluşturabilirsiniz.' },
+        { status: 400 }
+      );
+    }
+
+    // SECURITY: Never allow cancelling/refunding an order once an SMS code has been delivered
+    if (order.smsCode && order.smsCode.trim().length > 0) {
+      return NextResponse.json(
+        { error: 'SMS doğrulama kodu ulaşmış siparişler iptal edilemez.' },
+        { status: 400 }
+      );
+    }
+
+    // Enforce 3-minute cancellation rule (provider SLA)
     const elapsedMs = Date.now() - new Date(order.createdAt).getTime();
     const threeMinutesMs = 3 * 60 * 1000;
     if (elapsedMs < threeMinutesMs) {
       const remainingSeconds = Math.ceil((threeMinutesMs - elapsedMs) / 1000);
       const remainingMin = Math.floor(remainingSeconds / 60);
       const remainingSec = remainingSeconds % 60;
-      return NextResponse.json({ 
-        error: `Bu numarayı iptal etmek için satın alma işleminden sonra en az 3 dakika geçmesi gerekmektedir. Kalan süre: ${remainingMin}:${remainingSec < 10 ? '0' : ''}${remainingSec}` 
-      }, { status: 400 });
+      return NextResponse.json(
+        {
+          error: `Bu numarayı iptal etmek için satın alma işleminden sonra en az 3 dakika geçmesi gerekmektedir. Kalan süre: ${remainingMin}:${remainingSec < 10 ? '0' : ''}${remainingSec}`
+        },
+        { status: 400 }
+      );
     }
 
-    // 2. Call provider to cancel (supports both 5sim and HeroSMS)
+    // Call provider to cancel (best-effort)
     try {
       if (order.provider.name === 'herosms') {
         const heroSms = new HeroSmsProvider(order.provider.apiKey);
@@ -61,15 +75,14 @@ export async function POST(req: Request) {
         await fiveSim.cancelOrder(order.providerOrderId);
       }
     } catch (error) {
-      // Sometimes it's already cancelled on provider side, we should still refund the user if so.
       console.error('Provider Cancel Error:', error);
     }
 
-    // 3. Update DB and Refund (Atomic conditional update to prevent double-refund race)
+    // Atomic conditional update (must still be PENDING and have no smsCode)
     let newBalance = 0;
     const refunded = await prisma.$transaction(async (tx) => {
       const updatedOrder = await tx.order.updateMany({
-        where: { id: order.id, status: OrderStatus.PENDING },
+        where: { id: order.id, status: OrderStatus.PENDING, smsCode: null },
         data: { status: OrderStatus.CANCELLED }
       });
       if (updatedOrder.count === 0) {
@@ -95,11 +108,18 @@ export async function POST(req: Request) {
     });
 
     if (!refunded) {
-      return NextResponse.json({ error: 'Order already processed' }, { status: 409 });
+      return NextResponse.json(
+        { error: 'Sipariş zaten işlenmiş veya SMS kodu ulaşmış durumda.' },
+        { status: 409 }
+      );
     }
 
-    return NextResponse.json({ success: true, message: 'Order cancelled and refunded.', newBalance, refundAmount: order.sellPrice });
-
+    return NextResponse.json({
+      success: true,
+      message: 'Sipariş iptal edildi ve bakiye iade edildi.',
+      newBalance,
+      refundAmount: order.sellPrice
+    });
   } catch (error: any) {
     console.error('Cancel API Error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

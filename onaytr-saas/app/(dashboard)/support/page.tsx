@@ -116,6 +116,8 @@ export default function SupportPage() {
   };
 
   const d = (light: string, dark: string) => isDark ? dark : light;
+  const userDisplayName = user?.name || user?.email?.split('@')[0] || (language === 'tr' ? 'Siz' : 'You');
+  const userInitials = (user?.name || user?.email || 'US').slice(0, 2).toUpperCase();
 
   const getStatusBadge = (statusStr: string) => {
     switch (statusStr) {
@@ -273,7 +275,7 @@ export default function SupportPage() {
                 {/* Original Ticket Description */}
                 <div className="flex items-start gap-3 justify-start max-w-[80%]">
                   <div className={`h-8 w-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 uppercase shadow-sm ${d('bg-slate-200 text-slate-600', 'bg-slate-800 text-slate-300')}`}>
-                    {user.name?.substring(0,2) || 'US'}
+                    {userInitials}
                   </div>
                   <div className={`border p-4 rounded-3xl rounded-tl-none shadow-sm text-left ${d('bg-slate-50 border-slate-200/50 text-slate-800', 'bg-[#0D1117] border-slate-900/50 text-[#E6EDF3]')}`}>
                      <p className="text-sm leading-relaxed font-semibold">{selectedTicket.message}</p>
@@ -295,7 +297,7 @@ export default function SupportPage() {
                     >
                       {!isReplyAdmin && (
                         <div className={`h-8 w-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 uppercase shadow-sm ${d('bg-slate-200 text-slate-600', 'bg-[#21262D] text-[#8B949E]')}`}>
-                          {user.name?.substring(0,2) || 'US'}
+                          {userInitials}
                         </div>
                       )}
                       <div className={`p-4 rounded-3xl shadow-sm text-left ${
@@ -305,7 +307,7 @@ export default function SupportPage() {
                       }`}>
                          <p className="text-sm leading-relaxed font-semibold">{reply.message}</p>
                          <span className={`block text-[8px] mt-2 font-bold ${isReplyAdmin ? 'text-indigo-100' : 'text-slate-400'}`}>
-                           {isReplyAdmin ? (language === 'tr' ? 'Destek Ekibi' : language === 'az' ? 'Dəstək Komandası' : 'Support Team') : user.name} • {new Date(reply.createdAt).toLocaleTimeString(language === 'tr' ? 'tr-TR' : language === 'az' ? 'az-AZ' : 'en-US')}
+                           {isReplyAdmin ? (language === 'tr' ? 'Destek Ekibi' : language === 'az' ? 'Dəstək Komandası' : 'Support Team') : userDisplayName} • {new Date(reply.createdAt).toLocaleTimeString(language === 'tr' ? 'tr-TR' : language === 'az' ? 'az-AZ' : 'en-US')}
                          </span>
                       </div>
                       {isReplyAdmin && (

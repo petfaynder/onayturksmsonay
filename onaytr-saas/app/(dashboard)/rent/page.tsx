@@ -39,11 +39,11 @@ const renderSignalBars = (count: number) => {
 };
 
 const rentPeriods = [
-  { label: '4 Saat', value: 4 },
-  { label: '12 Saat', value: 12 },
   { label: '24 Saat (1 Gün)', value: 24 },
   { label: '72 Saat (3 Gün)', value: 72 },
-  { label: '168 Saat (1 Hafta)', value: 168 }
+  { label: '168 Saat (1 Hafta)', value: 168 },
+  { label: '336 Saat (2 Hafta)', value: 336 },
+  { label: '720 Saat (1 Ay)', value: 720 }
 ];
 
 export default function RentPage() {
@@ -65,8 +65,10 @@ export default function RentPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const periodParam = Number(new URLSearchParams(window.location.search).get('period'));
-    if ([4, 12, 24, 72, 168].includes(periodParam)) {
+    if ([24, 72, 168, 336, 720].includes(periodParam)) {
       setSelectedPeriod(periodParam);
+    } else if ([4, 12].includes(periodParam)) {
+      setSelectedPeriod(24);
     }
   }, []);
   const [appSearch, setAppSearch] = useState('');
@@ -278,7 +280,9 @@ export default function RentPage() {
   const localizedRentPeriods = [
     { label: language === 'tr' ? '24 Saat (1 Gün)' : language === 'az' ? '24 Saat (1 Gün)' : '24 Hours (1 Day)', value: 24 },
     { label: language === 'tr' ? '72 Saat (3 Gün)' : language === 'az' ? '72 Saat (3 Gün)' : '72 Hours (3 Days)', value: 72 },
-    { label: language === 'tr' ? '168 Saat (1 Hafta)' : language === 'az' ? '168 Saat (1 Həftə)' : '168 Hours (1 Week)', value: 168 }
+    { label: language === 'tr' ? '168 Saat (1 Hafta)' : language === 'az' ? '168 Saat (1 Həftə)' : '168 Hours (1 Week)', value: 168 },
+    { label: language === 'tr' ? '336 Saat (2 Hafta)' : language === 'az' ? '336 Saat (2 Həftə)' : '336 Hours (2 Weeks)', value: 336 },
+    { label: language === 'tr' ? '720 Saat (1 Ay)' : language === 'az' ? '720 Saat (1 Ay)' : '720 Hours (1 Month)', value: 720 },
   ];
 
   return (
@@ -308,9 +312,35 @@ export default function RentPage() {
           {language === 'tr' ? 'Süreli Numara Kiralama' : language === 'az' ? 'Müddətli Nömrə Kirayəsi' : 'Timed Number Rental'}
         </h1>
         <p className={`font-medium max-w-md ${d('text-slate-500', 'text-[#8B949E]')}`}>
-          {language === 'tr' ? 'Günlük veya haftalık olarak numara kiralayın, kiralama süresi boyunca dilediğiniz kadar SMS alın.' : language === 'az' ? 'Günlük və ya həftəlik nömrə kirayələyin, kirayə müddətində istədiyiniz qədər SMS qəbul edin.' : 'Rent a number on daily or weekly basis, receive unlimited SMS during your rental duration.'}
+          {language === 'tr' ? 'Günlük, haftalık veya aylık olarak numara kiralayın, kiralama süresi boyunca dilediğiniz kadar SMS alın.' : language === 'az' ? 'Günlük və ya həftəlik nömrə kirayələyin, kirayə müddətində istədiyiniz qədər SMS qəbul edin.' : 'Rent a number on daily, weekly, or monthly basis and receive unlimited SMS during your rental duration.'}
         </p>
       </div>
+
+      {(!pricingData?.apps || pricingData.apps.length === 0) && (
+        <div className={`border rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm ${d('bg-amber-50/90 border-amber-200 text-amber-900', 'bg-amber-950/30 border-amber-900/50 text-amber-200')}`}>
+          <div className="flex items-start gap-3.5 text-left">
+            <AlertCircle className="h-6 w-6 text-amber-500 shrink-0 mt-0.5" />
+            <div>
+              <h3 className="font-black text-sm">
+                {language === 'tr' ? 'Kiralık Hat Havuzu Geçici Olarak Güncelleniyor' : language === 'az' ? 'Kirayə Xətt Hovuzu Yenilənir' : 'Rental Pool Temporarily Updating'}
+              </h3>
+              <p className="text-xs font-medium opacity-85 mt-1 leading-relaxed">
+                {language === 'tr'
+                  ? 'Uzun süreli kiralık numara stoklarımız şu anda operatör bakımındadır. Acil doğrulama işlemleriniz için 150+ ülkede anında aktif olan Tek Kullanımlık SMS Onay servisimizi kullanabilirsiniz (20 dakika içinde sınırsız tekrar kod desteği mevcuttur).'
+                  : 'Long-term rental lines are currently under operator maintenance. You can use our Single-Use SMS Verification service across 150+ countries immediately.'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => router.push('/dashboard')}
+            className="shrink-0 px-5 py-3 rounded-xl bg-gradient-to-r from-[#4648d4] to-[#712ae2] text-white text-xs font-black shadow-md hover:scale-[1.02] transition-all flex items-center gap-2 cursor-pointer"
+          >
+            <Bolt className="h-4 w-4" />
+            <span>{language === 'tr' ? 'Tek Kullanımlık SMS Al' : 'Get Instant SMS Number'}</span>
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Apps */}

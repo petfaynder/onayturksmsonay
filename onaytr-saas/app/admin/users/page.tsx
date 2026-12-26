@@ -29,11 +29,14 @@ export default async function AdminUsersPage({
   const search = resolvedParams?.search || '';
 
   const users = await prisma.user.findMany({
-    where: {
-      email: {
-        contains: search,
-      }
-    },
+    where: search
+      ? {
+          email: {
+            contains: search,
+            mode: 'insensitive',
+          },
+        }
+      : undefined,
     include: {
       _count: {
         select: { orders: true }

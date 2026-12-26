@@ -31,11 +31,14 @@ export default async function AdminServicesPage({
   const search = resolvedSearchParams?.search || '';
 
   const services = await prisma.service.findMany({
-    where: {
-      name: {
-        contains: search,
-      }
-    },
+    where: search
+      ? {
+          OR: [
+            { name: { contains: search, mode: 'insensitive' } },
+            { providerCode: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : undefined,
     orderBy: [
       { sortOrder: 'asc' },
       { name: 'asc' }

@@ -68,6 +68,7 @@ export default function Dashboard() {
 
   // Active Orders State
   const [activeOrders, setActiveOrders] = useState<any[]>([]);
+  const [waitingNewCodeIds, setWaitingNewCodeIds] = useState<Record<string, string>>({});
   const [timerTick, setTimerTick] = useState(0);
   const [isBuying, setIsBuying] = useState(false);
   const [isCancelling, setIsCancelling] = useState<string | null>(null);
@@ -152,7 +153,10 @@ export default function Dashboard() {
       if (res.ok) {
         const data = await res.json();
         if (data.balance !== undefined) {
-          await updateSession({ balance: data.balance });
+          await updateSession({
+            balance: data.balance,
+            ...(data.tierLevel ? { tierLevel: data.tierLevel } : {}),
+          });
         }
       }
     } catch (e) {
@@ -281,6 +285,8 @@ export default function Dashboard() {
 
   const handleResendSms = async (orderId: string) => {
     try {
+      const currentOrder = activeOrders.find(o => o.id === orderId);
+      const prevCode = currentOrder?.smsCode || '';
       const res = await fetch('/api/orders/resend', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -289,7 +295,10 @@ export default function Dashboard() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Tekrar kod isteme başarısız');
       
-      setActiveOrders(prev => prev.map(o => o.id === orderId ? { ...o, smsCode: null } : o));
+      const trackedPrev = data.previousCode || prevCode;
+      if (trackedPrev) {
+        setWaitingNewCodeIds(prev => ({ ...prev, [orderId]: trackedPrev }));
+      }
       showToast("Tekrar kod isteği gönderildi. Yeni kod bekleniyor...", "success");
     } catch (err: any) {
       showAlert("Hata", err.message, "error");
@@ -318,6 +327,13 @@ export default function Dashboard() {
               if (data.status === 'CANCELLED' && order.status === 'PENDING') {
                 balanceChanged = true;
                 showToast(t('db_toast_expire_auto'), 'info');
+              }
+              if (data.smsCode && waitingNewCodeIds[order.id] && data.smsCode !== waitingNewCodeIds[order.id]) {
+                setWaitingNewCodeIds(prev => {
+                  const next = { ...prev };
+                  delete next[order.id];
+                  return next;
+                });
               }
               return { ...order, status: data.status, smsCode: data.smsCode };
             }
@@ -584,7 +600,7 @@ export default function Dashboard() {
                              </span>
                            </div>
                          </div>
-                         {order.status === 'PENDING' && (
+                         {order.status === 'PENDING' && !order.smsCode && (
                            <CancelButton 
                              createdAt={order.createdAt}
                              onCancel={() => handleCancel(order.id)}
@@ -618,12 +634,42 @@ export default function Dashboard() {
                        
                        {order.status === 'PENDING' && order.smsCode ? (
                           <div className="space-y-3">
-                            <div className={`p-2.5 rounded-xl text-center shadow-xs border ${d('bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200', 'bg-[#0D1117] border-emerald-900/50')}`}>
-                              <span className={`text-[10px] font-bold uppercase block mb-0.5 ${d('text-emerald-600', 'text-emerald-400')}`}>
-                                {language === 'tr' ? 'Onay Kodu' : language === 'az' ? 'Təsdiq Kodu' : 'Verification Code'}
-                              </span>
-                              <span className={`text-2xl font-black tracking-widest display-font ${d('text-emerald-700', 'text-emerald-300')}`}>{order.smsCode}</span>
-                            </div>
+                            {waitingNewCodeIds[order.id] === order.smsCode ? (
+                              <div className={`rounded-xl p-3 text-center border space-y-1.5 ${d('bg-indigo-50/60 border-indigo-200 text-indigo-700', 'bg-indigo-950/30 border-indigo-900/50 text-indigo-300')}`}>
+                                <div className="flex items-center justify-center gap-2 text-xs font-black">
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  <span>{language === 'tr' ? 'Yeni kod bekleniyor...' : language === 'az' ? 'Yeni kod gözlənilir...' : 'Waiting for new code...'}</span>
+                                </div>
+                                <div className="flex items-center justify-center gap-1.5 text-[11px] font-bold opacity-85">
+                                  <span>{language === 'tr' ? 'Önceki kod:' : 'Prev:'} <strong className="font-mono">{order.smsCode}</strong></span>
+                                  <button
+                                    type="button"
+                                    onClick={() => copyToClipboard(order.smsCode)}
+                                    className="p-1 rounded hover:bg-black/10 transition-colors"
+                                    title={t('db_kopyala_tooltip')}
+                                  >
+                                    <Copy className="h-3 w-3" />
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className={`p-2.5 rounded-xl text-center shadow-xs border relative ${d('bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200', 'bg-[#0D1117] border-emerald-900/50')}`}>
+                                <span className={`text-[10px] font-bold uppercase block mb-0.5 ${d('text-emerald-600', 'text-emerald-400')}`}>
+                                  {language === 'tr' ? 'Onay Kodu' : language === 'az' ? 'Təsdiq Kodu' : 'Verification Code'}
+                                </span>
+                                <div className="flex items-center justify-center gap-2">
+                                  <span className={`text-2xl font-black tracking-widest display-font ${d('text-emerald-700', 'text-emerald-300')}`}>{order.smsCode}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => copyToClipboard(order.smsCode)}
+                                    className={`p-1.5 rounded-lg transition-colors ${d('text-emerald-600 hover:bg-emerald-100', 'text-emerald-400 hover:bg-emerald-950/60')}`}
+                                    title={t('db_kopyala_tooltip')}
+                                  >
+                                    <Copy className="h-4 w-4" />
+                                  </button>
+                                </div>
+                              </div>
+                            )}
                             <div className="flex gap-2">
                               <button
                                 onClick={() => handleFinishOrder(order.id)}
@@ -852,7 +898,9 @@ export default function Dashboard() {
                 <div className="relative flex-1 group">
                   <div className="absolute -inset-0.5 bg-gradient-to-r from-teal-400 to-blue-400 rounded-xl opacity-0 group-focus-within:opacity-30 blur transition-opacity duration-300"></div>
                   <input 
-                                    value={countrySearch}
+                    type="text"
+                    placeholder={language === 'tr' ? 'Ülke veya +kod ara...' : language === 'az' ? 'Ölkə və ya +kod axtar...' : 'Search country or +code...'}
+                    value={countrySearch}
                     onChange={(e) => setCountrySearch(e.target.value)}
                     className={`relative w-full backdrop-blur-md border shadow-sm text-[14px] font-medium rounded-xl pl-4 pr-11 py-3.5 focus:outline-none focus:border-indigo-500 transition-all ${d('bg-white/80 border-white text-slate-800 focus:bg-white placeholder:text-slate-400', 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3] focus:bg-[#0D1117] placeholder:text-[#484F58]')}`} 
                   />

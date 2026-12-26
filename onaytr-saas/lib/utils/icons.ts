@@ -1,7 +1,3 @@
-"use client";
-
-import { useState } from 'react';
-
 // Hardcoded app icon mapping for fallback styling
 export const appIconMap: Record<string, { icon: string, color: string }> = {
   'whatsapp': { icon: 'W', color: 'text-emerald-500 bg-emerald-50 border-emerald-100' },

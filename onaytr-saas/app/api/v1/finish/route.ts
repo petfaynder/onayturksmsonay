@@ -5,6 +5,7 @@ import { FiveSimProvider } from "@/lib/providers/5sim";
 import { HeroSmsProvider } from "@/lib/providers/herosms";
 import { OrderStatus } from "@prisma/client";
 import { processReferralCommission } from "@/lib/referral";
+import { updateUserTierAndSpend } from "@/lib/tiers";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "orderId is required" }, { status: 400 });
     }
 
-    // 1. Fetch Order and verify ownership
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: { provider: true }
@@ -39,7 +39,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Order is not in pending state" }, { status: 400 });
     }
 
-    // 2. Call provider finish
+    const claimed = await prisma.order.updateMany({
+      where: { id: order.id, status: OrderStatus.PENDING },
+      data: { status: OrderStatus.COMPLETED }
+    });
+    if (claimed.count === 0) {
+      return NextResponse.json({ error: "Order already processed" }, { status: 409 });
+    }
+
     try {
       if (order.provider.name === "herosms") {
         const heroSms = new HeroSmsProvider(order.provider.apiKey);
@@ -52,25 +59,20 @@ export async function POST(req: Request) {
       console.warn("Provider finish call failed during API finish:", e.message);
     }
 
-    // 3. Update DB
-    const updatedOrder = await prisma.order.update({
-      where: { id: order.id },
-      data: { status: OrderStatus.COMPLETED }
-    });
+    await updateUserTierAndSpend(order.userId, order.sellPrice);
 
-    // 4. Process Referral Commission
     try {
       await processReferralCommission(order.userId, order.id, order.sellPrice);
     } catch (refErr) {
       console.error("Referral commission error in v1/finish order:", refErr);
     }
 
+    const updatedOrder = await prisma.order.findUnique({ where: { id: order.id } });
     return NextResponse.json({
       success: true,
       message: "Order successfully completed.",
       order: updatedOrder
     });
-
   } catch (error: any) {
     console.error("v1/finish API Error:", error.message);
     return NextResponse.json({ error: "Internal Server Error", details: error.message }, { status: 500 });

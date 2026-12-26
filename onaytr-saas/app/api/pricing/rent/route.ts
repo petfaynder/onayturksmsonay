@@ -146,19 +146,12 @@ export async function GET() {
       }
     }
 
-    const [globalMargin, userMarginOverride, activeCountries, activeServices] = await Promise.all([
+    const [globalMargin, userTierDiscount, activeCountries, activeServices] = await Promise.all([
       ECCEngine.getGlobalMargin(),
-      ECCEngine.getTierMargin(userRole, userTier),
+      ECCEngine.getTierDiscount(userRole, userTier),
       prisma.country.findMany({ where: { isActive: true } }),
       prisma.service.findMany({ where: { isActive: true } }),
     ]);
-
-    const getMarginForUser = (baseMargin: number) => {
-      if (userMarginOverride < globalMargin && globalMargin > 0) {
-        return +(baseMargin * (userMarginOverride / globalMargin)).toFixed(2);
-      }
-      return baseMargin;
-    };
 
     const activeCountryMap = new Map(activeCountries.map((c) => [c.providerCode, c]));
     const activeServiceMap = new Map(activeServices.map((s) => [s.providerCode, s]));
@@ -195,10 +188,8 @@ export async function GET() {
             (dbCountry as any).marginRent ??
             dbCountry.margin5sim ??
             globalMargin;
-          const marginToUse = getMarginForUser(baseMargin);
-
           const costTry = costUsd * exchangeRate;
-          const sellTry = costTry * (1 + marginToUse / 100);
+          const sellTry = ECCEngine.calculateFinalPrice(costTry, baseMargin, userTierDiscount);
           const finalPrice = Number(sellTry.toFixed(2));
 
           const ops: any = {};
@@ -271,6 +262,7 @@ export async function GET() {
     );
 
     const result = {
+      available: appsList.length > 0,
       apps: appsList,
       countries: countriesList,
       prices: formattedData,

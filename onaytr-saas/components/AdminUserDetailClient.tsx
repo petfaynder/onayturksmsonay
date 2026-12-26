@@ -30,6 +30,7 @@ export default function AdminUserDetailClient({ user }: { user: any }) {
   const [showNoteEditor, setShowNoteEditor] = useState(false);
   const [noteText, setNoteText] = useState(user.adminNote || '');
   const [currentBalance, setCurrentBalance] = useState<number>(parseFloat(user.balance || '0'));
+  const [generatedTempPassword, setGeneratedTempPassword] = useState<string | null>(null);
 
   const showToast = (msg: string, type: 'success' | 'error' = 'success') => {
     setToast({ msg, type });
@@ -49,6 +50,9 @@ export default function AdminUserDetailClient({ user }: { user: any }) {
         // Update local balance display
         if (json.user?.balance !== undefined) {
           setCurrentBalance(parseFloat(json.user.balance));
+        }
+        if (json.temporaryPassword) {
+          setGeneratedTempPassword(json.temporaryPassword);
         }
         showToast('Güncellendi ✓');
         router.refresh();
@@ -508,6 +512,39 @@ export default function AdminUserDetailClient({ user }: { user: any }) {
         </div>
       )}
 
+      {/* Temporary Password Banner */}
+      {generatedTempPassword && (
+        <div className="p-4 bg-amber-50 border border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div>
+            <span className="text-xs font-black uppercase text-amber-700 block">
+              Tek Seferlik Geçici Şifre Oluşturuldu
+            </span>
+            <p className="text-xs text-amber-800 mt-0.5">
+              Lütfen bu şifreyi kopyalayıp kullanıcıya iletin (sayfadan ayrıldığınızda tekrar gösterilmez):
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <code className="px-3 py-1.5 bg-white border border-amber-200 rounded-xl font-mono font-black text-sm text-slate-900">
+              {generatedTempPassword}
+            </code>
+            <button
+              type="button"
+              onClick={() => copyText(generatedTempPassword)}
+              className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
+            >
+              <Copy className="h-3.5 w-3.5" /> Kopyala
+            </button>
+            <button
+              type="button"
+              onClick={() => setGeneratedTempPassword(null)}
+              className="p-1.5 text-amber-700 hover:bg-amber-100 rounded-lg cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Action Buttons */}
       <div className="flex flex-wrap gap-3">
         <button
@@ -525,12 +562,12 @@ export default function AdminUserDetailClient({ user }: { user: any }) {
 
         <button
           onClick={() => {
-            if (confirm('Kullanıcının şifresini sıfırlamak istediğinize emin misiniz? Yeni şifre: 123456')) {
+            if (confirm('Kullanıcının şifresini güvenli rastgele bir geçici şifre ile sıfırlamak istediğinize emin misiniz?')) {
               handleAction({ resetPassword: true });
             }
           }}
           disabled={isLoading}
-          className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold text-sm shadow-sm transition-all disabled:opacity-50"
+          className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold text-sm shadow-sm transition-all disabled:opacity-50 cursor-pointer"
         >
           <Lock className="h-4 w-4" /> Şifre Sıfırla
         </button>

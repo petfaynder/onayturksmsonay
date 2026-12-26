@@ -1,7 +1,15 @@
 import { NextResponse } from "next/server";
 import { authenticateApiRequest } from "@/lib/apiAuth";
+import { ECCEngine } from "@/lib/ecc";
 
 export const dynamic = "force-dynamic";
+
+interface OperatorEntry {
+  provider: string;
+  operator: string;
+  count: number;
+  priceTry: number;
+}
 
 export async function GET(req: Request) {
   const user = await authenticateApiRequest(req);
@@ -10,19 +18,14 @@ export async function GET(req: Request) {
   }
 
   const { searchParams } = new URL(req.url);
-  const service = searchParams.get("service")?.toLowerCase();
-  const country = searchParams.get("country")?.toLowerCase();
+  const service = searchParams.get("service")?.trim().toLowerCase();
+  const country = searchParams.get("country")?.trim().toLowerCase();
 
   try {
-    // Fetch dynamic pricing compiled data from local pricing endpoint
-    const host = req.headers.get("host") || "localhost:3000";
-    const proto = host.includes("localhost") || host.includes("127.0.0.1") ? "http" : "https";
-    
-    const pricingRes = await fetch(`${proto}://${host}/api/pricing`, {
+    const internalBase = `http://127.0.0.1:${process.env.PORT || "3000"}`;
+    const pricingRes = await fetch(`${internalBase}/api/pricing`, {
       cache: "no-store",
-      headers: {
-        "Accept": "application/json"
-      }
+      headers: { Accept: "application/json" },
     });
 
     if (!pricingRes.ok) {
@@ -32,95 +35,101 @@ export async function GET(req: Request) {
     const pricingData = await pricingRes.json();
     const detailed = pricingData.detailedPricing || {};
 
-    // Apply VIP Tier discounts based on user level
-    // Bronze: no discount, Silver: 2% discount, Gold: 4% discount, Platinum: 6% discount
-    const tierDiscounts: Record<string, number> = {
-      BRONZE: 0,
-      SILVER: 0.02,
-      GOLD: 0.04,
-      PLATINUM: 0.06
-    };
-    const discount = tierDiscounts[user.tierLevel] || 0;
+    // Internal loopback /api/pricing runs as unauthenticated BRONZE (0% discount);
+    // apply the authenticated API user's exact tier/reseller discount from ECCEngine.
+    const discountPercent = await ECCEngine.getTierDiscount(user.role, user.tierLevel);
+    const discountFactor = Math.max(0.1, 1 - discountPercent / 100);
 
-    const adjustPrice = (price: number) => {
-      if (discount > 0) {
-        return parseFloat((price * (1 - discount)).toFixed(2));
+    const adjustPrice = (price: number) =>
+      discountPercent > 0 ? Number((price * discountFactor).toFixed(2)) : Number(price.toFixed(2));
+
+    const extractOperatorLines = (cell: any): OperatorEntry[] => {
+      if (!cell) return [];
+      if (Array.isArray(cell)) {
+        return cell.map((l: any) => ({
+          provider: l.provider,
+          operator: l.operator,
+          count: l.count,
+          priceTry: adjustPrice(Number(l.priceTry) || 0),
+        }));
       }
-      return price;
+      if (cell.operators && typeof cell.operators === "object") {
+        return Object.values(cell.operators)
+          .map((op: any) => ({
+            provider: op.provider,
+            operator: op.operator,
+            count: op.count,
+            priceTry: adjustPrice(Number(op.priceTry) || 0),
+          }))
+          .sort((a, b) => a.priceTry - b.priceTry);
+      }
+      return [];
     };
 
-    // Filter results based on parameters
     if (service && country) {
-      const lines = detailed[country]?.[service] || [];
-      const discountedLines = lines.map((l: any) => ({
-        ...l,
-        priceTry: adjustPrice(l.priceTry)
-      }));
+      const lines = extractOperatorLines(detailed[country]?.[service]);
       return NextResponse.json({
         success: true,
         service,
         country,
-        pricing: discountedLines
+        tierLevel: user.tierLevel,
+        discountPercent,
+        pricing: lines,
       });
     }
 
     if (service) {
-      const filtered: Record<string, any> = {};
+      const filtered: Record<string, OperatorEntry[]> = {};
       for (const [c, servicesMap] of Object.entries(detailed)) {
-        const lines = (servicesMap as any)[service];
-        if (lines && lines.length > 0) {
-          filtered[c] = lines.map((l: any) => ({
-            ...l,
-            priceTry: adjustPrice(l.priceTry)
-          }));
+        const lines = extractOperatorLines((servicesMap as any)?.[service]);
+        if (lines.length > 0) {
+          filtered[c] = lines;
         }
       }
       return NextResponse.json({
         success: true,
         service,
-        pricing: filtered
+        tierLevel: user.tierLevel,
+        discountPercent,
+        pricing: filtered,
       });
     }
 
     if (country) {
       const servicesMap = detailed[country] || {};
-      const filtered: Record<string, any> = {};
-      for (const [s, lines] of Object.entries(servicesMap)) {
-        if (lines && (lines as any).length > 0) {
-          filtered[s] = (lines as any).map((l: any) => ({
-            ...l,
-            priceTry: adjustPrice(l.priceTry)
-          }));
+      const filtered: Record<string, OperatorEntry[]> = {};
+      for (const [s, cell] of Object.entries(servicesMap)) {
+        const lines = extractOperatorLines(cell);
+        if (lines.length > 0) {
+          filtered[s] = lines;
         }
       }
       return NextResponse.json({
         success: true,
         country,
-        pricing: filtered
+        tierLevel: user.tierLevel,
+        discountPercent,
+        pricing: filtered,
       });
     }
 
-    // Return all pricing
-    const adjustedDetailed: Record<string, any> = {};
-    for (const [c, servicesMap] of Object.entries(detailed)) {
-      adjustedDetailed[c] = {};
-      for (const [s, lines] of Object.entries(servicesMap as any)) {
-        if (lines && (lines as any).length > 0) {
-          adjustedDetailed[c][s] = (lines as any).map((l: any) => ({
-            ...l,
-            priceTry: adjustPrice(l.priceTry)
-          }));
-        }
-      }
-    }
+    const countries = (pricingData.countries || []).map((c: any) => ({
+      ...c,
+      minPrice: adjustPrice(Number(c.minPrice) || 0),
+      maxPrice: adjustPrice(Number(c.maxPrice) || 0),
+    }));
+    const apps = (pricingData.apps || []).map((a: any) => ({
+      ...a,
+      minPrice: adjustPrice(Number(a.minPrice) || 0),
+    }));
 
     return NextResponse.json({
       success: true,
       tierLevel: user.tierLevel,
-      discountPercent: discount * 100,
-      pricing: adjustedDetailed
+      discountPercent,
+      countries,
+      apps,
     });
-
   } catch (error: any) {
     console.error("v1/pricing API Error:", error.message);
     return NextResponse.json({ error: "Failed to retrieve pricing data" }, { status: 500 });

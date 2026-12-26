@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
-import { FiveSimProvider } from '@/lib/providers/5sim';
 import { HeroSmsProvider } from '@/lib/providers/herosms';
 import { OrderStatus } from '@prisma/client';
 import { auth } from '@/auth';
@@ -26,8 +25,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
-    // Security check
-    if (order.user.email !== session.user.email) {
+    if (order.user.email.toLowerCase() !== session.user.email.trim().toLowerCase()) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -35,29 +33,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Order is not active' }, { status: 400 });
     }
 
-    // Call provider to request another SMS (status = 3)
-    let providerSuccess = false;
     try {
       if (order.provider.name === 'herosms') {
         const heroSms = new HeroSmsProvider(order.provider.apiKey);
-        providerSuccess = await heroSms.resendSms(order.providerOrderId);
-      } else {
-        // 5sim doesn't have a direct resend endpoint, they automatically keep receiving
-        // but we return true to let the user reset state
-        providerSuccess = true;
+        await heroSms.resendSms(order.providerOrderId);
       }
+      // 5sim keeps receiving subsequent SMS codes automatically; check route reads the latest SMS.
     } catch (e: any) {
-      console.error("Provider resend SMS failed:", e.message);
+      console.error('Provider resend SMS failed:', e.message);
       return NextResponse.json({ error: `Sağlayıcı hatası: ${e.message}` }, { status: 502 });
     }
 
-    // Reset local SMS code cache to wait for new SMS
-    const updatedOrder = await prisma.order.update({
-      where: { id: orderId },
-      data: { smsCode: null } // Clear code to show SMS wait loader in UI again
+    // SECURITY: Do NOT wipe order.smsCode to null in DB, so the system preserves proof that
+    // an SMS was already delivered on this order (preventing auto-refund or cancel exploits).
+    return NextResponse.json({
+      success: true,
+      order,
+      previousCode: order.smsCode,
     });
-
-    return NextResponse.json({ success: true, order: updatedOrder });
   } catch (error: any) {
     console.error('Resend Order API Error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

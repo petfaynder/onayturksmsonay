@@ -1,30 +1,37 @@
 import prisma from "@/lib/db";
 
 /**
- * Validates the API Request by checking the apiToken parameter or Bearer token header.
- * Returns the verified user object, or null if authentication fails.
+ * Validates the API Request by checking:
+ *  1) Authorization: Bearer <token>
+ *  2) x-api-key: <token>
+ *  3) ?apiToken=<token> query parameter
+ * Returns the verified active user object, or null if authentication fails.
  */
 export async function authenticateApiRequest(req: Request) {
   try {
     let token = "";
 
-    // 1. Check Authorization Header
     const authHeader = req.headers.get("authorization");
     if (authHeader && authHeader.toLowerCase().startsWith("bearer ")) {
       token = authHeader.substring(7).trim();
     }
 
-    // 2. Fallback to URL search parameters
+    if (!token) {
+      const xApiKey = req.headers.get("x-api-key");
+      if (xApiKey) {
+        token = xApiKey.trim();
+      }
+    }
+
     if (!token) {
       const { searchParams } = new URL(req.url);
-      token = searchParams.get("apiToken") || "";
+      token = (searchParams.get("apiToken") || "").trim();
     }
 
     if (!token) {
       return null;
     }
 
-    // Find user with this token
     const user = await prisma.user.findUnique({
       where: { apiToken: token },
       select: {
@@ -34,8 +41,8 @@ export async function authenticateApiRequest(req: Request) {
         role: true,
         tierLevel: true,
         autoFallback: true,
-        isBanned: true
-      }
+        isBanned: true,
+      },
     });
 
     if (!user || user.isBanned) {

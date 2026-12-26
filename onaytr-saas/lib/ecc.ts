@@ -158,12 +158,32 @@ export class ECCEngine {
   }
 
   /**
-   * Calculates final sell price in TRY given raw cost in TRY, base service margin %, and tier discount %
+   * Calculates final sell price in TRY given raw cost in TRY, base service margin %, and tier discount %.
+   * Clamps to at least raw provider cost so discounts never sell at a loss.
    */
   public static calculateFinalPrice(costTry: number, baseMargin: number, discountPercent: number): number {
+    const safeDiscount = Math.min(90, Math.max(0, discountPercent));
     const baseSellPrice = costTry * (1 + (baseMargin / 100));
-    const finalSellPrice = baseSellPrice * (1 - (discountPercent / 100));
-    return finalSellPrice;
+    const finalSellPrice = baseSellPrice * (1 - (safeDiscount / 100));
+    return Math.max(costTry, finalSellPrice);
+  }
+
+  /**
+   * Invalidates all in-memory pricing, exchange-rate, and provider auth circuit-breaker caches.
+   */
+  public static invalidateAllPricingCaches(): void {
+    this.cache = null;
+    const g = globalThis as any;
+    g.cachedRawPrices = null;
+    g.lastFetchTime = 0;
+    if (g.cachedProcessedPricing instanceof Map) {
+      g.cachedProcessedPricing.clear();
+    }
+    g.cachedRentRawPrices = null;
+    g.lastRentFetchTime = 0;
+    if (g.providerAuthCooldownUntil instanceof Map) {
+      g.providerAuthCooldownUntil.clear();
+    }
   }
 
   // Deprecated helper kept for backwards compatibility

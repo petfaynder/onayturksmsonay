@@ -20,7 +20,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "orderId is required" }, { status: 400 });
     }
 
-    // 1. Fetch Order and verify ownership
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: { provider: true }
@@ -38,6 +37,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Only pending orders can be cancelled" }, { status: 400 });
     }
 
+    if (order.type === "RENT") {
+      return NextResponse.json({ error: "Rental orders cannot be cancelled via instant activation cancel" }, { status: 400 });
+    }
+
+    if (order.smsCode && order.smsCode.trim().length > 0) {
+      return NextResponse.json({ error: "Orders that have already received an SMS code cannot be cancelled" }, { status: 400 });
+    }
+
     // Enforce 3-minute cancel limit
     const elapsedMs = Date.now() - new Date(order.createdAt).getTime();
     const threeMinutesMs = 3 * 60 * 1000;
@@ -48,7 +55,6 @@ export async function POST(req: Request) {
       }, { status: 400 });
     }
 
-    // 2. Call provider cancel
     try {
       if (order.provider.name === "herosms") {
         const heroSms = new HeroSmsProvider(order.provider.apiKey);
@@ -61,11 +67,10 @@ export async function POST(req: Request) {
       console.warn("Provider cancel call failed during API cancel:", e.message);
     }
 
-    // 3. Update DB and Refund (Atomic conditional update to prevent double-refund race)
     let newBalance = 0;
     const refunded = await prisma.$transaction(async (tx) => {
       const updatedOrder = await tx.order.updateMany({
-        where: { id: order.id, status: OrderStatus.PENDING },
+        where: { id: order.id, status: OrderStatus.PENDING, smsCode: null },
         data: { status: OrderStatus.CANCELLED }
       });
       if (updatedOrder.count === 0) {
@@ -91,7 +96,7 @@ export async function POST(req: Request) {
     });
 
     if (!refunded) {
-      return NextResponse.json({ error: "Order already processed" }, { status: 409 });
+      return NextResponse.json({ error: "Order already processed or SMS received" }, { status: 409 });
     }
 
     return NextResponse.json({
@@ -100,7 +105,6 @@ export async function POST(req: Request) {
       newBalance,
       refundAmount: order.sellPrice
     });
-
   } catch (error: any) {
     console.error("v1/cancel API Error:", error.message);
     return NextResponse.json({ error: "Internal Server Error", details: error.message }, { status: 500 });

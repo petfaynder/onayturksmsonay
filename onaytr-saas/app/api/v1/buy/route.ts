@@ -21,12 +21,13 @@ export async function POST(req: Request) {
 
     // Call internal buy endpoint on trusted loopback (prevents Host-header secret leak)
     const internalBase = `http://127.0.0.1:${process.env.PORT || "3000"}`;
+    const internalSecret = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "";
 
     const internalRes = await fetch(`${internalBase}/api/orders/buy`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-internal-key": process.env.NEXTAUTH_SECRET || ""
+        "x-internal-key": internalSecret
       },
       body: JSON.stringify({
         userId: user.id,

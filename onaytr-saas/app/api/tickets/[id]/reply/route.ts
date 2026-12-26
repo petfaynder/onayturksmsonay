@@ -44,6 +44,10 @@ export async function POST(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    if (ticket.status === TicketStatus.CLOSED && !isAdmin) {
+      return NextResponse.json({ error: 'Kapatılmış destek taleplerine yanıt gönderilemez. Lütfen yeni talep oluşturun.' }, { status: 400 });
+    }
+
     // Create reply and update ticket status
     const reply = await prisma.$transaction(async (tx) => {
       const ticketReply = await tx.ticketReply.create({

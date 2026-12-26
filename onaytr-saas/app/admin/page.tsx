@@ -110,12 +110,17 @@ export default async function AdminDashboard() {
         if (p.name === '5sim') {
           const fiveSim = new FiveSimProvider(p.apiKey);
           const profile = await fiveSim.getProfile();
-          liveBalance = profile.balance;
-          await prisma.apiProvider.update({ where: { id: p.id }, data: { balance: liveBalance } });
+          if (typeof profile?.balance === 'number' && Number.isFinite(profile.balance)) {
+            liveBalance = profile.balance;
+            await prisma.apiProvider.update({ where: { id: p.id }, data: { balance: liveBalance } });
+          }
         } else if (p.name === 'herosms') {
           const heroSms = new HeroSmsProvider(p.apiKey);
-          liveBalance = await heroSms.getBalance();
-          await prisma.apiProvider.update({ where: { id: p.id }, data: { balance: liveBalance } });
+          const fetchedBal = await heroSms.getBalance();
+          if (typeof fetchedBal === 'number' && Number.isFinite(fetchedBal)) {
+            liveBalance = fetchedBal;
+            await prisma.apiProvider.update({ where: { id: p.id }, data: { balance: liveBalance } });
+          }
         }
       }
     } catch (e) {

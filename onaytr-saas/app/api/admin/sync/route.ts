@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { FiveSimProvider } from '@/lib/providers/5sim';
 import { auth } from '@/auth';
+import { ECCEngine } from '@/lib/ecc';
 
 export async function POST(req: Request) {
   try {
@@ -50,40 +51,34 @@ export async function POST(req: Request) {
       }
     }
 
-    // 3. Upsert Countries
-    let countriesAdded = 0;
-    for (const countryCode of Array.from(countriesSet)) {
-      await prisma.country.upsert({
-        where: { providerCode: countryCode },
-        update: {},
-        create: {
-          providerCode: countryCode,
-          name: countryCode, // In a real app we'd map this to a localized name
-          flagCode: countryCode,
-          isActive: false // Default to false so admin has to explicitly enable
-        }
-      });
-      countriesAdded++;
-    }
+    // 3. Batch-insert new Countries & Services without 1,700 sequential roundtrips
+    const countryRows = Array.from(countriesSet).map((countryCode) => ({
+      providerCode: countryCode,
+      name: countryCode,
+      flagCode: countryCode,
+      isActive: false,
+    }));
 
-    // 4. Upsert Services
-    let servicesAdded = 0;
-    for (const serviceCode of Array.from(servicesSet)) {
-      await prisma.service.upsert({
-        where: { providerCode: serviceCode },
-        update: {},
-        create: {
-          providerCode: serviceCode,
-          name: serviceCode, // Could format to title case
-          isActive: false // Default to false
-        }
-      });
-      servicesAdded++;
-    }
+    const serviceRows = Array.from(servicesSet).map((serviceCode) => ({
+      providerCode: serviceCode,
+      name: serviceCode,
+      isActive: false,
+    }));
+
+    const [createdCountries, createdServices] = await Promise.all([
+      countryRows.length > 0
+        ? prisma.country.createMany({ data: countryRows, skipDuplicates: true })
+        : Promise.resolve({ count: 0 }),
+      serviceRows.length > 0
+        ? prisma.service.createMany({ data: serviceRows, skipDuplicates: true })
+        : Promise.resolve({ count: 0 }),
+    ]);
+
+    ECCEngine.invalidateAllPricingCaches();
 
     return NextResponse.json({
       success: true,
-      message: `Sync complete. ${countriesAdded} countries, ${servicesAdded} services processed.`
+      message: `Senkronizasyon tamamlandı. ${countriesSet.size} ülke (${createdCountries.count} yeni), ${servicesSet.size} servis (${createdServices.count} yeni) işlendi.`,
     });
 
   } catch (error: any) {

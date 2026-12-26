@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { auth } from '@/auth';
 import { invalidateSettingsCache } from '@/lib/settings';
+import { ECCEngine } from '@/lib/ecc';
 
 export async function POST(req: Request) {
   try {
@@ -26,8 +27,9 @@ export async function POST(req: Request) {
       }
     }
 
-    // Invalidate settings cache so new values take effect immediately
+    // Invalidate settings & pricing caches so new margins/rates take effect immediately
     invalidateSettingsCache();
+    ECCEngine.invalidateAllPricingCaches();
 
     return NextResponse.json({ success: true });
   } catch (error: any) {

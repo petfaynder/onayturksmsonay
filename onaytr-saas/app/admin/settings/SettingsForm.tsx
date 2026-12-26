@@ -87,11 +87,13 @@ export default function SettingsForm({
     TIER_BRONZE_MARGIN: initialSettings['TIER_BRONZE_MARGIN'] || '0',
     TIER_SILVER_MARGIN: initialSettings['TIER_SILVER_MARGIN'] || '5',
     TIER_GOLD_MARGIN: initialSettings['TIER_GOLD_MARGIN'] || '10',
+    TIER_PLATINUM_MARGIN: initialSettings['TIER_PLATINUM_MARGIN'] || '15',
     TIER_RESELLER_MARGIN: initialSettings['TIER_RESELLER_MARGIN'] || '20',
 
     // Tier Upgrade Thresholds
     TIER_SILVER_SPEND: initialSettings['TIER_SILVER_SPEND'] || '1000',
     TIER_GOLD_SPEND: initialSettings['TIER_GOLD_SPEND'] || '5000',
+    TIER_PLATINUM_SPEND: initialSettings['TIER_PLATINUM_SPEND'] || '15000',
 
     // SMTP Settings
     SMTP_HOST: initialSettings['SMTP_HOST'] || '',
@@ -836,7 +838,7 @@ export default function SettingsForm({
               <div className="bg-white/40 border border-slate-100 p-5 rounded-2xl space-y-4 pt-4 mt-6">
                 <h3 className="font-extrabold text-emerald-800 text-sm uppercase tracking-wider border-b pb-2">Kullanıcı Kademe (Tier) İndirim Yüzdeleri</h3>
                 <p className="text-xs text-slate-500 font-medium">Servislerin kârlı satış fiyatı üzerinden kademelere özel uygulanacak indirim yüzdesidir (Örn: Servis %200 kârlı fiyattayken %5 veya %10 indirim uygulanır).</p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-2">Bronze İndirimi (%)</label>
                     <input 
@@ -868,6 +870,16 @@ export default function SettingsForm({
                     />
                   </div>
                   <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">Platinum İndirimi (%)</label>
+                    <input 
+                      type="number" 
+                      value={settings.TIER_PLATINUM_MARGIN}
+                      onChange={(e) => handleSettingChange('TIER_PLATINUM_MARGIN', e.target.value)}
+                      placeholder="15"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-400 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
+                    />
+                  </div>
+                  <div>
                     <label className="block text-xs font-bold text-slate-700 mb-2">Reseller İndirimi (%)</label>
                     <input 
                       type="number" 
@@ -883,7 +895,7 @@ export default function SettingsForm({
               {/* Otomatik Tier Geçiş Eşikleri */}
               <div className="bg-white/40 border border-slate-100 p-5 rounded-2xl space-y-4 pt-4 mt-6">
                 <h3 className="font-extrabold text-emerald-800 text-sm uppercase tracking-wider border-b pb-2">Otomatik Kademe Harcama Eşikleri (Aylık Ciro)</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-2">Silver Seviye Eşiği (TL)</label>
                     <input 
@@ -901,6 +913,16 @@ export default function SettingsForm({
                       value={settings.TIER_GOLD_SPEND}
                       onChange={(e) => handleSettingChange('TIER_GOLD_SPEND', e.target.value)}
                       placeholder="5000"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-400 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">Platinum Seviye Eşiği (TL)</label>
+                    <input 
+                      type="number" 
+                      value={settings.TIER_PLATINUM_SPEND}
+                      onChange={(e) => handleSettingChange('TIER_PLATINUM_SPEND', e.target.value)}
+                      placeholder="15000"
                       className="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-400 rounded-lg text-slate-800 outline-none shadow-sm text-sm"
                     />
                   </div>

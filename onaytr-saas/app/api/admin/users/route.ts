@@ -3,6 +3,7 @@ import prisma from '@/lib/db';
 import { auth } from '@/auth';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import { TransactionType } from '@prisma/client';
 import { createAuditLog } from '@/lib/audit';
 
 // UPDATE USER (Balance / Ban / Role / Password Reset / API Token)
@@ -30,8 +31,14 @@ export async function PATCH(req: Request) {
 
     // Prepare update data
     const updateData: any = {};
-    
-    if (balance !== undefined) updateData.balance = parseFloat(balance);
+    let parsedBalance: number | undefined = undefined;
+    if (balance !== undefined) {
+      parsedBalance = parseFloat(balance);
+      if (!Number.isFinite(parsedBalance) || parsedBalance < 0) {
+        return NextResponse.json({ error: 'Geçersiz bakiye değeri' }, { status: 400 });
+      }
+      updateData.balance = Number(parsedBalance.toFixed(2));
+    }
     if (isBanned !== undefined) updateData.isBanned = isBanned;
     if (autoFallback !== undefined) updateData.autoFallback = autoFallback;
     if (adminNote !== undefined) updateData.adminNote = adminNote;
@@ -50,18 +57,49 @@ export async function PATCH(req: Request) {
       updateData.role = role;
     }
 
+    let temporaryPassword: string | undefined = undefined;
     if (resetPassword) {
+      temporaryPassword = `Onay${crypto.randomBytes(6).toString('base64url').slice(0, 8)}!`;
       const salt = await bcrypt.genSalt(10);
-      updateData.passwordHash = await bcrypt.hash('123456', salt);
+      updateData.passwordHash = await bcrypt.hash(temporaryPassword, salt);
     }
 
     if (generateApiToken) {
       updateData.apiToken = crypto.randomBytes(32).toString('hex');
     }
 
-    const updatedUser = await prisma.user.update({
-      where: { id: userId },
-      data: updateData,
+    const updatedUser = await prisma.$transaction(async (tx) => {
+      const existingTarget = await tx.user.findUnique({
+        where: { id: userId },
+        select: { id: true, balance: true },
+      });
+      if (!existingTarget) {
+        throw new Error('USER_NOT_FOUND');
+      }
+
+      const u = await tx.user.update({
+        where: { id: userId },
+        data: updateData,
+      });
+
+      if (parsedBalance !== undefined) {
+        const delta = Number((u.balance - existingTarget.balance).toFixed(2));
+        if (Math.abs(delta) >= 0.01) {
+          await tx.transaction.create({
+            data: {
+              userId,
+              amount: delta,
+              type: TransactionType.ADMIN_ADJUSTMENT,
+              description:
+                delta > 0
+                  ? `Yönetici Bakiye Eklemesi (+${delta.toFixed(2)} ₺)`
+                  : `Yönetici Bakiye Düşümü (${delta.toFixed(2)} ₺)`,
+            },
+          });
+        }
+      }
+
+      return u;
     });
 
     // Create audit log
@@ -85,7 +123,12 @@ export async function PATCH(req: Request) {
       });
     }
 
-    return NextResponse.json({ success: true, user: updatedUser });
+    const { passwordHash: _omitted, twoFASecret: _omitted2fa, ...safeUser } = updatedUser;
+    return NextResponse.json({
+      success: true,
+      user: safeUser,
+      ...(temporaryPassword ? { temporaryPassword } : {}),
+    });
 
   } catch (error) {
     console.error("Admin User Update Error:", error);

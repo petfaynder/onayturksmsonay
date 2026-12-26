@@ -22,6 +22,7 @@ export default function NumbersPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'COMPLETED' | 'CANCELLED'>('ALL');
   const [isLoading, setIsLoading] = useState(true);
   const [isCancelling, setIsCancelling] = useState<string | null>(null);
+  const [waitingNewCodeIds, setWaitingNewCodeIds] = useState<Record<string, string>>({});
   const [timerTick, setTimerTick] = useState(0);
 
   useEffect(() => {
@@ -31,12 +32,38 @@ export default function NumbersPage() {
     return () => clearInterval(interval);
   }, []);
 
-  const getRemainingTimeText = (createdAt: string) => {
-    const createdTime = new Date(createdAt).getTime();
-    const elapsed = Date.now() - createdTime;
-    const remainingMs = Math.max(0, 1200000 - elapsed);
+  const parseSmsDisplay = (smsCode: string | null | undefined): string => {
+    if (!smsCode) return '';
+    const trimmed = String(smsCode).trim();
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed
+            .map((item: any) => item?.code || item?.text || '')
+            .filter(Boolean)
+            .join(' • ');
+        }
+        return '';
+      } catch {
+        return trimmed;
+      }
+    }
+    return trimmed;
+  };
+
+  const getRemainingTimeText = (order: any) => {
+    const targetEnd = order.expiresAt
+      ? new Date(order.expiresAt).getTime()
+      : new Date(order.createdAt).getTime() + 1200000;
+    const remainingMs = Math.max(0, targetEnd - Date.now());
     if (remainingMs <= 0) return language === 'tr' ? 'Süre Doldu' : language === 'az' ? 'Vaxt Bitdi' : 'Expired';
-    
+
+    if (remainingMs >= 3600000) {
+      const hours = Math.floor(remainingMs / 3600000);
+      const mins = Math.floor((remainingMs % 3600000) / 60000);
+      return `${hours}sa ${mins}dk`;
+    }
     const minutes = Math.floor(remainingMs / 60000);
     const seconds = Math.floor((remainingMs % 60000) / 1000);
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
@@ -81,6 +108,13 @@ export default function NumbersPage() {
               const data = await res.json();
               if (data.status !== order.status || data.smsCode !== order.smsCode) {
                 hasChanges = true;
+                if (data.smsCode && waitingNewCodeIds[order.id] && data.smsCode !== waitingNewCodeIds[order.id]) {
+                  setWaitingNewCodeIds(prev => {
+                    const next = { ...prev };
+                    delete next[order.id];
+                    return next;
+                  });
+                }
                 return { ...order, status: data.status, smsCode: data.smsCode };
               }
             }
@@ -127,6 +161,41 @@ export default function NumbersPage() {
         setIsCancelling(null);
       }
     });
+  };
+
+  const handleFinishOrder = async (orderId: string) => {
+    try {
+      const res = await fetch('/api/orders/finish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'İşlem tamamlanamadı');
+      showToast(t('db_toast_done'), 'success');
+      fetchOrders();
+    } catch (err: any) {
+      showAlert(language === 'tr' ? 'Hata' : 'Error', err.message, 'error');
+    }
+  };
+
+  const handleResendSms = async (orderId: string, currentCode?: string) => {
+    try {
+      const res = await fetch('/api/orders/resend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Tekrar kod isteme başarısız');
+      const tracked = data.previousCode || currentCode;
+      if (tracked) {
+        setWaitingNewCodeIds(prev => ({ ...prev, [orderId]: tracked }));
+      }
+      showToast('Tekrar kod isteği gönderildi. Yeni kod bekleniyor...', 'success');
+    } catch (err: any) {
+      showAlert(language === 'tr' ? 'Hata' : 'Error', err.message, 'error');
+    }
   };
 
   const copyToClipboard = (text: string) => {
@@ -200,17 +269,21 @@ export default function NumbersPage() {
                     <span className={`fi fi-${getCountryFlagCode(order.countryCode)} !w-full !h-full rounded-full absolute inset-0 !bg-cover !bg-center`} />
                   </div>
                   <div>
-                    <span className={`font-black uppercase text-xs block ${d('text-indigo-600', 'text-indigo-400')}`}>{order.serviceCode}</span>
+                    <span className={`font-black uppercase text-xs block ${d('text-indigo-600', 'text-indigo-400')}`}>
+                      {order.serviceCode} {order.type === 'RENT' ? '• KİRALIK' : ''}
+                    </span>
                     <span className={`text-[10px] text-slate-400 font-bold block -mt-0.5`}>
                       {getCountryName(order.countryCode, order.countryCode, language)}
                     </span>
                   </div>
                 </div>
-                <CancelButton
-                  createdAt={order.createdAt}
-                  onCancel={() => handleCancel(order.id)}
-                  isCancelling={isCancelling === order.id}
-                />
+                {!order.smsCode && order.type !== 'RENT' && (
+                  <CancelButton
+                    createdAt={order.createdAt}
+                    onCancel={() => handleCancel(order.id)}
+                    isCancelling={isCancelling === order.id}
+                  />
+                )}
               </div>
 
               <div className="flex items-center justify-between mb-4">
@@ -225,23 +298,76 @@ export default function NumbersPage() {
                 </button>
               </div>
 
-              <div className={`border rounded-xl p-4 flex items-center justify-between gap-3 animate-glow-pulse ${d('bg-indigo-50/20 border-indigo-100/50', 'bg-indigo-950/10 border-indigo-900/20')}`}>
-                <div className="flex items-center gap-2">
-                  <div className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+              {parseSmsDisplay(order.smsCode) ? (
+                <div className="space-y-2.5">
+                  <div className={`border rounded-xl p-3 flex items-center justify-between gap-2 ${d('bg-emerald-50 border-emerald-200', 'bg-emerald-950/20 border-emerald-900/40')}`}>
+                    <div className="text-left overflow-hidden">
+                      <span className={`text-[10px] font-bold uppercase block ${d('text-emerald-600', 'text-emerald-400')}`}>
+                        {waitingNewCodeIds[order.id] === order.smsCode
+                          ? (language === 'tr' ? 'Yeni Kod Bekleniyor (Önceki)' : 'Waiting New Code (Prev)')
+                          : (language === 'tr' ? 'Gelen Onay Kodu' : 'Verification Code')}
+                      </span>
+                      <span className={`text-lg font-black font-mono tracking-wider truncate block ${d('text-emerald-700', 'text-emerald-300')}`}>
+                        {parseSmsDisplay(order.smsCode)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(parseSmsDisplay(order.smsCode))}
+                        className={`p-2 rounded-lg transition-colors ${d('bg-white text-emerald-700 hover:bg-emerald-100', 'bg-[#21262D] text-emerald-400 hover:bg-[#30363D]')}`}
+                        title="Kodu Kopyala"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </button>
+                      <div className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-black border font-mono ${
+                        d('bg-rose-50 border-rose-100 text-rose-600', 'bg-rose-950/20 border-rose-900/40 text-rose-400')
+                      }`}>
+                        <Clock className="h-3 w-3" />
+                        <span>{getRemainingTimeText(order)}</span>
+                      </div>
+                    </div>
                   </div>
-                  <span className={`text-xs font-black ${d('text-indigo-700', 'text-indigo-400')}`}>{t('db_kod_bekleniyor')}</span>
+                  {order.type !== 'RENT' && (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleFinishOrder(order.id)}
+                        className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>{t('db_tamamla')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleResendSms(order.id, order.smsCode)}
+                        className={`flex-1 py-2 px-3 text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5 ${d('bg-indigo-600 hover:bg-indigo-500 text-white', 'bg-[#30363D] hover:bg-[#484F58] text-[#E6EDF3]')}`}
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        <span>{t('db_tekrar_kod')}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
+              ) : (
+                <div className={`border rounded-xl p-4 flex items-center justify-between gap-3 animate-glow-pulse ${d('bg-indigo-50/20 border-indigo-100/50', 'bg-indigo-950/10 border-indigo-900/20')}`}>
+                  <div className="flex items-center gap-2">
+                    <div className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                    </div>
+                    <span className={`text-xs font-black ${d('text-indigo-700', 'text-indigo-400')}`}>{t('db_kod_bekleniyor')}</span>
+                  </div>
 
-                {/* Remaining time countdown badge */}
-                <div className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black border tracking-wider font-mono ${
-                  d('bg-rose-50 border-rose-100 text-rose-600', 'bg-rose-950/20 border-rose-900/40 text-rose-400')
-                }`}>
-                  <Clock className="h-3.5 w-3.5 animate-pulse" />
-                  <span>{getRemainingTimeText(order.createdAt)}</span>
+                  {/* Remaining time countdown badge */}
+                  <div className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black border tracking-wider font-mono ${
+                    d('bg-rose-50 border-rose-100 text-rose-600', 'bg-rose-950/20 border-rose-900/40 text-rose-400')
+                  }`}>
+                    <Clock className="h-3.5 w-3.5 animate-pulse" />
+                    <span>{getRemainingTimeText(order)}</span>
+                  </div>
                 </div>
-              </div>
+              )}
               
               <div className="mt-4 flex items-center justify-between text-[11px] text-slate-400 font-bold border-t border-slate-100/10 pt-3">
                 <span>{language === 'tr' ? 'Fiyat' : language === 'az' ? 'Qiymət' : 'Price'}: <strong className={`${d('text-slate-600', 'text-[#E6EDF3]')}`}>{order.sellPrice.toFixed(2)} ₺</strong></span>
@@ -312,9 +438,9 @@ export default function NumbersPage() {
                     {order.phoneNumber.startsWith('+') ? order.phoneNumber : `+${order.phoneNumber}`}
                   </td>
                   <td className="p-4 text-left">
-                    {order.smsCode ? (
-                      <span className={`px-3 py-1 rounded-lg font-mono font-black border ${d('bg-emerald-50 border-emerald-200 text-emerald-700', 'bg-emerald-950/20 border-emerald-900/30 text-emerald-400')}`}>
-                        {order.smsCode}
+                    {parseSmsDisplay(order.smsCode) ? (
+                      <span className={`px-3 py-1 rounded-lg font-mono font-black border inline-block max-w-xs truncate ${d('bg-emerald-50 border-emerald-200 text-emerald-700', 'bg-emerald-950/20 border-emerald-900/30 text-emerald-400')}`} title={parseSmsDisplay(order.smsCode)}>
+                        {parseSmsDisplay(order.smsCode)}
                       </span>
                     ) : (
                       <span className="text-slate-400">-</span>

@@ -146,9 +146,16 @@ export default function Navbar() {
             {/* Auth Buttons */}
             <div className="hidden sm:flex items-center gap-3">
               {user ? (
-                <Link href="/dashboard" className="bg-[#4648d4] text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-lg shadow-[#4648d4]/20 hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all">
-                  {t('lp_nav_account')}
-                </Link>
+                <>
+                  {user.role === 'ADMIN' && (
+                    <Link href="/admin" className="px-4 py-2.5 rounded-full text-xs font-bold border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 hover:-translate-y-0.5 transition-all">
+                      Admin
+                    </Link>
+                  )}
+                  <Link href="/dashboard" className="bg-[#4648d4] text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-lg shadow-[#4648d4]/20 hover:shadow-xl hover:-translate-y-0.5 active:scale-95 transition-all">
+                    {t('lp_nav_account')}
+                  </Link>
+                </>
               ) : (
                 <>
                   <Link href="/auth/login" className="text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-[#4648d4] dark:hover:text-[#4648d4] transition-colors px-3 py-2">
@@ -233,13 +240,24 @@ export default function Navbar() {
 
             <div className="pt-2">
               {user ? (
-                <Link 
-                  onClick={() => setMobileMenuOpen(false)}
-                  href="/dashboard" 
-                  className="block text-center w-full bg-[#4648d4] text-white py-3 rounded-xl text-xs font-bold shadow-lg"
-                >
-                  {t('lp_nav_account')}
-                </Link>
+                <div className="space-y-2">
+                  <Link 
+                    onClick={() => setMobileMenuOpen(false)}
+                    href="/dashboard" 
+                    className="block text-center w-full bg-[#4648d4] text-white py-3 rounded-xl text-xs font-bold shadow-lg"
+                  >
+                    {t('lp_nav_account')}
+                  </Link>
+                  {user.role === 'ADMIN' && (
+                    <Link 
+                      onClick={() => setMobileMenuOpen(false)}
+                      href="/admin" 
+                      className="block text-center w-full border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 py-2.5 rounded-xl text-xs font-bold"
+                    >
+                      Yönetim Paneli
+                    </Link>
+                  )}
+                </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
                   <Link 

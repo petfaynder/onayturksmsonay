@@ -12,6 +12,7 @@ export default function ForgotPasswordPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [isSent, setIsSent] = useState(false);
+  const [smtpActive, setSmtpActive] = useState(true);
   const [turnstileToken, setTurnstileToken] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -33,6 +34,7 @@ export default function ForgotPasswordPage() {
         setError(data.error || (language === 'tr' ? 'Bir hata oluştu.' : language === 'az' ? 'Bir xəta baş verdi.' : 'An error occurred.'));
         setIsLoading(false);
       } else {
+        setSmtpActive(data.smtpConfigured !== false);
         setIsSent(true);
         setIsLoading(false);
       }
@@ -115,7 +117,7 @@ export default function ForgotPasswordPage() {
               </button>
             </form>
           </>
-        ) : (
+        ) : smtpActive ? (
           <div className="flex flex-col items-center py-4 text-center">
             <div className="h-16 w-16 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-500 rounded-full flex items-center justify-center mb-6">
               <CheckCircle2 className="h-10 w-10 animate-bounce" />
@@ -125,11 +127,31 @@ export default function ForgotPasswordPage() {
             </h2>
             <p className="text-slate-500 dark:text-slate-400 text-sm font-semibold mb-8 max-w-sm">
               {language === 'tr' 
-                ? `Şifre sıfırlama talimatları ${email} adresine gönderildi. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edin.` 
+                ? `Eğer ${email} adresine kayıtlı bir hesap bulunuyorsa şifre sıfırlama bağlantısı gönderilmiştir. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edin.` 
                 : language === 'az'
                 ? `Şifrə sıfırlama təlimatları ${email} ünvanına göndərildi. Zəhmət olmasa gələnlər qutunuzu (və spam qovluğunu) yoxlayın.`
-                : `Password reset instructions have been sent to ${email}. Please check your inbox (and spam folder).`}
+                : `If an account exists for ${email}, password reset instructions have been sent. Please check your inbox (and spam folder).`}
             </p>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center py-4 text-center">
+            <div className="h-16 w-16 bg-amber-50 dark:bg-amber-950/20 text-amber-500 rounded-full flex items-center justify-center mb-6">
+              <KeyRound className="h-9 w-9" />
+            </div>
+            <h2 className="text-2xl font-black text-slate-800 dark:text-white display-font mb-3">
+              {language === 'tr' ? 'Destek Üzerinden Sıfırlama' : 'Manual Password Reset'}
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 text-sm font-semibold mb-6 max-w-sm">
+              {language === 'tr'
+                ? 'Otomatik e-posta servisi şu anda bakımda olduğundan şifre sıfırlama talebinizi İletişim sayfamızdan iletebilirsiniz; ekibimiz anında yardımcı olacaktır.'
+                : 'Automated email reset is currently under maintenance. Please contact our support team to reset your password.'}
+            </p>
+            <Link
+              href="/iletisim"
+              className="px-6 py-3 bg-[#4648d4] hover:bg-[#3b3db8] text-white rounded-xl font-bold text-sm transition-all shadow-md"
+            >
+              {language === 'tr' ? 'İletişim & Destek Sayfasına Git' : 'Contact Support'}
+            </Link>
           </div>
         )}
 

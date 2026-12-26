@@ -24,8 +24,8 @@ export async function PATCH(
     const body = await req.json();
     const { status } = body;
 
-    if (!status) {
-      return NextResponse.json({ error: 'Status is required' }, { status: 400 });
+    if (!status || !['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'].includes(status)) {
+      return NextResponse.json({ error: 'Geçersiz bilet durumu' }, { status: 400 });
     }
 
     const ticket = await prisma.ticket.update({

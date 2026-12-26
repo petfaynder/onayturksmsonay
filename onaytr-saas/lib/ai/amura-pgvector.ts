@@ -50,8 +50,13 @@ const globalForPg = globalThis as unknown as {
 };
 
 export function getPgVectorConnectionUrl(): string | null {
-  const url = (process.env.PGVECTOR_DATABASE_URL || "").trim();
-  return url.length > 10 ? url : null;
+  const explicit = (process.env.PGVECTOR_DATABASE_URL || "").trim();
+  if (explicit.length > 10) return explicit;
+  const primary = (process.env.DATABASE_URL || "").trim();
+  if (primary.startsWith("postgres://") || primary.startsWith("postgresql://")) {
+    return primary;
+  }
+  return null;
 }
 
 export function getPgPool(): Pool | null {

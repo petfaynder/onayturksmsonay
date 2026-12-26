@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { auth } from '@/auth';
-import { getSystemSetting } from '@/lib/settings';
+import { createDepositPaymentIntent } from '@/lib/payment-service';
+import { getSiteBaseUrl } from '@/lib/seo-utils';
 
 export async function POST(req: Request) {
   try {
@@ -10,51 +11,52 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const dbUser = await prisma.user.findUnique({
-      where: { email: session.user.email }
+    const body = await req.json();
+    const { amount, couponCode } = body;
+
+    const prepared = await createDepositPaymentIntent({
+      userEmail: session.user.email,
+      rawAmount: amount,
+      couponCode,
+      provider: 'OXAPAY',
     });
 
-    if (!dbUser) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    if (!prepared.ok) {
+      return NextResponse.json({ error: prepared.error }, { status: prepared.status });
     }
 
-    const body = await req.json();
-    const { amount } = body;
-
-    // Get dynamic minimum deposit limit
-    const minDepositSetting = await getSystemSetting('MIN_DEPOSIT_LIMIT', '10');
-    const minDeposit = parseFloat(minDepositSetting) || 10;
-
-    if (!amount || amount < minDeposit) {
-      return NextResponse.json({ error: `Minimum yükleme tutarı ${minDeposit} TL.` }, { status: 400 });
+    if (prepared.instantCompleted) {
+      return NextResponse.json({
+        instantCompleted: true,
+        newBalance: prepared.newBalance,
+        creditedAmount: prepared.intent.creditAmount,
+      });
     }
 
-    // Fetch Oxapay Settings
     const settings = await prisma.systemSetting.findUnique({
       where: { key: 'OXAPAY_MERCHANT_KEY' }
     });
 
-    if (!settings || !settings.value) {
-      return NextResponse.json({ error: 'Oxapay ayarları yapılandırılmamış.' }, { status: 500 });
+    const merchantKey = settings?.value?.trim() || '';
+    if (!merchantKey) {
+      return NextResponse.json({ error: 'Oxapay kripto ödeme yöntemi şu anda aktif değil.' }, { status: 503 });
     }
 
-    const merchantKey = settings.value;
-
-    // Generate Order ID (full user UUID to avoid prefix collisions)
-    const orderId = `OXA_${Date.now()}_${dbUser.id}`;
+    const siteBase = (await getSiteBaseUrl()).replace(/\/$/, '');
+    const orderId = prepared.intent.merchantOrderId;
 
     const payload = {
       merchant: merchantKey,
-      amount: amount,
-      currency: "TRY",
-      lifeTime: 30, // 30 minutes
-      feePaidByPayer: 1, // User pays the network fee
+      amount: prepared.intent.payableAmount,
+      currency: 'TRY',
+      lifeTime: 30,
+      feePaidByPayer: 1,
       underPaidCover: 2.5,
-      callbackUrl: `${process.env.NEXTAUTH_URL}/api/payment/oxapay/callback`,
-      returnUrl: `${process.env.NEXTAUTH_URL}/balance?status=success`,
-      description: "OnayTR Bakiye Yükleme",
-      orderId: orderId,
-      email: dbUser.email
+      callbackUrl: `${siteBase}/api/payment/oxapay/callback`,
+      returnUrl: `${siteBase}/balance?status=success`,
+      description: 'OnayTR Bakiye Yükleme',
+      orderId,
+      email: prepared.user.email
     };
 
     const response = await fetch('https://api.oxapay.com/merchants/request', {
@@ -67,13 +69,12 @@ export async function POST(req: Request) {
 
     const result = await response.json();
 
-    if (result.result === 100) {
-      return NextResponse.json({ payLink: result.payLink });
+    if (result.result === 100 && result.payLink) {
+      return NextResponse.json({ payLink: result.payLink, merchantOrderId: orderId });
     } else {
       console.error('Oxapay Error:', result.message);
-      return NextResponse.json({ error: `Oxapay Hatası: ${result.message}` }, { status: 500 });
+      return NextResponse.json({ error: `Oxapay Hatası: ${result.message}` }, { status: 502 });
     }
-
   } catch (error: any) {
     console.error('Oxapay Initiation Error:', error);
     return NextResponse.json({ error: 'Ödeme başlatılamadı.' }, { status: 500 });

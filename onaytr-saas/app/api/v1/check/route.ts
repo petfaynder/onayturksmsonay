@@ -33,10 +33,11 @@ export async function GET(req: Request) {
 
     // 2. Call internal check API on trusted loopback
     const internalBase = `http://127.0.0.1:${process.env.PORT || "3000"}`;
+    const internalSecret = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "";
 
     const internalRes = await fetch(`${internalBase}/api/orders/check?orderId=${encodeURIComponent(orderId)}`, {
       headers: {
-        'x-internal-key': process.env.NEXTAUTH_SECRET || ''
+        'x-internal-key': internalSecret
       },
       cache: "no-store"
     });

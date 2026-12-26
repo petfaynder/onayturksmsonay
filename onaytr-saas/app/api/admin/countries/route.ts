@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { auth } from '@/auth';
+import { ECCEngine } from '@/lib/ecc';
 
 export async function PATCH(req: Request) {
   try {
@@ -44,6 +45,7 @@ export async function PATCH(req: Request) {
       });
     }
     
+    ECCEngine.invalidateAllPricingCaches();
     return NextResponse.json({ success: true });
   } catch (e: any) {
     return NextResponse.json({ error: 'Failed', details: e.message }, { status: 500 });

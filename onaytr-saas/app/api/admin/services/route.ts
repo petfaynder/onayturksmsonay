@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { auth } from '@/auth';
+import { ECCEngine } from '@/lib/ecc';
 import { buildServiceSeoSlug, formatServiceDisplayName, getBrandName, invalidateServerCache, slugifyTr } from '@/lib/seo-utils';
 import { extractJsonFromAiText, runAmuraAI } from '@/lib/ai/amura-ai-engine';
 import { submitUrlsToIndexNow } from '@/lib/indexnow';
@@ -149,6 +150,7 @@ JSON: {"metaTitle":"...","metaDescription":"...","seoDescription":"<h2>...</h2><
       }
     }
 
+    ECCEngine.invalidateAllPricingCaches();
     return NextResponse.json({ success: true });
   } catch (e: any) {
     return NextResponse.json({ error: 'Failed', details: e.message }, { status: 500 });

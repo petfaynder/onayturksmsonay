@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { LifeBuoy, Send, Loader2, Clock, CheckCircle2, MessageSquare, AlertCircle, User, ShieldAlert, Check } from 'lucide-react';
+import { LifeBuoy, Send, Loader2, MessageSquare, Check, RotateCcw, Mail, Archive, Trash2, Eye } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function AdminTicketsPage() {
@@ -10,8 +10,11 @@ export default function AdminTicketsPage() {
   const { data: session, status } = useSession();
   const dbUser = session?.user as any;
 
+  const [activeTab, setActiveTab] = useState<'tickets' | 'contact'>('tickets');
   const [tickets, setTickets] = useState<any[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<any | null>(null);
+  const [contactMessages, setContactMessages] = useState<any[]>([]);
+  const [selectedContact, setSelectedContact] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
 
@@ -27,7 +30,12 @@ export default function AdminTicketsPage() {
       if (dbUser.role !== 'ADMIN') {
         router.push('/');
       } else {
-        fetchTickets();
+        const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+        const deepTicketId = params?.get('id') || undefined;
+        const tabParam = params?.get('tab');
+        if (tabParam === 'contact') setActiveTab('contact');
+        fetchTickets(deepTicketId);
+        fetchContactMessages();
       }
     }
   }, [status]);
@@ -37,12 +45,13 @@ export default function AdminTicketsPage() {
       const res = await fetch('/api/admin/tickets');
       if (res.ok) {
         const data = await res.json();
-        setTickets(data.tickets || []);
+        const list = data.tickets || [];
+        setTickets(list);
         
-        // Keep selected ticket updated
-        if (selectedTicket || selectId) {
-          const idToFind = selectId || selectedTicket.id;
-          const updated = data.tickets.find((t: any) => t.id === idToFind);
+        // Keep selected ticket updated or deep-link select
+        if (selectId || selectedTicket) {
+          const idToFind = selectId || selectedTicket?.id;
+          const updated = list.find((t: any) => t.id === idToFind);
           if (updated) setSelectedTicket(updated);
         }
       }
@@ -50,6 +59,51 @@ export default function AdminTicketsPage() {
       console.error(e);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const fetchContactMessages = async () => {
+    try {
+      const res = await fetch('/api/admin/contact');
+      if (res.ok) {
+        const data = await res.json();
+        const list = data.messages || [];
+        setContactMessages(list);
+        if (selectedContact) {
+          const updated = list.find((m: any) => m.id === selectedContact.id);
+          setSelectedContact(updated || null);
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleUpdateContactStatus = async (id: string, nextStatus: 'READ' | 'ARCHIVED' | 'UNREAD') => {
+    try {
+      const res = await fetch('/api/admin/contact', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: nextStatus }),
+      });
+      if (res.ok) {
+        await fetchContactMessages();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleDeleteContact = async (id: string) => {
+    if (!confirm('Bu iletişim mesajını kalıcı olarak silmek istediğinize emin misiniz?')) return;
+    try {
+      const res = await fetch(`/api/admin/contact?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (res.ok) {
+        if (selectedContact?.id === id) setSelectedContact(null);
+        await fetchContactMessages();
+      }
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -127,13 +181,161 @@ export default function AdminTicketsPage() {
     return t.status === statusFilter;
   });
 
+  const unreadContactsCount = contactMessages.filter((m) => m.status === 'UNREAD').length;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-black text-slate-800 display-font">Destek Talepleri Yönetimi</h1>
-        <p className="text-slate-500 mt-1">Kullanıcılardan gelen destek taleplerini yanıtlayın ve bilet durumlarını yönetin.</p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-black text-slate-800 dark:text-white display-font">Destek & İletişim Yönetimi</h1>
+          <p className="text-slate-500 dark:text-[#8B949E] mt-1">Kullanıcı destek biletlerini ve genel iletişim formu mesajlarını yönetin.</p>
+        </div>
+
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#161B22] border border-slate-200 dark:border-[#30363D] shadow-xs">
+          <button
+            type="button"
+            onClick={() => setActiveTab('tickets')}
+            className={`px-4 py-2 rounded-lg text-xs font-black flex items-center gap-2 transition-all cursor-pointer ${
+              activeTab === 'tickets'
+                ? 'bg-teal-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-[#8B949E] hover:bg-slate-50 dark:hover:bg-[#21262D]'
+            }`}
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            <span>Destek Biletleri ({tickets.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('contact')}
+            className={`px-4 py-2 rounded-lg text-xs font-black flex items-center gap-2 transition-all cursor-pointer ${
+              activeTab === 'contact'
+                ? 'bg-teal-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-[#8B949E] hover:bg-slate-50 dark:hover:bg-[#21262D]'
+            }`}
+          >
+            <Mail className="h-3.5 w-3.5" />
+            <span>İletişim Mesajları ({contactMessages.length})</span>
+            {unreadContactsCount > 0 && (
+              <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-black">
+                {unreadContactsCount}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
 
+      {activeTab === 'contact' ? (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-h-[540px] lg:h-[620px]">
+          <div className="glass-panel p-5 border border-white/60 dark:border-[#30363D] dark:bg-[#161B22]/90 flex flex-col h-full lg:col-span-1">
+            <h2 className="text-lg font-black text-slate-800 dark:text-white display-font mb-4 flex items-center gap-2">
+              <span className="bg-teal-100 text-teal-600 p-1.5 rounded-lg"><Mail className="h-4 w-4" /></span>
+              Gelen Kutusu ({contactMessages.length})
+            </h2>
+            <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+              {contactMessages.length === 0 ? (
+                <div className="text-center py-12 text-slate-400 text-sm font-bold">
+                  Henüz iletişim formundan gönderilmiş mesaj yok.
+                </div>
+              ) : (
+                contactMessages.map((m) => {
+                  const isSelected = selectedContact?.id === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedContact(m);
+                        if (m.status === 'UNREAD') {
+                          handleUpdateContactStatus(m.id, 'READ');
+                        }
+                      }}
+                      className={`w-full p-4 rounded-2xl border transition-all text-left cursor-pointer ${
+                        isSelected
+                          ? 'bg-gradient-to-r from-teal-500 to-teal-600 text-white border-teal-400 shadow-md'
+                          : 'bg-white/80 dark:bg-[#21262D] border-slate-200/70 dark:border-[#30363D] hover:border-teal-200 text-slate-700 dark:text-[#E6EDF3]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="font-black text-sm truncate">{m.name}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                          m.status === 'UNREAD'
+                            ? 'bg-rose-500 text-white'
+                            : m.status === 'ARCHIVED'
+                            ? 'bg-slate-200 text-slate-600'
+                            : 'bg-emerald-100 text-emerald-700'
+                        }`}>
+                          {m.status === 'UNREAD' ? 'Yeni' : m.status === 'ARCHIVED' ? 'Arşiv' : 'Okundu'}
+                        </span>
+                      </div>
+                      <div className={`text-xs font-semibold truncate ${isSelected ? 'text-teal-100' : 'text-slate-500 dark:text-[#8B949E]'}`}>
+                        {m.email}
+                      </div>
+                      <div className={`text-xs font-bold mt-1 truncate ${isSelected ? 'text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                        {m.subject || 'Konusuz Mesaj'}
+                      </div>
+                      <span className={`text-[10px] font-bold block mt-1.5 ${isSelected ? 'text-teal-100/80' : 'text-slate-400'}`}>
+                        {new Date(m.createdAt).toLocaleString('tr-TR')}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+
+          <div className="glass-panel p-6 border border-white/60 dark:border-[#30363D] dark:bg-[#161B22]/90 flex flex-col h-full lg:col-span-2">
+            {selectedContact ? (
+              <div className="flex flex-col h-full text-left">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-[#30363D] pb-4 mb-4">
+                  <div>
+                    <span className="text-[11px] font-black uppercase text-teal-600 block">
+                      {selectedContact.name} &lt;{selectedContact.email}&gt;
+                    </span>
+                    <h2 className="text-xl font-black text-slate-800 dark:text-white mt-0.5">
+                      {selectedContact.subject || 'İletişim Mesajı'}
+                    </h2>
+                    <span className="text-xs text-slate-400 font-medium">
+                      {new Date(selectedContact.createdAt).toLocaleString('tr-TR')}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={`mailto:${selectedContact.email}?subject=${encodeURIComponent(`Re: ${selectedContact.subject || 'OnayTR İletişim'}`)}`}
+                      className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5"
+                    >
+                      <Mail className="h-3.5 w-3.5" /> E-posta Yanıtla
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateContactStatus(selectedContact.id, selectedContact.status === 'ARCHIVED' ? 'READ' : 'ARCHIVED')}
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#21262D] hover:bg-slate-200 text-slate-700 dark:text-[#E6EDF3] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {selectedContact.status === 'ARCHIVED' ? <Eye className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
+                      {selectedContact.status === 'ARCHIVED' ? 'Arşivden Çıkar' : 'Arşivle'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteContact(selectedContact.id)}
+                      className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Sil
+                    </button>
+                  </div>
+                </div>
+                <div className="flex-1 overflow-y-auto bg-slate-50/80 dark:bg-[#0D1117] border border-slate-100 dark:border-[#30363D] rounded-2xl p-5 text-sm text-slate-700 dark:text-[#E6EDF3] whitespace-pre-wrap leading-relaxed font-medium">
+                  {selectedContact.message}
+                </div>
+              </div>
+            ) : (
+              <div className="flex-1 flex flex-col items-center justify-center text-center text-slate-400 p-4 gap-2">
+                <Mail className="h-12 w-12 text-slate-300" />
+                <span className="font-bold text-sm">Okumak istediğiniz iletişim mesajını soldaki listeden seçin.</span>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
       {/* Filter Options */}
       <div className="flex flex-wrap gap-2">
         {['ALL', 'OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'].map((filter) => (
@@ -216,19 +418,31 @@ export default function AdminTicketsPage() {
               </div>
 
               {/* Quick Actions */}
-              <div className="flex items-center gap-2 mb-4 p-2 bg-slate-50 border border-slate-100 rounded-xl shrink-0">
+              <div className="flex flex-wrap items-center gap-2 mb-4 p-2 bg-slate-50 border border-slate-100 rounded-xl shrink-0">
                  <span className="text-xs font-bold text-slate-500 ml-2">Durum Değiştir:</span>
+                 {selectedTicket.status !== 'OPEN' && (
+                   <button 
+                     type="button"
+                     onClick={() => handleUpdateStatus('OPEN')}
+                     disabled={isUpdatingStatus}
+                     className="px-3 py-1 bg-sky-100 hover:bg-sky-200 text-sky-700 text-xs font-bold rounded-lg border border-sky-200 flex items-center gap-1 transition-all cursor-pointer"
+                   >
+                     <RotateCcw className="h-3.5 w-3.5" /> Yeniden Aç
+                   </button>
+                 )}
                  <button 
+                   type="button"
                    onClick={() => handleUpdateStatus('RESOLVED')}
                    disabled={isUpdatingStatus}
-                   className="px-3 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 text-xs font-bold rounded-lg border border-emerald-200 flex items-center gap-1 transition-all"
+                   className="px-3 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 text-xs font-bold rounded-lg border border-emerald-200 flex items-center gap-1 transition-all cursor-pointer"
                  >
                    <Check className="h-3.5 w-3.5" /> Çözüldü Yap
                  </button>
                  <button 
+                   type="button"
                    onClick={() => handleUpdateStatus('CLOSED')}
                    disabled={isUpdatingStatus}
-                   className="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 transition-all"
+                   className="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 transition-all cursor-pointer"
                  >
                    Kapandı Yap
                  </button>
@@ -315,6 +529,8 @@ export default function AdminTicketsPage() {
 
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

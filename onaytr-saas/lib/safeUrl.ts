@@ -6,18 +6,34 @@ const BLOCKED_HOSTNAMES = new Set([
   "127.0.0.1",
   "0.0.0.0",
   "::1",
+  "169.58.50.200",
   "metadata.google.internal",
   "botas-litellm",
   "litellm",
   "botas-postgres-pgvector",
   "postgres-pgvector",
+  "onayturk-pg",
   "botas-redis",
   "botas-searxng",
 ]);
 
+function getSelfHostnames(): Set<string> {
+  const set = new Set<string>();
+  for (const raw of [process.env.NEXTAUTH_URL, process.env.NEXT_PUBLIC_SITE_URL]) {
+    if (!raw) continue;
+    try {
+      set.add(new URL(raw).hostname.toLowerCase());
+    } catch {
+      // ignore invalid env URL
+    }
+  }
+  return set;
+}
+
 export function isPrivateOrReservedIp(ip: string): boolean {
   if (!ip) return true;
   const clean = ip.replace(/^::ffff:/i, "");
+  if (clean === "169.58.50.200") return true;
   if (net.isIPv4(clean)) {
     const parts = clean.split(".").map(Number);
     const [a, b] = parts;
@@ -48,14 +64,18 @@ export async function validateSafeExternalWebhookUrl(rawUrl: string): Promise<{ 
       return { ok: false, error: "Webhook URL yalnızca http:// veya https:// protokolü kullanabilir." };
     }
     const hostname = parsed.hostname.toLowerCase();
+    const selfHosts = getSelfHostnames();
     if (
       BLOCKED_HOSTNAMES.has(hostname) ||
+      selfHosts.has(hostname) ||
       hostname.endsWith(".local") ||
       hostname.endsWith(".internal") ||
+      hostname.endsWith(".sslip.io") ||
       hostname.includes("onaytrk") ||
+      hostname.includes("onayturk-pg") ||
       hostname.includes("dokploy")
     ) {
-      return { ok: false, error: "İç ağ veya yerel sunucu adresleri webhook olarak kullanılamaz." };
+      return { ok: false, error: "İç ağ veya sunucu adresleri webhook olarak kullanılamaz." };
     }
     if (net.isIP(hostname)) {
       if (isPrivateOrReservedIp(hostname)) {

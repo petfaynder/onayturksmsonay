@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import crypto from 'crypto';
+import { completePaymentIntent } from '@/lib/payment-service';
 
 export async function POST(req: Request) {
   try {
@@ -11,75 +12,56 @@ export async function POST(req: Request) {
       return new NextResponse('Missing HMAC', { status: 400 });
     }
 
-    // Fetch Oxapay Settings
     const settings = await prisma.systemSetting.findUnique({
       where: { key: 'OXAPAY_MERCHANT_KEY' }
     });
 
-    if (!settings || !settings.value) {
+    const merchantKey = settings?.value?.trim() || '';
+    if (!merchantKey) {
       return new NextResponse('Oxapay not configured', { status: 500 });
     }
 
-    const merchantKey = settings.value;
-
-    // Verify HMAC
     const expectedHmac = crypto.createHmac('sha512', merchantKey).update(rawBody).digest('hex');
+    const receivedBuf = Buffer.from(hmacHeader.toLowerCase());
+    const expectedBuf = Buffer.from(expectedHmac.toLowerCase());
 
-    if (hmacHeader !== expectedHmac) {
+    if (receivedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(receivedBuf, expectedBuf)) {
       console.error('Oxapay Webhook Hash Mismatch');
       return new NextResponse('Invalid HMAC', { status: 400 });
     }
 
     const data = JSON.parse(rawBody);
+    const { status, orderId, amount: invoiceAmountTry, currency, payCurrency } = data;
 
-    // Oxapay IPN Data
-    const { status, orderId, payAmount, type } = data;
-    // status can be 'Paid', 'Expired', 'Waiting', etc.
+    if (!orderId || typeof orderId !== 'string') {
+      return new NextResponse('Missing orderId', { status: 400 });
+    }
 
     if (status === 'Paid') {
-      // Find user id from orderId (OXA_TIMESTAMP_USERID)
-      const parts = orderId.split('_');
-      if (parts.length >= 3) {
-        const userIdPart = parts.slice(2).join('_');
-        const user = userIdPart.length > 12
-          ? await prisma.user.findUnique({ where: { id: userIdPart } })
-          : (await prisma.user.findMany({ where: { id: { startsWith: userIdPart } }, take: 1 }))[0];
-
-        if (user) {
-          const existingTx = await prisma.transaction.findFirst({
-            where: { referenceId: orderId, type: 'DEPOSIT' }
-          });
-
-          if (!existingTx) {
-            // Note: payAmount in Oxapay might be in the target currency (e.g., USDT) or base currency (TRY). 
-            // In our request, we asked for currency: "TRY". So payAmount should be TRY.
-            const amount = parseFloat(payAmount);
-            
-            if (amount > 0) {
-              await prisma.$transaction([
-                prisma.user.update({
-                  where: { id: user.id },
-                  data: { balance: { increment: amount } }
-                }),
-                prisma.transaction.create({
-                  data: {
-                    userId: user.id,
-                    amount: amount,
-                    type: 'DEPOSIT',
-                    description: `Kripto Bakiye Yükleme (${type || 'Oxapay'})`,
-                    referenceId: orderId
-                  }
-                })
-              ]);
-              console.log(`Oxapay Deposit Success: +${amount} TL for User: ${user.email}`);
-            }
-          }
-        }
+      if (currency && String(currency).toUpperCase() !== 'TRY') {
+        console.error(`[Oxapay] Unexpected invoice currency: ${currency}`);
+        return new NextResponse('Currency mismatch', { status: 400 });
       }
+      // SECURITY: Always validate data.amount (fiat TRY invoice value), NEVER data.payAmount (crypto units like SHIB/USDT/TRX)
+      const verifiedInvoiceTry = parseFloat(String(invoiceAmountTry));
+      const settled = await completePaymentIntent({
+        merchantOrderId: orderId,
+        verifiedPaidAmountTry: verifiedInvoiceTry,
+        providerLabel: `Kripto (${payCurrency || 'Oxapay'})`,
+        allowUnderpaidPercent: 2.5,
+      });
+
+      if (!settled.ok) {
+        return new NextResponse(settled.error || 'Settlement failed', { status: 400 });
+      }
+    } else if (status === 'Expired' || status === 'Failed') {
+      await prisma.paymentIntent.updateMany({
+        where: { merchantOrderId: orderId, status: 'PENDING' },
+        data: { status: 'FAILED' },
+      });
     }
 
     return NextResponse.json({ message: 'OK' });
-
   } catch (error: any) {
     console.error('Oxapay Webhook Error:', error);
     return new NextResponse('Internal Error', { status: 500 });

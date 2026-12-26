@@ -32,8 +32,9 @@ export async function POST(req: Request) {
     }
 
     // 1. Fetch User from session (don't trust body userId)
-    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+    const user = await prisma.user.findUnique({ where: { email: session.user.email.trim().toLowerCase() } });
     if (!user) return NextResponse.json({ error: 'Kullanıcı bulunamadı' }, { status: 404 });
+    if (user.isBanned) return NextResponse.json({ error: 'Hesabınız askıya alınmıştır.' }, { status: 403 });
 
     // 2. Fetch HeroSMS Provider
     const provider = await prisma.apiProvider.findFirst({
@@ -87,29 +88,43 @@ export async function POST(req: Request) {
     const costPriceTry = Number((totalCostUsd * rate).toFixed(4));
     const sellPriceTry = Number(ECCEngine.calculateFinalPrice(costPriceTry, baseMargin, userTierDiscount).toFixed(2));
 
-    // 5. Balance Check
+    // 5. Balance Check + Atomic Conditional Deduction
     if (user.balance < sellPriceTry) {
       return NextResponse.json({
         error: `Yetersiz bakiye. Gereken: ₺${sellPriceTry.toFixed(2)}, Mevcut: ₺${user.balance.toFixed(2)}`
       }, { status: 400 });
     }
 
-    // 6. DB Transaction: Deduct Balance
-    await prisma.$transaction(async (tx) => {
-      await tx.user.update({
-        where: { id: user.id },
-        data: { balance: { decrement: sellPriceTry } }
-      });
-
-      await tx.transaction.create({
-        data: {
-          userId: user.id,
-          amount: -sellPriceTry,
-          type: TransactionType.PURCHASE,
-          description: `Kiralık Numara: ${product.toUpperCase()} (${country}) - ${hours}s`
+    let freshBalanceAfterRent = Number((user.balance - sellPriceTry).toFixed(2));
+    try {
+      freshBalanceAfterRent = await prisma.$transaction(async (tx) => {
+        const deducted = await tx.user.updateMany({
+          where: { id: user.id, isBanned: false, balance: { gte: sellPriceTry } },
+          data: { balance: { decrement: sellPriceTry } }
+        });
+        if (deducted.count === 0) {
+          throw new Error('INSUFFICIENT_BALANCE');
         }
+        const freshUser = await tx.user.findUniqueOrThrow({
+          where: { id: user.id },
+          select: { balance: true }
+        });
+        await tx.transaction.create({
+          data: {
+            userId: user.id,
+            amount: -sellPriceTry,
+            type: TransactionType.PURCHASE,
+            description: `Kiralık Numara: ${product.toUpperCase()} (${country}) - ${hours}s`
+          }
+        });
+        return Number(freshUser.balance.toFixed(2));
       });
-    });
+    } catch (deductErr: any) {
+      if (deductErr?.message === 'INSUFFICIENT_BALANCE') {
+        return NextResponse.json({ error: 'Yetersiz bakiye.' }, { status: 400 });
+      }
+      throw deductErr;
+    }
 
     // 7. Call HeroSMS to Rent Number (Use correct mapped country ID and service code)
     let rentResponse: { id: string; phone: string };
@@ -166,6 +181,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       order,
+      newBalance: freshBalanceAfterRent,
       expiresAt: expiresAt.toISOString(),
       phone: rentResponse.phone,
       hours: Number(hours)

@@ -54,6 +54,7 @@ const RATE_LIMIT_RULES: [string, number, number][] = [
   ['/api/auth/csrf', 120, 60_000],             // 120 per minute
   ['/api/auth/register', 5, 60_000],           // 5 per minute
   ['/api/auth/forgot-password', 5, 60_000],    // 5 per minute
+  ['/api/auth/reset-password', 5, 60_000],     // 5 per minute
   ['/api/auth/', 20, 60_000],                  // 20 per minute (login callbacks etc.)
 
   // Purchase endpoints — moderate limits
@@ -147,6 +148,15 @@ export function middleware(request: NextRequest) {
     else if (probe.includes('copilot.microsoft')) aiSource = 'copilot.microsoft.com';
     if (aiSource) {
       response.cookies.set('onaytr_ai_ref', aiSource, {
+        maxAge: 30 * 86400,
+        path: '/',
+        sameSite: 'lax',
+      });
+    }
+
+    const refParam = (request.nextUrl.searchParams.get('ref') || '').trim().toUpperCase();
+    if (/^[A-Z0-9]{4,20}$/.test(refParam)) {
+      response.cookies.set('onaytr_ref', refParam, {
         maxAge: 30 * 86400,
         path: '/',
         sameSite: 'lax',

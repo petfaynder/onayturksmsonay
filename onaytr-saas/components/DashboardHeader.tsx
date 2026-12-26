@@ -20,7 +20,8 @@ import {
   Globe,
   ChevronDown,
   Check,
-  Bell
+  Bell,
+  Shield
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useTheme } from '@/components/ThemeProvider';
@@ -89,7 +90,10 @@ export default function DashboardHeader() {
       if (res.ok) {
         const data = await res.json();
         if (data.balance !== undefined) {
-          await updateSession({ balance: data.balance });
+          await updateSession({
+            balance: data.balance,
+            ...(data.tierLevel ? { tierLevel: data.tierLevel } : {}),
+          });
           showToast(t('balance_refreshed') || 'Bakiye güncellendi', 'success');
         }
       }
@@ -112,6 +116,10 @@ export default function DashboardHeader() {
 
   const getTierColor = (tier: string) => {
     switch (tier?.toUpperCase()) {
+      case 'RESELLER':
+        return 'from-indigo-500 to-purple-600 text-white shadow-[0_0_12px_rgba(99,102,241,0.3)]';
+      case 'PLATINUM':
+        return 'from-cyan-300 via-sky-200 to-indigo-300 text-slate-950 shadow-[0_0_12px_rgba(56,189,248,0.3)]';
       case 'GOLD':
         return 'from-amber-400 to-yellow-500 text-amber-950 shadow-[0_0_12px_rgba(245,158,11,0.2)]';
       case 'SILVER':
@@ -210,6 +218,17 @@ export default function DashboardHeader() {
                     <RefreshCw className="h-3.5 w-3.5 text-slate-300" />
                   </button>
                 </div>
+              )}
+
+              {/* Admin Quick Access */}
+              {user?.role === 'ADMIN' && (
+                <Link
+                  href="/admin"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black bg-amber-400/15 border border-amber-400/30 text-amber-300 hover:bg-amber-400/25 transition-all"
+                >
+                  <Shield className="h-3.5 w-3.5" />
+                  <span>Yönetim Paneli</span>
+                </Link>
               )}
 
               {/* Profile Badge / Tier */}
@@ -411,7 +430,33 @@ export default function DashboardHeader() {
           <Sparkles className="h-3.5 w-3.5 ml-0.5 mb-2 text-[#4648d4] animate-pulse" />
         </Link>
         
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          {/* Mobile Admin Shortcut */}
+          {user?.role === 'ADMIN' && (
+            <Link
+              href="/admin"
+              title="Yönetim Paneli"
+              className={`p-1.5 rounded-lg border ${
+                isDark ? 'border-amber-800/60 text-amber-400 bg-amber-950/30' : 'border-amber-200 text-amber-700 bg-amber-50'
+              }`}
+            >
+              <Shield className="h-4 w-4" />
+            </Link>
+          )}
+
+          {/* Mobile Developer API Shortcut */}
+          {user && (
+            <Link
+              href="/developer"
+              title="API & Geliştirici"
+              className={`p-1.5 rounded-lg border ${
+                isDark ? 'border-slate-800 text-slate-300 bg-slate-900/50' : 'border-slate-200 text-slate-500 bg-slate-50'
+              }`}
+            >
+              <Code className="h-4 w-4" />
+            </Link>
+          )}
+
           {/* Mobile Balance Display */}
           {user && (
             <span className={`text-xs font-black px-2.5 py-1.5 rounded-xl border ${
@@ -543,6 +588,18 @@ export default function DashboardHeader() {
               </div>
             )}
           </div>
+
+          {user && (
+            <button
+              onClick={() => signOut({ callbackUrl: '/' })}
+              title={t('nav_cikis_yap') || 'Çıkış Yap'}
+              className={`p-1.5 rounded-lg border cursor-pointer ${
+                isDark ? 'border-rose-900/50 text-rose-400 bg-rose-950/20' : 'border-rose-200 text-rose-600 bg-rose-50'
+              }`}
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </header>
 

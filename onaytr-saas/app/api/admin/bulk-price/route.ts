@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import prisma from "@/lib/db";
 import { createAuditLog } from "@/lib/audit";
 import { invalidateSettingsCache } from "@/lib/settings";
+import { ECCEngine } from "@/lib/ecc";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,7 @@ export async function POST(req: NextRequest) {
       details: `${mode}: ${numValue > 0 ? "+" : ""}${numValue}% - ${updated} servis güncellendi`,
     });
 
+    ECCEngine.invalidateAllPricingCaches();
     return NextResponse.json({ ok: true, updated });
   }
 
@@ -67,6 +69,7 @@ export async function POST(req: NextRequest) {
       update: { value: String(numValue) },
     });
     invalidateSettingsCache();
+    ECCEngine.invalidateAllPricingCaches();
 
     await createAuditLog({
       adminId: admin.id,

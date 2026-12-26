@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
       u._count.orders,
       new Date(u.createdAt).toLocaleString("tr-TR"),
     ]);
-    csvContent = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    csvContent = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`).join(",")).join("\n");
   } else if (type === "orders") {
     const orders = await prisma.order.findMany({
       orderBy: { createdAt: "desc" },
@@ -65,7 +65,7 @@ export async function GET(req: NextRequest) {
       o.costPrice.toFixed(2),
       new Date(o.createdAt).toLocaleString("tr-TR"),
     ]);
-    csvContent = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    csvContent = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`).join(",")).join("\n");
   } else if (type === "transactions") {
     const txs = await prisma.transaction.findMany({
       orderBy: { createdAt: "desc" },

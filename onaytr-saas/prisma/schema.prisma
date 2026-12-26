@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -39,6 +39,8 @@ model User {
   favorites        UserFavorite[]
   recentServices   UserRecentService[]
   authorProfile    Author?
+  paymentIntents   PaymentIntent[]
+  passwordResets   PasswordResetToken[]
 }
 
 enum UserRole {
@@ -56,6 +58,9 @@ model ReferralEarning {
   createdAt  DateTime @default(now())
 
   earner     User     @relation("EarnerUser", fields: [earnerId], references: [id])
+
+  @@index([orderId])
+  @@index([earnerId])
 }
 
 model Coupon {
@@ -81,7 +86,56 @@ model CouponUsage {
   amount    Float
   createdAt DateTime @default(now())
 
-  coupon    Coupon   @relation(fields: [couponId], references: [id])
+  coupon    Coupon   @relation(fields: [couponId], references: [id], onDelete: Cascade)
+
+  @@index([couponId, userId])
+}
+
+model PaymentIntent {
+  id              String    @id @default(uuid())
+  merchantOrderId String    @unique @db.VarChar(64)
+  userId          String
+  provider        String    @db.VarChar(24)
+  creditAmount    Float
+  payableAmount   Float
+  discountAmount  Float     @default(0.0)
+  couponId        String?
+  couponCode      String?   @db.VarChar(64)
+  status          String    @default("PENDING") @db.VarChar(24)
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique @db.VarChar(128)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String   @db.VarChar(120)
+  email     String   @db.VarChar(191)
+  message   String   @db.Text
+  status    String   @default("UNREAD") @db.VarChar(24)
+  ipAddress String?  @db.VarChar(64)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
 }
 
 model AuditLog {
@@ -123,7 +177,7 @@ model Service {
   sortOrder       Int        @default(0)
   metaTitle       String?    @db.VarChar(191)
   metaDescription String?    @db.VarChar(320)
-  seoDescription  String?    @db.LongText
+  seoDescription  String?    @db.Text
   faqJson         Json?
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
@@ -142,7 +196,7 @@ model Country {
   marginHerosms   Float?
   metaTitle       String?  @db.VarChar(191)
   metaDescription String?  @db.VarChar(320)
-  seoDescription  String?  @db.LongText
+  seoDescription  String?  @db.Text
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
@@ -182,6 +236,9 @@ model Order {
 
   user     User        @relation(fields: [userId], references: [id])
   provider ApiProvider @relation(fields: [providerId], references: [id])
+
+  @@index([userId, status])
+  @@index([status, expiresAt])
 }
 
 enum OrderStatus {
@@ -201,6 +258,9 @@ model Transaction {
   createdAt   DateTime        @default(now())
 
   user        User            @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([referenceId])
 }
 
 enum TransactionType {
@@ -343,7 +403,7 @@ model BlogPost {
   title                String         @db.VarChar(220)
   slug                 String         @unique @db.VarChar(191)
   excerpt              String         @db.Text
-  contentHtml          String         @db.LongText // [service:whatsapp] canlı servis kartı token destekli
+  contentHtml          String         @db.Text // [service:whatsapp] canlı servis kartı token destekli
   coverImageUrl        String?        @db.VarChar(500)
   coverImageAlt        String?        @db.VarChar(191)
   status               BlogPostStatus @default(DRAFT)
@@ -536,7 +596,7 @@ model SeoCollectionPage {
   metaDescription  String?  @db.VarChar(320)
   heroSubtitle     String?  @db.Text
   introHtml        String?  @db.Text
-  seoGuideHtml     String?  @db.LongText
+  seoGuideHtml     String?  @db.Text
   faqJson          Json?
   filterRulesJson  Json
   badgeText        String?  @db.VarChar(64)
@@ -617,7 +677,7 @@ model SeoPrCampaignDraft {
   anchorText            String   @db.VarChar(150)
   anchorCategory        String   @default("BRAND_URL") @db.VarChar(32)
   externalAuthorityLink String?  @db.VarChar(255)
-  contentHtml           String   @db.LongText
+  contentHtml           String   @db.Text
   estimatedCostTry      Decimal? @db.Decimal(10, 2)
   status                String   @default("READY") @db.VarChar(32)
   publishedUrl          String?  @db.VarChar(500)
@@ -653,9 +713,9 @@ model SeoCouncilSession {
   proposerModel          String   @db.VarChar(120)
   criticModel            String   @db.VarChar(120)
   judgeModel             String?  @db.VarChar(120)
-  proposerThesis         String   @db.LongText
-  criticCounter          String   @db.LongText
-  finalVerdict           String   @db.LongText
+  proposerThesis         String   @db.Text
+  criticCounter          String   @db.Text
+  finalVerdict           String   @db.Text
   strategicOverridesJson Json?
   wildcardProposalsJson  Json?
   memoryLearned          String?  @db.Text
@@ -671,7 +731,7 @@ model SeoMonthlyReport {
   endDate                 DateTime
   formatType              String    @default("CLIENT_PDF") @db.VarChar(32)
   title                   String    @db.VarChar(220)
-  executiveSummary        String    @db.LongText
+  executiveSummary        String    @db.Text
   metricsJson             Json
   sectionsJson            Json
   supplyOpportunitiesJson Json?

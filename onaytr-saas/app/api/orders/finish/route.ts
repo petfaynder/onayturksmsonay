@@ -28,8 +28,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
-    // Security check: Only the owner or an admin can finish the order
-    if (order.user.email !== session.user.email) {
+    if (order.user.email.toLowerCase() !== session.user.email.trim().toLowerCase()) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -37,7 +36,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Order is not in pending state' }, { status: 400 });
     }
 
-    // Call provider to finish activation
+    // Atomically claim PENDING -> COMPLETED so concurrent finish requests never double-count spend/referral
+    const claimed = await prisma.order.updateMany({
+      where: { id: orderId, status: OrderStatus.PENDING },
+      data: { status: OrderStatus.COMPLETED }
+    });
+
+    if (claimed.count === 0) {
+      return NextResponse.json({ error: 'Order already processed' }, { status: 409 });
+    }
+
     try {
       if (order.provider.name === 'herosms') {
         const heroSms = new HeroSmsProvider(order.provider.apiKey);
@@ -47,25 +55,18 @@ export async function POST(req: Request) {
         await fiveSim.finishOrder(order.providerOrderId);
       }
     } catch (e: any) {
-      console.error("Provider finish activation failed:", e.message);
-      // We still proceed to update our local DB since the client finished it
+      console.error('Provider finish activation failed:', e.message);
     }
 
-    const updatedOrder = await prisma.order.update({
-      where: { id: orderId },
-      data: { status: OrderStatus.COMPLETED }
-    });
-
-    // Update monthly spend and tier Level
     await updateUserTierAndSpend(order.userId, order.sellPrice);
 
-    // Process referral commission
     try {
       await processReferralCommission(order.userId, order.id, order.sellPrice);
     } catch (refErr) {
-      console.error("Referral commission error in finish order:", refErr);
+      console.error('Referral commission error in finish order:', refErr);
     }
 
+    const updatedOrder = await prisma.order.findUnique({ where: { id: orderId } });
     return NextResponse.json({ success: true, order: updatedOrder });
   } catch (error: any) {
     console.error('Finish Order API Error:', error);

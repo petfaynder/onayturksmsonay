@@ -2,6 +2,7 @@ import prisma from '@/lib/db';
 import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { Search, History, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
+import AdminOrderRefundButton from '@/components/AdminOrderRefundButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,9 +32,9 @@ export default async function AdminOrdersPage({
   const whereClause: any = {};
   if (search) {
     whereClause.OR = [
-      { phoneNumber: { contains: search } },
-      { user: { email: { contains: search } } },
-      { id: { contains: search } }
+      { phoneNumber: { contains: search, mode: 'insensitive' } },
+      { user: { email: { contains: search, mode: 'insensitive' } } },
+      { id: { contains: search, mode: 'insensitive' } }
     ];
   }
   if (statusFilter) {
@@ -80,6 +81,7 @@ export default async function AdminOrdersPage({
             <option value="PENDING">Bekleyen (PENDING)</option>
             <option value="COMPLETED">Tamamlanan (COMPLETED)</option>
             <option value="CANCELLED">İptal Edilen (CANCELLED)</option>
+            <option value="REFUNDED">İade Edilen (REFUNDED)</option>
           </select>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -133,6 +135,7 @@ export default async function AdminOrdersPage({
                 <th className="p-4">Kâr</th>
                 <th className="p-4">Durum</th>
                 <th className="p-4">Tarih</th>
+                <th className="p-4 text-right">İşlem</th>
               </tr>
             </thead>
             <tbody>
@@ -162,7 +165,7 @@ export default async function AdminOrdersPage({
                       <div className="text-xs text-slate-500 uppercase">{order.countryCode}</div>
                     </td>
                     <td className="p-4 font-mono font-bold text-slate-700">
-                      +{order.phoneNumber}
+                      {order.phoneNumber.startsWith('+') ? order.phoneNumber : `+${order.phoneNumber}`}
                       {order.smsCode && (
                         parsedSms ? (
                           <div className="text-[10px] space-y-1 mt-1.5 font-sans">
@@ -203,15 +206,24 @@ export default async function AdminOrdersPage({
                     <td className="p-4 text-xs text-slate-500 font-medium">
                       {new Date(order.createdAt).toLocaleString('tr-TR')}
                     </td>
+                    <td className="p-4 text-right">
+                      <AdminOrderRefundButton
+                        orderId={order.id}
+                        sellPrice={order.sellPrice}
+                        status={order.status}
+                      />
+                    </td>
                   </tr>
                 );
               })}
               
               {orders.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-slate-500 font-bold flex flex-col items-center justify-center gap-2">
-                    <AlertCircle className="h-8 w-8 text-slate-300" />
-                    Sipariş bulunamadı.
+                  <td colSpan={8} className="p-8 text-center text-slate-500 font-bold">
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <AlertCircle className="h-8 w-8 text-slate-300" />
+                      Sipariş bulunamadı.
+                    </div>
                   </td>
                 </tr>
               )}

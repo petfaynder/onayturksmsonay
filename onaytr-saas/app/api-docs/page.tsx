@@ -6,6 +6,57 @@ import { Terminal, Key, Shield, Code, ChevronRight, Copy, Check } from 'lucide-r
 
 const API_ENDPOINTS = [
   {
+    method: "GET",
+    path: "/api/v1/balance",
+    descTr: "Hesap bakiyenizi ve kademe (tier) bilginizi sorgular.",
+    descEn: "Fetch your current account balance and tier level.",
+    descAz: "Hesab balansınızı və dərəcə (tier) məlumatınızı sorğulayır.",
+    params: [],
+    response: `{
+  "success": true,
+  "email": "dev@onaytr.com",
+  "balance": 245.50,
+  "tierLevel": "GOLD"
+}`
+  },
+  {
+    method: "GET",
+    path: "/api/v1/services",
+    descTr: "Sistemde aktif olan tüm uygulama/servis kodlarını listeler.",
+    descEn: "List all active application/service codes in the system.",
+    descAz: "Sistemdə aktiv olan bütün tətbiq/xidmət kodlarını siyahılayır.",
+    params: [],
+    response: `{
+  "success": true,
+  "services": [
+    { "code": "whatsapp", "name": "WhatsApp", "logoUrl": null },
+    { "code": "telegram", "name": "Telegram", "logoUrl": null }
+  ]
+}`
+  },
+  {
+    method: "GET",
+    path: "/api/v1/pricing",
+    descTr: "Güncel fiyat ve canlı stok tablosunu çeker.",
+    descEn: "Fetch current pricing and live stock details.",
+    descAz: "Cari qiymət və canlı stok siyahısını çəkir.",
+    params: [
+      { name: "service", type: "string", required: false, desc: "Belirli bir servis koduna göre filtrele (opsiyonel)" },
+      { name: "country", type: "string", required: false, desc: "Belirli bir ülke koduna göre filtrele (opsiyonel)" }
+    ],
+    response: `{
+  "success": true,
+  "tier": "BRONZE",
+  "pricing": {
+    "england": {
+      "whatsapp": [
+        { "provider": "5sim", "operator": "virtual21", "stock": 2500, "priceTry": 12.50 }
+      ]
+    }
+  }
+}`
+  },
+  {
     method: "POST",
     path: "/api/v1/buy",
     descTr: "Yeni bir sanal numara siparişi verir.",
@@ -13,14 +64,19 @@ const API_ENDPOINTS = [
     descAz: "Yeni virtual nömrə sifarişi yerləşdirir.",
     params: [
       { name: "service", type: "string", required: true, desc: "whatsapp, telegram, google, vb. servis kodu" },
-      { name: "country", type: "string", required: true, desc: "usa, turkey, russia, vb. ülke kodu" }
+      { name: "country", type: "string", required: true, desc: "england, usa, netherlands, vb. ülke kodu" },
+      { name: "provider", type: "string", required: false, desc: "5sim veya herosms (opsiyonel, boşsa en uygun seçilir)" },
+      { name: "operator", type: "string", required: false, desc: "Operatör adı (opsiyonel)" }
     ],
     response: `{
   "success": true,
   "order": {
     "id": "ord_8f6c4a2b91",
-    "phoneNumber": "+14155552671",
-    "expiresAt": "2026-12-13T22:30:00Z"
+    "phoneNumber": "+447415552671",
+    "service": "whatsapp",
+    "country": "england",
+    "price": 12.50,
+    "status": "PENDING"
   }
 }`
   },
@@ -34,63 +90,82 @@ const API_ENDPOINTS = [
       { name: "orderId", type: "string", required: true, desc: "Sipariş verirken dönen benzersiz ID" }
     ],
     response: `{
+  "success": true,
+  "orderId": "ord_8f6c4a2b91",
   "status": "PENDING",
   "smsCode": "481920"
 }`
   },
   {
     method: "POST",
+    path: "/api/v1/finish",
+    descTr: "SMS kodu alınan aktif siparişi tamamlar ve hattı kapatır.",
+    descEn: "Mark an active order with received SMS as completed.",
+    descAz: "SMS kodu alınan aktiv sifarişi tamamlayır.",
+    params: [
+      { name: "orderId", type: "string", required: true, desc: "Tamamlanacak siparişin benzersiz ID'si" }
+    ],
+    response: `{
+  "success": true,
+  "orderId": "ord_8f6c4a2b91",
+  "status": "COMPLETED"
+}`
+  },
+  {
+    method: "POST",
     path: "/api/v1/cancel",
-    descTr: "Aktif bir siparişi iptal eder ve bakiyeyi iade eder.",
-    descEn: "Cancel an active order and refund balance.",
-    descAz: "Aktiv sifarişi ləğv edir və balansı geri qaytarır.",
+    descTr: "Kod ulaşmamış aktif bir siparişi (3 dk sonrasında) iptal eder ve bakiyeyi iade eder.",
+    descEn: "Cancel an active order without SMS (after 3 min) and refund balance.",
+    descAz: "Kod çatmamış aktiv sifarişi (3 dəq sonra) ləğv edir və balansı geri qaytarır.",
     params: [
       { name: "orderId", type: "string", required: true, desc: "İptal edilmek istenen siparişin benzersiz ID'si" }
     ],
     response: `{
   "success": true,
-  "message": "Order successfully cancelled and refunded."
-}`
-  },
-  {
-    method: "GET",
-    path: "/api/v1/pricing",
-    descTr: "Güncel bakiye/fiyat tablosunu çeker.",
-    descEn: "Fetch current pricing and stock details.",
-    descAz: "Cari qiymət və stok siyahısını çəkir.",
-    params: [],
-    response: `{
-  "countries": [
-    { "code": "usa", "name": "USA", "count": 2500, "minPrice": 12.50 }
-  ],
-  "apps": [
-    { "name": "whatsapp", "count": 15000, "minPrice": 4.50 }
-  ]
+  "orderId": "ord_8f6c4a2b91",
+  "status": "CANCELLED",
+  "refundedAmount": 12.50,
+  "newBalance": 258.00
 }`
   }
 ];
 
 const sampleParamVal = (name: string) =>
-  name === "service" ? "whatsapp" : name === "country" ? "usa" : "ord_8f6c4a2b91";
+  name === "service"
+    ? "whatsapp"
+    : name === "country"
+    ? "england"
+    : name === "provider"
+    ? "5sim"
+    : name === "operator"
+    ? "any"
+    : "ord_8f6c4a2b91";
+
+const requiredOrSampleParams = (params: any[]) => {
+  const reqOnly = params.filter((p) => p.required);
+  return reqOnly.length > 0 ? reqOnly : params;
+};
 
 const CODE_TEMPLATES = {
   curl: (method: string, path: string, params: any[]) => {
-    const queryStr = method === "GET" && params.length > 0
-      ? `?${params.map((p) => `${p.name}=${sampleParamVal(p.name)}`).join("&")}`
+    const activeParams = requiredOrSampleParams(params);
+    const queryStr = method === "GET" && activeParams.length > 0
+      ? `?${activeParams.map((p) => `${p.name}=${sampleParamVal(p.name)}`).join("&")}`
       : "";
-    const dataStr = method !== "GET" && params.length > 0 
-      ? ` \\\n  -d '${JSON.stringify(params.reduce((acc, curr) => ({ ...acc, [curr.name]: sampleParamVal(curr.name) }), {}))}'`
+    const dataStr = method !== "GET" && activeParams.length > 0 
+      ? ` \\\n  -d '${JSON.stringify(activeParams.reduce((acc, curr) => ({ ...acc, [curr.name]: sampleParamVal(curr.name) }), {}))}'`
       : "";
     return `curl -X ${method} "https://onaytr.com${path}${queryStr}" \\
   -H "Authorization: Bearer ONAY_TR_XXXXXX" \\
   -H "Content-Type: application/json"${dataStr}`;
   },
   python: (method: string, path: string, params: any[]) => {
-    const dataStr = params.length > 0
-      ? `\npayload = ${JSON.stringify(params.reduce((acc, curr) => ({ ...acc, [curr.name]: sampleParamVal(curr.name) }), {}), null, 4)}`
+    const activeParams = requiredOrSampleParams(params);
+    const dataStr = activeParams.length > 0
+      ? `\npayload = ${JSON.stringify(activeParams.reduce((acc, curr) => ({ ...acc, [curr.name]: sampleParamVal(curr.name) }), {}), null, 4)}`
       : "";
     const methodCall = method.toLowerCase();
-    const reqArgs = params.length > 0 ? (method === "GET" ? `, params=payload` : `, json=payload`) : "";
+    const reqArgs = activeParams.length > 0 ? (method === "GET" ? `, params=payload` : `, json=payload`) : "";
     return `import requests
 
 api_key = "ONAY_TR_XXXXXX"
@@ -105,30 +180,35 @@ response = requests.${methodCall}(
 print(response.json())`;
   },
   node: (method: string, path: string, params: any[]) => {
-    const dataStr = params.length > 0
-      ? `\nconst payload = ${JSON.stringify(params.reduce((acc, curr) => ({ ...acc, [curr.name]: sampleParamVal(curr.name) }), {}), null, 2)};`
+    const activeParams = requiredOrSampleParams(params);
+    const dataStr = activeParams.length > 0
+      ? `\nconst payload = ${JSON.stringify(activeParams.reduce((acc, curr) => ({ ...acc, [curr.name]: sampleParamVal(curr.name) }), {}), null, 2)};`
       : "";
-    const reqArgs = params.length > 0 ? `, payload` : "";
+    const reqArgs = activeParams.length > 0 ? `, payload` : "";
     return `const axios = require('axios');
 
 const apiKey = 'ONAY_TR_XXXXXX';
 const headers = { 'Authorization': \`Bearer \${apiKey}\` };
 ${dataStr}
 
-axios.${method.toLowerCase()}('https://onaytr.com${path}'${params.length > 0 ? (method === 'GET' ? ', { params: payload, headers }' : `${reqArgs}, { headers }`) : ', { headers }'})
+axios.${method.toLowerCase()}('https://onaytr.com${path}'${activeParams.length > 0 ? (method === 'GET' ? ', { params: payload, headers }' : `${reqArgs}, { headers }`) : ', { headers }'})
   .then(response => console.log(response.data))
   .catch(error => console.error(error));`;
   },
   php: (method: string, path: string, params: any[]) => {
-    const dataStr = params.length > 0
-      ? `\n$payload = ${JSON.stringify(params.reduce((acc, curr) => ({ ...acc, [curr.name]: curr.name === "service" ? "whatsapp" : "usa" }), {}))};`
+    const activeParams = requiredOrSampleParams(params);
+    const queryStr = method === "GET" && activeParams.length > 0
+      ? `?${activeParams.map((p) => `${p.name}=${sampleParamVal(p.name)}`).join("&")}`
+      : "";
+    const dataStr = method !== "GET" && activeParams.length > 0
+      ? `\n$payload = ${JSON.stringify(activeParams.reduce((acc, curr) => ({ ...acc, [curr.name]: sampleParamVal(curr.name) }), {}))};`
       : "";
     return `<?php
 $apiKey = "ONAY_TR_XXXXXX";${dataStr}
 
-$ch = curl_init("https://onaytr.com${path}");
+$ch = curl_init("https://onaytr.com${path}${queryStr}");
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-${method === "POST" ? `curl_setopt($ch, CURLOPT_POST, true);\ncurl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));\n` : ""}curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+${method === "POST" && activeParams.length > 0 ? `curl_setopt($ch, CURLOPT_POST, true);\ncurl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));\n` : ""}curl_setopt($ch, CURLOPT_HTTPHEADER, array(
     "Authorization: Bearer " . $apiKey,
     "Content-Type: application/json"
 ));
@@ -199,10 +279,10 @@ export default function ApiDocsPage() {
               </h3>
               <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold leading-relaxed">
                 {language === 'tr'
-                  ? 'Tüm API isteklerinizde "Authorization: Bearer SIZIN_API_ANAHTARINIZ" başlığını yollamanız gerekmektedir. API anahtarınızı üyelik panelinizin Ayarlar sekmesinden alabilirsiniz.'
+                  ? 'Tüm API isteklerinizde "Authorization: Bearer SIZIN_API_ANAHTARINIZ", "x-api-key: SIZIN_API_ANAHTARINIZ" başlığını veya "?apiToken=SIZIN_API_ANAHTARINIZ" parametresini gönderebilirsiniz. API anahtarınızı üyelik panelinizin API & Geliştirici sekmesinden alabilirsiniz.'
                   : language === 'az'
-                  ? 'Bütün API sorğularınızda "Authorization: Bearer SIZIN_API_ACARINIZ" başlığını göndərməlisiniz. API açarınızı üzvlük panelinizin Parametrlər bölməsindən ala bilərsiniz.'
-                  : 'For all API requests, you must include the header "Authorization: Bearer YOUR_API_KEY". You can obtain your API key from the Settings tab in your user panel.'}
+                  ? 'Bütün API sorğularınızda "Authorization: Bearer SIZIN_API_ACARINIZ", "x-api-key" başlığını və ya "?apiToken=" parametrini göndərə bilərsiniz.'
+                  : 'For all API requests, you may pass "Authorization: Bearer YOUR_API_KEY", "x-api-key: YOUR_API_KEY", or "?apiToken=YOUR_API_KEY". Obtain your API key from the Developer tab in your dashboard.'}
               </p>
             </div>
           </div>

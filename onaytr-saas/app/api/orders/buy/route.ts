@@ -36,7 +36,8 @@ export async function POST(req: Request) {
     } else if (bodyUserId) {
       // V1 internal path: verify internal key before trusting bodyUserId
       const internalKey = req.headers.get('x-internal-key');
-      if (internalKey !== process.env.NEXTAUTH_SECRET) {
+      const expectedSecret = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || '';
+      if (!expectedSecret || !internalKey || internalKey !== expectedSecret) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       }
       user = await prisma.user.findUnique({ where: { id: bodyUserId } });
@@ -45,6 +46,7 @@ export async function POST(req: Request) {
     }
 
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    if (user.isBanned) return NextResponse.json({ error: 'Hesabınız askıya alınmıştır.' }, { status: 403 });
 
     // 2. Fetch Active Providers
     const providers = await prisma.apiProvider.findMany({ where: { isActive: true } });
@@ -229,32 +231,46 @@ export async function POST(req: Request) {
     const orderedLines = [primaryLine, ...fallbackLines];
     const initialPriceCharged = Number(primaryLine.priceTry.toFixed(2));
 
-    // 8. Initial Balance Check
+    // 8. Initial Balance Check + Atomic Conditional Deduction (prevents concurrent negative-balance race)
     if (user.balance < initialPriceCharged) {
       return NextResponse.json({ error: 'Yetersiz bakiye' }, { status: 400 });
     }
 
-    // 9. Deduct initial balance BEFORE trying APIs to prevent duplicate/free exploits
-    const dbTransactionResult = await prisma.$transaction(async (tx) => {
-      const updatedUser = await tx.user.update({
-        where: { id: user.id },
-        data: { balance: { decrement: initialPriceCharged } }
-      });
-
-      const transaction = await tx.transaction.create({
-        data: {
-          userId: user.id,
-          amount: -initialPriceCharged,
-          type: TransactionType.PURCHASE,
-          description: `Numara Satın Alma Girişimi: ${product} (${country})`
+    let dbTransactionResult: { freshBalance: number; transaction: { id: string } };
+    try {
+      dbTransactionResult = await prisma.$transaction(async (tx) => {
+        const deducted = await tx.user.updateMany({
+          where: { id: user.id, isBanned: false, balance: { gte: initialPriceCharged } },
+          data: { balance: { decrement: initialPriceCharged } }
+        });
+        if (deducted.count === 0) {
+          throw new Error('INSUFFICIENT_BALANCE');
         }
-      });
+        const freshUser = await tx.user.findUniqueOrThrow({
+          where: { id: user.id },
+          select: { balance: true }
+        });
 
-      return { updatedUser, transaction };
-    });
+        const transaction = await tx.transaction.create({
+          data: {
+            userId: user.id,
+            amount: -initialPriceCharged,
+            type: TransactionType.PURCHASE,
+            description: `Numara Satın Alma Girişimi: ${product} (${country})`
+          }
+        });
+
+        return { freshBalance: freshUser.balance, transaction };
+      });
+    } catch (deductErr: any) {
+      if (deductErr?.message === 'INSUFFICIENT_BALANCE') {
+        return NextResponse.json({ error: 'Yetersiz bakiye' }, { status: 400 });
+      }
+      throw deductErr;
+    }
 
     // 10. Purchase Attempt Loop
-    const remainingUserBalance = Number((user.balance - initialPriceCharged).toFixed(2));
+    const remainingUserBalance = Number(dbTransactionResult.freshBalance.toFixed(2));
     let success = false;
     let purchasedNum: any = null;
     let finalLineUsed: PriceLine | null = null;
@@ -318,8 +334,6 @@ export async function POST(req: Request) {
       });
 
       // Handle balance differences
-      let balanceUpdated = user.balance - initialPriceCharged;
-
       if (difference > 0) {
         // Fallback option was CHEAPER! Refund the difference
         await prisma.$transaction(async (tx) => {
@@ -336,26 +350,32 @@ export async function POST(req: Request) {
             }
           });
         });
-        balanceUpdated += difference;
       } else if (difference < 0) {
-        // Fallback option was MORE EXPENSIVE (and allowed by toggle)! Deduct additional amount
-        const additionalCharge = Math.abs(difference);
+        // Fallback option was MORE EXPENSIVE (and allowed by toggle)! Deduct additional amount atomically
+        const additionalCharge = Number(Math.abs(difference).toFixed(2));
         await prisma.$transaction(async (tx) => {
-          await tx.user.update({
-            where: { id: user.id },
+          const extra = await tx.user.updateMany({
+            where: { id: user.id, balance: { gte: additionalCharge } },
             data: { balance: { decrement: additionalCharge } }
           });
-          await tx.transaction.create({
-            data: {
-              userId: user.id,
-              amount: -additionalCharge,
-              type: TransactionType.PURCHASE,
-              description: `Ek Ücret (Alternatif Hat Farkı): ${product} (${country})`
-            }
-          });
+          if (extra.count > 0) {
+            await tx.transaction.create({
+              data: {
+                userId: user.id,
+                amount: -additionalCharge,
+                type: TransactionType.PURCHASE,
+                description: `Ek Ücret (Alternatif Hat Farkı): ${product} (${country})`
+              }
+            });
+          }
         });
-        balanceUpdated -= additionalCharge;
       }
+
+      const authoritativeUser = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { balance: true }
+      });
+      const balanceUpdated = Number((authoritativeUser?.balance ?? dbTransactionResult.freshBalance).toFixed(2));
 
       // Save Order to Database
       // expiresAt is always 20 minutes from now — provider expiry can be days-long which

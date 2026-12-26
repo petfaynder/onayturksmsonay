@@ -31,11 +31,14 @@ export default async function AdminCountriesPage({
   const search = resolvedSearchParams?.search || '';
 
   const countries = await prisma.country.findMany({
-    where: {
-      name: {
-        contains: search,
-      }
-    },
+    where: search
+      ? {
+          OR: [
+            { name: { contains: search, mode: 'insensitive' } },
+            { providerCode: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : undefined,
     orderBy: [
       { isActive: 'desc' },
       { name: 'asc' }

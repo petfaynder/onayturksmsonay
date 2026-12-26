@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import prisma from "@/lib/db";
 import { generateReferralCode } from "@/lib/referral";
+import { getSiteBaseUrl } from "@/lib/seo-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -43,11 +44,11 @@ export async function GET() {
     }
 
     const totalEarnings = user.referralEarnings.reduce((s, e) => s + e.amount, 0);
-    const siteUrl = process.env.NEXTAUTH_URL ?? "https://onaytr.com";
+    const siteUrl = (await getSiteBaseUrl()).replace(/\/$/, "");
 
     return NextResponse.json({
       referralCode: user.referralCode,
-      referralLink: `${siteUrl}?ref=${user.referralCode}`,
+      referralLink: `${siteUrl}/auth/register?ref=${user.referralCode}`,
       totalEarnings: +totalEarnings.toFixed(2),
       totalReferrals: user.referredUsers.length,
       earnings: user.referralEarnings,

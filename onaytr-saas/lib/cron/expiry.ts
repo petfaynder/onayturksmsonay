@@ -4,6 +4,7 @@ import { FiveSimProvider } from '@/lib/providers/5sim';
 import { HeroSmsProvider } from '@/lib/providers/herosms';
 import { OrderStatus } from '@prisma/client';
 import { processReferralCommission } from '@/lib/referral';
+import { updateUserTierAndSpend } from '@/lib/tiers';
 
 let isRunning = false;
 
@@ -75,11 +76,12 @@ async function expireOrders() {
 
           console.log(`[expire-cron] Cancelled & refunded order ${order.id} (${order.serviceCode}/${order.countryCode}) — ${order.sellPrice} TRY`);
         } else {
-          // SMS was received → Complete the order
-          await prisma.order.update({
-            where: { id: order.id },
+          // SMS was received → Complete the order atomically
+          const claimed = await prisma.order.updateMany({
+            where: { id: order.id, status: OrderStatus.PENDING },
             data: { status: OrderStatus.COMPLETED },
           });
+          if (claimed.count === 0) continue;
 
           // Finish on provider (best-effort)
           try {
@@ -93,6 +95,8 @@ async function expireOrders() {
           } catch (provErr) {
             console.error(`[expire-cron] Provider finish failed for ${order.id}:`, provErr);
           }
+
+          await updateUserTierAndSpend(order.userId, order.sellPrice);
 
           // Referral commission
           try {

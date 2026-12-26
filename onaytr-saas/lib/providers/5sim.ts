@@ -35,14 +35,20 @@ export class FiveSimProvider {
       const responseText = await response.text();
 
       if (!response.ok) {
-        throw new Error(responseText || `Status: ${response.status} ${response.statusText}`);
+        const cleanErr = responseText.trim().startsWith('<')
+          ? `HTTP ${response.status} ${response.statusText}`
+          : responseText.slice(0, 240);
+        throw new Error(cleanErr || `Status: ${response.status} ${response.statusText}`);
       }
 
       try {
         return JSON.parse(responseText);
       } catch (e) {
         // If it's not valid JSON, it's a plain text error message (e.g. "no free phones")
-        throw new Error(responseText);
+        const cleanText = responseText.trim().startsWith('<')
+          ? `Unexpected HTML response (HTTP ${response.status})`
+          : responseText.slice(0, 240);
+        throw new Error(cleanText);
       }
     } catch (error: any) {
       clearTimeout(timeoutId);
@@ -50,7 +56,7 @@ export class FiveSimProvider {
         console.error(`5Sim Request Timeout [${endpoint}] after ${timeoutMs}ms`);
         throw new Error(`Request timed out after ${timeoutMs}ms`);
       }
-      console.error(`5Sim Request Failed [${endpoint}]:`, error);
+      console.error(`5Sim Request Failed [${endpoint}]: ${error?.message || error}`);
       throw error;
     }
   }

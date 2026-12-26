@@ -23,12 +23,12 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50 relative z-50">
-      {/* Sidebar */}
+    <div className="flex min-h-screen bg-slate-50 dark:bg-[#0D1117] text-slate-800 dark:text-[#E6EDF3] relative z-50">
+      {/* Sidebar + Mobile Top Drawer */}
       <AdminSidebar />
       
       {/* Main Content */}
-      <div className="flex-1 overflow-x-hidden p-6 md:p-10 ml-0 md:ml-64">
+      <div className="flex-1 overflow-x-hidden px-4 pb-8 pt-20 md:p-10 ml-0 md:ml-64">
         {children}
       </div>
     </div>
