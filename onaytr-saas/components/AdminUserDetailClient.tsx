@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useToast } from '@/components/ToastProvider';
 import {
   ArrowLeft, Mail, Calendar, Shield, Wallet, ShoppingCart,
   CreditCard, MessageSquare, Ban, CheckCircle2, RefreshCw,
@@ -16,6 +17,7 @@ type BalanceMode = 'set' | 'add' | 'subtract';
 
 export default function AdminUserDetailClient({ user }: { user: any }) {
   const router = useRouter();
+  const { showConfirm } = useToast();
   const [activeTab, setActiveTab] = useState<TabType>('orders');
   const [isLoading, setIsLoading] = useState(false);
   const [editBalance, setEditBalance] = useState(false);
@@ -562,9 +564,11 @@ export default function AdminUserDetailClient({ user }: { user: any }) {
 
         <button
           onClick={() => {
-            if (confirm('Kullanıcının şifresini güvenli rastgele bir geçici şifre ile sıfırlamak istediğinize emin misiniz?')) {
-              handleAction({ resetPassword: true });
-            }
+            showConfirm(
+              'Şifre Sıfırla',
+              'Kullanıcının şifresini güvenli rastgele bir geçici şifre ile sıfırlamak istediğinize emin misiniz?',
+              () => handleAction({ resetPassword: true })
+            );
           }}
           disabled={isLoading}
           className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold text-sm shadow-sm transition-all disabled:opacity-50 cursor-pointer"
@@ -574,9 +578,11 @@ export default function AdminUserDetailClient({ user }: { user: any }) {
 
         <button
           onClick={() => {
-            if (confirm('Yeni API token oluşturulacak. Eski token geçersiz olacak. Devam?')) {
-              handleAction({ generateApiToken: true });
-            }
+            showConfirm(
+              'Yeni API Token',
+              'Yeni API token oluşturulacak. Eski token geçersiz olacak. Devam etmek istiyor musunuz?',
+              () => handleAction({ generateApiToken: true })
+            );
           }}
           disabled={isLoading}
           className="flex items-center gap-2 px-5 py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-sm transition-all disabled:opacity-50"

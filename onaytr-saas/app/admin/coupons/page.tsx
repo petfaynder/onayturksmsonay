@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { Tag, Plus, Trash2, ToggleLeft, ToggleRight, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { useToast } from "@/components/ToastProvider";
 
 interface Coupon {
   id: string;
@@ -17,6 +18,7 @@ interface Coupon {
 }
 
 export default function AdminCouponsPage() {
+  const { showToast, showConfirm } = useToast();
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -62,10 +64,12 @@ export default function AdminCouponsPage() {
     load();
   };
 
-  const deleteCoupon = async (id: string) => {
-    if (!confirm("Kuponu silmek istediğinizden emin misiniz?")) return;
-    await fetch(`/api/admin/coupons?id=${id}`, { method: "DELETE" });
-    load();
+  const deleteCoupon = (id: string) => {
+    showConfirm("Kuponu Sil", "Kuponu silmek istediğinizden emin misiniz?", async () => {
+      await fetch(`/api/admin/coupons?id=${id}`, { method: "DELETE" });
+      showToast("Kupon silindi.", "success");
+      load();
+    });
   };
 
   return (

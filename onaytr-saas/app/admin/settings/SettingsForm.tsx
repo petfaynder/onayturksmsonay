@@ -6,6 +6,7 @@ import {
   ToggleLeft, ToggleRight, ShieldCheck, Globe, MessageSquare, Mail, 
   Settings, Search, Coins, Code, Eye, EyeOff, BookOpen 
 } from 'lucide-react';
+import { useToast } from '@/components/ToastProvider';
 
 export default function SettingsForm({ 
   provider5sim, 
@@ -16,6 +17,7 @@ export default function SettingsForm({
   providerHerosms: any, 
   initialSettings: Record<string, string> 
 }) {
+  const { showToast, showAlert } = useToast();
   const [activeTab, setActiveTab] = useState('brand');
   const [showSecrets, setShowSecrets] = useState<Record<string, boolean>>({});
 
@@ -175,12 +177,13 @@ export default function SettingsForm({
 
       if (res1.ok && res2.ok && res3.ok) {
         setSuccess(true);
+        showToast('Sistem ayarları başarıyla kaydedildi.', 'success');
         setTimeout(() => setSuccess(false), 3000);
       } else {
-        alert("Güncelleme başarısız.");
+        showAlert('Hata', 'Ayarlar güncellenirken bir sorun oluştu.', 'error');
       }
     } catch (err) {
-      alert("Bağlantı hatası.");
+      showAlert('Bağlantı Hatası', 'Sunucuya bağlanılamadı.', 'error');
     } finally {
       setIsSaving(false);
     }

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PlusCircle, Sparkles, Wand2, ArrowRightLeft, Trash2, Power, Edit3, X } from "lucide-react";
 import { RichTextEditor } from "./RichTextEditor";
+import { useToast } from "@/components/ToastProvider";
 
 const inputCls =
   "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
@@ -368,6 +369,7 @@ export function BlogStudioClient({
 
 export function BlogRowActions({ id, status }: { id: string; status: string }) {
   const router = useRouter();
+  const { showToast, showConfirm } = useToast();
   const [busy, setBusy] = useState(false);
 
   async function toggleStatus() {
@@ -378,15 +380,18 @@ export function BlogRowActions({ id, status }: { id: string; status: string }) {
       body: JSON.stringify({ status: status === "PUBLISHED" ? "DRAFT" : "PUBLISHED" }),
     });
     setBusy(false);
+    showToast(status === "PUBLISHED" ? "Yazı taslağa alındı." : "Yazı yayınlandı.", "success");
     router.refresh();
   }
 
-  async function remove() {
-    if (!confirm("Bu blog yazısını kalıcı olarak silmek istiyor musunuz?")) return;
-    setBusy(true);
-    await fetch(`/api/admin/blog/${id}`, { method: "DELETE" });
-    setBusy(false);
-    router.refresh();
+  function remove() {
+    showConfirm("Blog Yazısını Sil", "Bu blog yazısını kalıcı olarak silmek istiyor musunuz?", async () => {
+      setBusy(true);
+      await fetch(`/api/admin/blog/${id}`, { method: "DELETE" });
+      setBusy(false);
+      showToast("Blog yazısı silindi.", "success");
+      router.refresh();
+    });
   }
 
   return (

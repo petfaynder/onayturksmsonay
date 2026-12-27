@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { CheckCircle2, Edit2, Loader2, Save, X, Ban, GripVertical, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/components/ToastProvider';
 
 interface Service {
   id: string;
@@ -17,6 +18,7 @@ interface Service {
 
 export default function AdminServicesList({ initialServices }: { initialServices: Service[] }) {
   const router = useRouter();
+  const { showToast, showAlert } = useToast();
   const [services, setServices] = useState<Service[]>(initialServices);
   const [searchQuery, setSearchQuery] = useState('');
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
@@ -86,7 +88,7 @@ export default function AdminServicesList({ initialServices }: { initialServices
       router.refresh();
     } catch (e) {
       console.error("Order save failed:", e);
-      alert("Sıralama kaydedilemedi");
+      showAlert('Hata', 'Sıralama kaydedilemedi.', 'error');
     }
   };
 
@@ -99,13 +101,14 @@ export default function AdminServicesList({ initialServices }: { initialServices
         body: JSON.stringify({ id, ...updateData }),
       });
       if (res.ok) {
+        showToast('Servis güncellendi.', 'success');
         router.refresh();
         setEditingId(null);
       } else {
-        alert("Bir hata oluştu");
+        showAlert('Hata', 'Servis güncellenirken bir hata oluştu.', 'error');
       }
     } catch (e) {
-      alert("Bağlantı hatası");
+      showAlert('Bağlantı Hatası', 'Sunucuya bağlanılamadı.', 'error');
     } finally {
       setRowLoadingId(null);
     }

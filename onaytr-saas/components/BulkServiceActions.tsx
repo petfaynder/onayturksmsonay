@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, X, Percent, Loader2, Save } from 'lucide-react';
+import { useToast } from '@/components/ToastProvider';
 
 export default function BulkServiceActions() {
   const router = useRouter();
+  const { showToast, showAlert, showConfirm } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   
   // 5sim bulk margin state
@@ -16,71 +18,73 @@ export default function BulkServiceActions() {
   const [marginHerosmsVal, setMarginHerosmsVal] = useState('');
   const [showHerosmsInput, setShowHerosmsInput] = useState(false);
 
-  const handleBulkActive = async (isActive: boolean) => {
+  const handleBulkActive = (isActive: boolean) => {
     const confirmMsg = `Tüm servisleri toplu olarak ${isActive ? 'AKTİF' : 'PASİF'} yapmak istediğinize emin misiniz?`;
-    if (!confirm(confirmMsg)) return;
+    showConfirm('Toplu Servis İşlemi', confirmMsg, async () => {
+      setIsLoading(true);
+      try {
+        const res = await fetch('/api/admin/services', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids: 'all', isActive }),
+        });
 
-    setIsLoading(true);
-    try {
-      const res = await fetch('/api/admin/services', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: 'all', isActive }),
-      });
-
-      if (res.ok) {
-        router.refresh();
-      } else {
-        alert("Toplu işlem sırasında bir hata oluştu.");
+        if (res.ok) {
+          showToast(`Tüm servisler ${isActive ? 'aktif' : 'pasif'} yapıldı.`, 'success');
+          router.refresh();
+        } else {
+          showAlert('Hata', 'Toplu işlem sırasında bir hata oluştu.', 'error');
+        }
+      } catch (e) {
+        showAlert('Bağlantı Hatası', 'Sunucuya bağlanılamadı.', 'error');
+      } finally {
+        setIsLoading(false);
       }
-    } catch (e) {
-      alert("Bağlantı hatası oluştu.");
-    } finally {
-      setIsLoading(false);
-    }
+    });
   };
 
-  const handleBulkMargin = async (e: React.FormEvent, provider: '5sim' | 'herosms') => {
+  const handleBulkMargin = (e: React.FormEvent, provider: '5sim' | 'herosms') => {
     e.preventDefault();
     const val = provider === '5sim' ? margin5simVal : marginHerosmsVal;
     if (val === undefined) return;
 
     const confirmMsg = `Tüm servislerin ${provider === '5sim' ? '5Sim' : 'HeroSMS'} özel kâr oranını %${val || 'global (temizle)'} yapmak istediğinize emin misiniz?`;
-    if (!confirm(confirmMsg)) return;
-
-    setIsLoading(true);
-    try {
-      const parsedMargin = val.toLowerCase() === 'global' || val === '' ? null : val;
-      const payload: any = { ids: 'all' };
-      if (provider === '5sim') {
-        payload.margin5sim = parsedMargin;
-      } else {
-        payload.marginHerosms = parsedMargin;
-      }
-
-      const res = await fetch('/api/admin/services', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (res.ok) {
+    showConfirm('Toplu Kâr Oranı', confirmMsg, async () => {
+      setIsLoading(true);
+      try {
+        const parsedMargin = val.toLowerCase() === 'global' || val === '' ? null : val;
+        const payload: any = { ids: 'all' };
         if (provider === '5sim') {
-          setMargin5simVal('');
-          setShow5simInput(false);
+          payload.margin5sim = parsedMargin;
         } else {
-          setMarginHerosmsVal('');
-          setShowHerosmsInput(false);
+          payload.marginHerosms = parsedMargin;
         }
-        router.refresh();
-      } else {
-        alert("Toplu kâr oranı güncellemesi başarısız.");
+
+        const res = await fetch('/api/admin/services', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (res.ok) {
+          if (provider === '5sim') {
+            setMargin5simVal('');
+            setShow5simInput(false);
+          } else {
+            setMarginHerosmsVal('');
+            setShowHerosmsInput(false);
+          }
+          showToast('Toplu kâr oranı güncellendi.', 'success');
+          router.refresh();
+        } else {
+          showAlert('Hata', 'Toplu kâr oranı güncellemesi başarısız.', 'error');
+        }
+      } catch (e) {
+        showAlert('Bağlantı Hatası', 'Sunucuya bağlanılamadı.', 'error');
+      } finally {
+        setIsLoading(false);
       }
-    } catch (e) {
-      alert("Bağlantı hatası oluştu.");
-    } finally {
-      setIsLoading(false);
-    }
+    });
   };
 
   return (

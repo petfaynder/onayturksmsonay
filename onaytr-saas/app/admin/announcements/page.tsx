@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { Megaphone, Plus, Trash2, Edit3, ToggleLeft, ToggleRight, Loader2, CheckCircle, XCircle, Save } from "lucide-react";
+import { useToast } from "@/components/ToastProvider";
 
 interface Announcement {
   id: string;
@@ -11,6 +12,7 @@ interface Announcement {
 }
 
 export default function AdminAnnouncementsPage() {
+  const { showToast, showConfirm } = useToast();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -86,10 +88,12 @@ export default function AdminAnnouncementsPage() {
     load();
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Bu duyuruyu silmek istediğinizden emin misiniz?")) return;
-    await fetch(`/api/admin/announcements?id=${id}`, { method: "DELETE" });
-    load();
+  const handleDelete = (id: string) => {
+    showConfirm("Duyuruyu Sil", "Bu duyuruyu silmek istediğinizden emin misiniz?", async () => {
+      await fetch(`/api/admin/announcements?id=${id}`, { method: "DELETE" });
+      showToast("Duyuru silindi.", "success");
+      load();
+    });
   };
 
   const cancelEdit = () => {

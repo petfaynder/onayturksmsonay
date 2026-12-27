@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { CheckCircle2, Edit2, Loader2, Save, X, Ban, ShieldAlert, Layers } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useToast } from '@/components/ToastProvider';
 
 export default function AdminServiceRow({ service }: { service: any }) {
   const router = useRouter();
+  const { showToast, showAlert } = useToast();
   const [isEditing, setIsEditing] = useState(false);
   const [margin5sim, setMargin5sim] = useState(service.margin5sim === null ? '' : service.margin5sim.toString());
   const [marginHerosms, setMarginHerosms] = useState(service.marginHerosms === null ? '' : service.marginHerosms.toString());
@@ -21,13 +23,14 @@ export default function AdminServiceRow({ service }: { service: any }) {
         body: JSON.stringify({ id: service.id, ...updateData }),
       });
       if (res.ok) {
+        showToast('Servis ayarları güncellendi.', 'success');
         router.refresh();
         setIsEditing(false);
       } else {
-        alert("Bir hata oluştu");
+        showAlert('Hata', 'Servis güncellenirken bir hata oluştu.', 'error');
       }
     } catch (e) {
-      alert("Bağlantı hatası");
+      showAlert('Bağlantı Hatası', 'Sunucuya bağlanılamadı.', 'error');
     } finally {
       setIsLoading(false);
     }

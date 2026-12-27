@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import { CheckCircle2, Edit2, Loader2, Save, X, Ban } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/components/ToastProvider';
 
 export default function AdminCountryRow({ country }: { country: any }) {
   const router = useRouter();
+  const { showToast, showAlert } = useToast();
   const [isEditing, setIsEditing] = useState(false);
   const [margin5sim, setMargin5sim] = useState(country.margin5sim === null ? '' : country.margin5sim.toString());
   const [marginHerosms, setMarginHerosms] = useState(country.marginHerosms === null ? '' : country.marginHerosms.toString());
@@ -20,13 +22,14 @@ export default function AdminCountryRow({ country }: { country: any }) {
         body: JSON.stringify({ id: country.id, ...updateData }),
       });
       if (res.ok) {
+        showToast('Ülke ayarları güncellendi.', 'success');
         router.refresh();
         setIsEditing(false);
       } else {
-        alert("Bir hata oluştu");
+        showAlert('Hata', 'Ülke güncellenirken bir hata oluştu.', 'error');
       }
     } catch (e) {
-      alert("Bağlantı hatası");
+      showAlert('Bağlantı Hatası', 'Sunucuya bağlanılamadı.', 'error');
     } finally {
       setIsLoading(false);
     }

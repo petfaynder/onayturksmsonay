@@ -4,9 +4,11 @@ import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { LifeBuoy, Send, Loader2, MessageSquare, Check, RotateCcw, Mail, Archive, Trash2, Eye } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/components/ToastProvider';
 
 export default function AdminTicketsPage() {
   const router = useRouter();
+  const { showToast, showAlert, showConfirm } = useToast();
   const { data: session, status } = useSession();
   const dbUser = session?.user as any;
 
@@ -94,17 +96,19 @@ export default function AdminTicketsPage() {
     }
   };
 
-  const handleDeleteContact = async (id: string) => {
-    if (!confirm('Bu iletişim mesajını kalıcı olarak silmek istediğinize emin misiniz?')) return;
-    try {
-      const res = await fetch(`/api/admin/contact?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
-      if (res.ok) {
-        if (selectedContact?.id === id) setSelectedContact(null);
-        await fetchContactMessages();
+  const handleDeleteContact = (id: string) => {
+    showConfirm('Mesajı Sil', 'Bu iletişim mesajını kalıcı olarak silmek istediğinize emin misiniz?', async () => {
+      try {
+        const res = await fetch(`/api/admin/contact?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (res.ok) {
+          if (selectedContact?.id === id) setSelectedContact(null);
+          showToast('İletişim mesajı silindi.', 'success');
+          await fetchContactMessages();
+        }
+      } catch (e) {
+        console.error(e);
       }
-    } catch (e) {
-      console.error(e);
-    }
+    });
   };
 
   const handleSendReply = async (e: React.FormEvent) => {
@@ -123,9 +127,10 @@ export default function AdminTicketsPage() {
       if (!res.ok) throw new Error(data.error || 'Yanıt gönderilemedi.');
 
       setReplyText('');
+      showToast('Yanıt gönderildi.', 'success');
       await fetchTickets(); // Refresh replies
     } catch (err: any) {
-      alert(err.message);
+      showAlert('Hata', err.message, 'error');
     } finally {
       setIsReplying(false);
     }
@@ -144,9 +149,10 @@ export default function AdminTicketsPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Durum güncellenemedi.');
 
+      showToast('Talep durumu güncellendi.', 'success');
       await fetchTickets();
     } catch (err: any) {
-      alert(err.message);
+      showAlert('Hata', err.message, 'error');
     } finally {
       setIsUpdatingStatus(false);
     }
